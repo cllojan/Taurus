@@ -1,0 +1,4018 @@
+{
+  "formatVersion": 1,
+  "database": {
+    "version": 2,
+    "identityHash": "a5db9e3b803d5b95b328e2e1c0b89760",
+    "entities": [
+      {
+        "tableName": "explotacion",
+        "createSql": "CREATE TABLE IF NOT EXISTS `${TABLE_NAME}` (`id_explotacion` TEXT NOT NULL, `nombre` TEXT NOT NULL, `propietario` TEXT, `ruc` TEXT, `ubicacion` TEXT, `creado_en` INTEGER NOT NULL, `actualizado_en` INTEGER NOT NULL, PRIMARY KEY(`id_explotacion`))",
+        "fields": [
+          {
+            "fieldPath": "idExplotacion",
+            "columnName": "id_explotacion",
+            "affinity": "TEXT",
+            "notNull": true
+          },
+          {
+            "fieldPath": "nombre",
+            "columnName": "nombre",
+            "affinity": "TEXT",
+            "notNull": true
+          },
+          {
+            "fieldPath": "propietario",
+            "columnName": "propietario",
+            "affinity": "TEXT"
+          },
+          {
+            "fieldPath": "ruc",
+            "columnName": "ruc",
+            "affinity": "TEXT"
+          },
+          {
+            "fieldPath": "ubicacion",
+            "columnName": "ubicacion",
+            "affinity": "TEXT"
+          },
+          {
+            "fieldPath": "auditoria.creadoEn",
+            "columnName": "creado_en",
+            "affinity": "INTEGER",
+            "notNull": true
+          },
+          {
+            "fieldPath": "auditoria.actualizadoEn",
+            "columnName": "actualizado_en",
+            "affinity": "INTEGER",
+            "notNull": true
+          }
+        ],
+        "primaryKey": {
+          "autoGenerate": false,
+          "columnNames": [
+            "id_explotacion"
+          ]
+        },
+        "indices": [
+          {
+            "name": "index_explotacion_ruc",
+            "unique": true,
+            "columnNames": [
+              "ruc"
+            ],
+            "orders": [],
+            "createSql": "CREATE UNIQUE INDEX IF NOT EXISTS `index_explotacion_ruc` ON `${TABLE_NAME}` (`ruc`)"
+          }
+        ]
+      },
+      {
+        "tableName": "tipo_finca",
+        "createSql": "CREATE TABLE IF NOT EXISTS `${TABLE_NAME}` (`id_tipo_finca` TEXT NOT NULL, `id_explotacion` TEXT, `nombre` TEXT NOT NULL, `descripcion` TEXT, `activo` INTEGER NOT NULL, `creado_por` TEXT, `creado_en` INTEGER NOT NULL, `actualizado_en` INTEGER NOT NULL, PRIMARY KEY(`id_tipo_finca`), FOREIGN KEY(`id_explotacion`) REFERENCES `explotacion`(`id_explotacion`) ON UPDATE NO ACTION ON DELETE RESTRICT , FOREIGN KEY(`creado_por`) REFERENCES `personal`(`id_personal`) ON UPDATE NO ACTION ON DELETE RESTRICT )",
+        "fields": [
+          {
+            "fieldPath": "idTipoFinca",
+            "columnName": "id_tipo_finca",
+            "affinity": "TEXT",
+            "notNull": true
+          },
+          {
+            "fieldPath": "idExplotacion",
+            "columnName": "id_explotacion",
+            "affinity": "TEXT"
+          },
+          {
+            "fieldPath": "nombre",
+            "columnName": "nombre",
+            "affinity": "TEXT",
+            "notNull": true
+          },
+          {
+            "fieldPath": "descripcion",
+            "columnName": "descripcion",
+            "affinity": "TEXT"
+          },
+          {
+            "fieldPath": "activo",
+            "columnName": "activo",
+            "affinity": "INTEGER",
+            "notNull": true
+          },
+          {
+            "fieldPath": "creadoPor",
+            "columnName": "creado_por",
+            "affinity": "TEXT"
+          },
+          {
+            "fieldPath": "auditoria.creadoEn",
+            "columnName": "creado_en",
+            "affinity": "INTEGER",
+            "notNull": true
+          },
+          {
+            "fieldPath": "auditoria.actualizadoEn",
+            "columnName": "actualizado_en",
+            "affinity": "INTEGER",
+            "notNull": true
+          }
+        ],
+        "primaryKey": {
+          "autoGenerate": false,
+          "columnNames": [
+            "id_tipo_finca"
+          ]
+        },
+        "indices": [
+          {
+            "name": "index_tipo_finca_id_explotacion_nombre",
+            "unique": true,
+            "columnNames": [
+              "id_explotacion",
+              "nombre"
+            ],
+            "orders": [],
+            "createSql": "CREATE UNIQUE INDEX IF NOT EXISTS `index_tipo_finca_id_explotacion_nombre` ON `${TABLE_NAME}` (`id_explotacion`, `nombre`)"
+          },
+          {
+            "name": "index_tipo_finca_creado_por",
+            "unique": false,
+            "columnNames": [
+              "creado_por"
+            ],
+            "orders": [],
+            "createSql": "CREATE INDEX IF NOT EXISTS `index_tipo_finca_creado_por` ON `${TABLE_NAME}` (`creado_por`)"
+          }
+        ],
+        "foreignKeys": [
+          {
+            "table": "explotacion",
+            "onDelete": "RESTRICT",
+            "onUpdate": "NO ACTION",
+            "columns": [
+              "id_explotacion"
+            ],
+            "referencedColumns": [
+              "id_explotacion"
+            ]
+          },
+          {
+            "table": "personal",
+            "onDelete": "RESTRICT",
+            "onUpdate": "NO ACTION",
+            "columns": [
+              "creado_por"
+            ],
+            "referencedColumns": [
+              "id_personal"
+            ]
+          }
+        ]
+      },
+      {
+        "tableName": "finca",
+        "createSql": "CREATE TABLE IF NOT EXISTS `${TABLE_NAME}` (`id_finca` TEXT NOT NULL, `id_explotacion` TEXT NOT NULL, `id_tipo_finca` TEXT, `nombre` TEXT NOT NULL, `ubicacion` TEXT, `area_ha` REAL, `activa` INTEGER NOT NULL, `creado_por` TEXT, `creado_en` INTEGER NOT NULL, `actualizado_en` INTEGER NOT NULL, PRIMARY KEY(`id_finca`), FOREIGN KEY(`id_explotacion`) REFERENCES `explotacion`(`id_explotacion`) ON UPDATE NO ACTION ON DELETE RESTRICT , FOREIGN KEY(`id_tipo_finca`) REFERENCES `tipo_finca`(`id_tipo_finca`) ON UPDATE NO ACTION ON DELETE RESTRICT , FOREIGN KEY(`creado_por`) REFERENCES `personal`(`id_personal`) ON UPDATE NO ACTION ON DELETE RESTRICT )",
+        "fields": [
+          {
+            "fieldPath": "idFinca",
+            "columnName": "id_finca",
+            "affinity": "TEXT",
+            "notNull": true
+          },
+          {
+            "fieldPath": "idExplotacion",
+            "columnName": "id_explotacion",
+            "affinity": "TEXT",
+            "notNull": true
+          },
+          {
+            "fieldPath": "idTipoFinca",
+            "columnName": "id_tipo_finca",
+            "affinity": "TEXT"
+          },
+          {
+            "fieldPath": "nombre",
+            "columnName": "nombre",
+            "affinity": "TEXT",
+            "notNull": true
+          },
+          {
+            "fieldPath": "ubicacion",
+            "columnName": "ubicacion",
+            "affinity": "TEXT"
+          },
+          {
+            "fieldPath": "areaHa",
+            "columnName": "area_ha",
+            "affinity": "REAL"
+          },
+          {
+            "fieldPath": "activa",
+            "columnName": "activa",
+            "affinity": "INTEGER",
+            "notNull": true
+          },
+          {
+            "fieldPath": "creadoPor",
+            "columnName": "creado_por",
+            "affinity": "TEXT"
+          },
+          {
+            "fieldPath": "auditoria.creadoEn",
+            "columnName": "creado_en",
+            "affinity": "INTEGER",
+            "notNull": true
+          },
+          {
+            "fieldPath": "auditoria.actualizadoEn",
+            "columnName": "actualizado_en",
+            "affinity": "INTEGER",
+            "notNull": true
+          }
+        ],
+        "primaryKey": {
+          "autoGenerate": false,
+          "columnNames": [
+            "id_finca"
+          ]
+        },
+        "indices": [
+          {
+            "name": "index_finca_id_explotacion_nombre",
+            "unique": true,
+            "columnNames": [
+              "id_explotacion",
+              "nombre"
+            ],
+            "orders": [],
+            "createSql": "CREATE UNIQUE INDEX IF NOT EXISTS `index_finca_id_explotacion_nombre` ON `${TABLE_NAME}` (`id_explotacion`, `nombre`)"
+          },
+          {
+            "name": "index_finca_id_tipo_finca",
+            "unique": false,
+            "columnNames": [
+              "id_tipo_finca"
+            ],
+            "orders": [],
+            "createSql": "CREATE INDEX IF NOT EXISTS `index_finca_id_tipo_finca` ON `${TABLE_NAME}` (`id_tipo_finca`)"
+          },
+          {
+            "name": "index_finca_creado_por",
+            "unique": false,
+            "columnNames": [
+              "creado_por"
+            ],
+            "orders": [],
+            "createSql": "CREATE INDEX IF NOT EXISTS `index_finca_creado_por` ON `${TABLE_NAME}` (`creado_por`)"
+          }
+        ],
+        "foreignKeys": [
+          {
+            "table": "explotacion",
+            "onDelete": "RESTRICT",
+            "onUpdate": "NO ACTION",
+            "columns": [
+              "id_explotacion"
+            ],
+            "referencedColumns": [
+              "id_explotacion"
+            ]
+          },
+          {
+            "table": "tipo_finca",
+            "onDelete": "RESTRICT",
+            "onUpdate": "NO ACTION",
+            "columns": [
+              "id_tipo_finca"
+            ],
+            "referencedColumns": [
+              "id_tipo_finca"
+            ]
+          },
+          {
+            "table": "personal",
+            "onDelete": "RESTRICT",
+            "onUpdate": "NO ACTION",
+            "columns": [
+              "creado_por"
+            ],
+            "referencedColumns": [
+              "id_personal"
+            ]
+          }
+        ]
+      },
+      {
+        "tableName": "potrero",
+        "createSql": "CREATE TABLE IF NOT EXISTS `${TABLE_NAME}` (`id_potrero` TEXT NOT NULL, `id_finca` TEXT NOT NULL, `nombre` TEXT NOT NULL, `area_ha` REAL, `tipo_pasto` TEXT, `capacidad_animales` INTEGER, `activo` INTEGER NOT NULL, `creado_por` TEXT, `creado_en` INTEGER NOT NULL, `actualizado_en` INTEGER NOT NULL, PRIMARY KEY(`id_potrero`), FOREIGN KEY(`id_finca`) REFERENCES `finca`(`id_finca`) ON UPDATE NO ACTION ON DELETE RESTRICT , FOREIGN KEY(`creado_por`) REFERENCES `personal`(`id_personal`) ON UPDATE NO ACTION ON DELETE RESTRICT )",
+        "fields": [
+          {
+            "fieldPath": "idPotrero",
+            "columnName": "id_potrero",
+            "affinity": "TEXT",
+            "notNull": true
+          },
+          {
+            "fieldPath": "idFinca",
+            "columnName": "id_finca",
+            "affinity": "TEXT",
+            "notNull": true
+          },
+          {
+            "fieldPath": "nombre",
+            "columnName": "nombre",
+            "affinity": "TEXT",
+            "notNull": true
+          },
+          {
+            "fieldPath": "areaHa",
+            "columnName": "area_ha",
+            "affinity": "REAL"
+          },
+          {
+            "fieldPath": "tipoPasto",
+            "columnName": "tipo_pasto",
+            "affinity": "TEXT"
+          },
+          {
+            "fieldPath": "capacidadAnimales",
+            "columnName": "capacidad_animales",
+            "affinity": "INTEGER"
+          },
+          {
+            "fieldPath": "activo",
+            "columnName": "activo",
+            "affinity": "INTEGER",
+            "notNull": true
+          },
+          {
+            "fieldPath": "creadoPor",
+            "columnName": "creado_por",
+            "affinity": "TEXT"
+          },
+          {
+            "fieldPath": "auditoria.creadoEn",
+            "columnName": "creado_en",
+            "affinity": "INTEGER",
+            "notNull": true
+          },
+          {
+            "fieldPath": "auditoria.actualizadoEn",
+            "columnName": "actualizado_en",
+            "affinity": "INTEGER",
+            "notNull": true
+          }
+        ],
+        "primaryKey": {
+          "autoGenerate": false,
+          "columnNames": [
+            "id_potrero"
+          ]
+        },
+        "indices": [
+          {
+            "name": "index_potrero_id_finca_nombre",
+            "unique": true,
+            "columnNames": [
+              "id_finca",
+              "nombre"
+            ],
+            "orders": [],
+            "createSql": "CREATE UNIQUE INDEX IF NOT EXISTS `index_potrero_id_finca_nombre` ON `${TABLE_NAME}` (`id_finca`, `nombre`)"
+          },
+          {
+            "name": "index_potrero_creado_por",
+            "unique": false,
+            "columnNames": [
+              "creado_por"
+            ],
+            "orders": [],
+            "createSql": "CREATE INDEX IF NOT EXISTS `index_potrero_creado_por` ON `${TABLE_NAME}` (`creado_por`)"
+          }
+        ],
+        "foreignKeys": [
+          {
+            "table": "finca",
+            "onDelete": "RESTRICT",
+            "onUpdate": "NO ACTION",
+            "columns": [
+              "id_finca"
+            ],
+            "referencedColumns": [
+              "id_finca"
+            ]
+          },
+          {
+            "table": "personal",
+            "onDelete": "RESTRICT",
+            "onUpdate": "NO ACTION",
+            "columns": [
+              "creado_por"
+            ],
+            "referencedColumns": [
+              "id_personal"
+            ]
+          }
+        ]
+      },
+      {
+        "tableName": "personal",
+        "createSql": "CREATE TABLE IF NOT EXISTS `${TABLE_NAME}` (`id_personal` TEXT NOT NULL, `id_explotacion` TEXT NOT NULL, `cedula` TEXT NOT NULL, `nombres` TEXT NOT NULL, `apellidos` TEXT NOT NULL, `tipo` TEXT, `registro_profesional` TEXT, `telefono` TEXT, `activo` INTEGER NOT NULL, `creado_en` INTEGER NOT NULL, `actualizado_en` INTEGER NOT NULL, PRIMARY KEY(`id_personal`), FOREIGN KEY(`id_explotacion`) REFERENCES `explotacion`(`id_explotacion`) ON UPDATE NO ACTION ON DELETE RESTRICT )",
+        "fields": [
+          {
+            "fieldPath": "idPersonal",
+            "columnName": "id_personal",
+            "affinity": "TEXT",
+            "notNull": true
+          },
+          {
+            "fieldPath": "idExplotacion",
+            "columnName": "id_explotacion",
+            "affinity": "TEXT",
+            "notNull": true
+          },
+          {
+            "fieldPath": "cedula",
+            "columnName": "cedula",
+            "affinity": "TEXT",
+            "notNull": true
+          },
+          {
+            "fieldPath": "nombres",
+            "columnName": "nombres",
+            "affinity": "TEXT",
+            "notNull": true
+          },
+          {
+            "fieldPath": "apellidos",
+            "columnName": "apellidos",
+            "affinity": "TEXT",
+            "notNull": true
+          },
+          {
+            "fieldPath": "tipo",
+            "columnName": "tipo",
+            "affinity": "TEXT"
+          },
+          {
+            "fieldPath": "registroProfesional",
+            "columnName": "registro_profesional",
+            "affinity": "TEXT"
+          },
+          {
+            "fieldPath": "telefono",
+            "columnName": "telefono",
+            "affinity": "TEXT"
+          },
+          {
+            "fieldPath": "activo",
+            "columnName": "activo",
+            "affinity": "INTEGER",
+            "notNull": true
+          },
+          {
+            "fieldPath": "auditoria.creadoEn",
+            "columnName": "creado_en",
+            "affinity": "INTEGER",
+            "notNull": true
+          },
+          {
+            "fieldPath": "auditoria.actualizadoEn",
+            "columnName": "actualizado_en",
+            "affinity": "INTEGER",
+            "notNull": true
+          }
+        ],
+        "primaryKey": {
+          "autoGenerate": false,
+          "columnNames": [
+            "id_personal"
+          ]
+        },
+        "indices": [
+          {
+            "name": "index_personal_id_explotacion_cedula",
+            "unique": true,
+            "columnNames": [
+              "id_explotacion",
+              "cedula"
+            ],
+            "orders": [],
+            "createSql": "CREATE UNIQUE INDEX IF NOT EXISTS `index_personal_id_explotacion_cedula` ON `${TABLE_NAME}` (`id_explotacion`, `cedula`)"
+          }
+        ],
+        "foreignKeys": [
+          {
+            "table": "explotacion",
+            "onDelete": "RESTRICT",
+            "onUpdate": "NO ACTION",
+            "columns": [
+              "id_explotacion"
+            ],
+            "referencedColumns": [
+              "id_explotacion"
+            ]
+          }
+        ]
+      },
+      {
+        "tableName": "rol",
+        "createSql": "CREATE TABLE IF NOT EXISTS `${TABLE_NAME}` (`id_rol` TEXT NOT NULL, `nombre` TEXT NOT NULL, `descripcion` TEXT, `activo` INTEGER NOT NULL, `creado_en` INTEGER NOT NULL, `actualizado_en` INTEGER NOT NULL, PRIMARY KEY(`id_rol`))",
+        "fields": [
+          {
+            "fieldPath": "idRol",
+            "columnName": "id_rol",
+            "affinity": "TEXT",
+            "notNull": true
+          },
+          {
+            "fieldPath": "nombre",
+            "columnName": "nombre",
+            "affinity": "TEXT",
+            "notNull": true
+          },
+          {
+            "fieldPath": "descripcion",
+            "columnName": "descripcion",
+            "affinity": "TEXT"
+          },
+          {
+            "fieldPath": "activo",
+            "columnName": "activo",
+            "affinity": "INTEGER",
+            "notNull": true
+          },
+          {
+            "fieldPath": "auditoria.creadoEn",
+            "columnName": "creado_en",
+            "affinity": "INTEGER",
+            "notNull": true
+          },
+          {
+            "fieldPath": "auditoria.actualizadoEn",
+            "columnName": "actualizado_en",
+            "affinity": "INTEGER",
+            "notNull": true
+          }
+        ],
+        "primaryKey": {
+          "autoGenerate": false,
+          "columnNames": [
+            "id_rol"
+          ]
+        },
+        "indices": [
+          {
+            "name": "index_rol_nombre",
+            "unique": true,
+            "columnNames": [
+              "nombre"
+            ],
+            "orders": [],
+            "createSql": "CREATE UNIQUE INDEX IF NOT EXISTS `index_rol_nombre` ON `${TABLE_NAME}` (`nombre`)"
+          }
+        ]
+      },
+      {
+        "tableName": "usuario",
+        "createSql": "CREATE TABLE IF NOT EXISTS `${TABLE_NAME}` (`id_usuario` TEXT NOT NULL, `id_personal` TEXT NOT NULL, `id_rol` TEXT NOT NULL, `username` TEXT NOT NULL, `password_hash` TEXT NOT NULL, `activo` INTEGER NOT NULL, `ultimo_acceso` INTEGER, `creado_en` INTEGER NOT NULL, `actualizado_en` INTEGER NOT NULL, PRIMARY KEY(`id_usuario`), FOREIGN KEY(`id_personal`) REFERENCES `personal`(`id_personal`) ON UPDATE NO ACTION ON DELETE RESTRICT , FOREIGN KEY(`id_rol`) REFERENCES `rol`(`id_rol`) ON UPDATE NO ACTION ON DELETE RESTRICT )",
+        "fields": [
+          {
+            "fieldPath": "idUsuario",
+            "columnName": "id_usuario",
+            "affinity": "TEXT",
+            "notNull": true
+          },
+          {
+            "fieldPath": "idPersonal",
+            "columnName": "id_personal",
+            "affinity": "TEXT",
+            "notNull": true
+          },
+          {
+            "fieldPath": "idRol",
+            "columnName": "id_rol",
+            "affinity": "TEXT",
+            "notNull": true
+          },
+          {
+            "fieldPath": "username",
+            "columnName": "username",
+            "affinity": "TEXT",
+            "notNull": true
+          },
+          {
+            "fieldPath": "passwordHash",
+            "columnName": "password_hash",
+            "affinity": "TEXT",
+            "notNull": true
+          },
+          {
+            "fieldPath": "activo",
+            "columnName": "activo",
+            "affinity": "INTEGER",
+            "notNull": true
+          },
+          {
+            "fieldPath": "ultimoAcceso",
+            "columnName": "ultimo_acceso",
+            "affinity": "INTEGER"
+          },
+          {
+            "fieldPath": "auditoria.creadoEn",
+            "columnName": "creado_en",
+            "affinity": "INTEGER",
+            "notNull": true
+          },
+          {
+            "fieldPath": "auditoria.actualizadoEn",
+            "columnName": "actualizado_en",
+            "affinity": "INTEGER",
+            "notNull": true
+          }
+        ],
+        "primaryKey": {
+          "autoGenerate": false,
+          "columnNames": [
+            "id_usuario"
+          ]
+        },
+        "indices": [
+          {
+            "name": "index_usuario_id_personal",
+            "unique": true,
+            "columnNames": [
+              "id_personal"
+            ],
+            "orders": [],
+            "createSql": "CREATE UNIQUE INDEX IF NOT EXISTS `index_usuario_id_personal` ON `${TABLE_NAME}` (`id_personal`)"
+          },
+          {
+            "name": "index_usuario_username",
+            "unique": true,
+            "columnNames": [
+              "username"
+            ],
+            "orders": [],
+            "createSql": "CREATE UNIQUE INDEX IF NOT EXISTS `index_usuario_username` ON `${TABLE_NAME}` (`username`)"
+          },
+          {
+            "name": "index_usuario_id_rol",
+            "unique": false,
+            "columnNames": [
+              "id_rol"
+            ],
+            "orders": [],
+            "createSql": "CREATE INDEX IF NOT EXISTS `index_usuario_id_rol` ON `${TABLE_NAME}` (`id_rol`)"
+          }
+        ],
+        "foreignKeys": [
+          {
+            "table": "personal",
+            "onDelete": "RESTRICT",
+            "onUpdate": "NO ACTION",
+            "columns": [
+              "id_personal"
+            ],
+            "referencedColumns": [
+              "id_personal"
+            ]
+          },
+          {
+            "table": "rol",
+            "onDelete": "RESTRICT",
+            "onUpdate": "NO ACTION",
+            "columns": [
+              "id_rol"
+            ],
+            "referencedColumns": [
+              "id_rol"
+            ]
+          }
+        ]
+      },
+      {
+        "tableName": "raza",
+        "createSql": "CREATE TABLE IF NOT EXISTS `${TABLE_NAME}` (`id_raza` TEXT NOT NULL, `id_explotacion` TEXT, `nombre` TEXT NOT NULL, `origen` TEXT, `aptitud` TEXT, `activo` INTEGER NOT NULL, `creado_por` TEXT, `creado_en` INTEGER NOT NULL, `actualizado_en` INTEGER NOT NULL, PRIMARY KEY(`id_raza`), FOREIGN KEY(`id_explotacion`) REFERENCES `explotacion`(`id_explotacion`) ON UPDATE NO ACTION ON DELETE RESTRICT , FOREIGN KEY(`creado_por`) REFERENCES `personal`(`id_personal`) ON UPDATE NO ACTION ON DELETE RESTRICT )",
+        "fields": [
+          {
+            "fieldPath": "idRaza",
+            "columnName": "id_raza",
+            "affinity": "TEXT",
+            "notNull": true
+          },
+          {
+            "fieldPath": "idExplotacion",
+            "columnName": "id_explotacion",
+            "affinity": "TEXT"
+          },
+          {
+            "fieldPath": "nombre",
+            "columnName": "nombre",
+            "affinity": "TEXT",
+            "notNull": true
+          },
+          {
+            "fieldPath": "origen",
+            "columnName": "origen",
+            "affinity": "TEXT"
+          },
+          {
+            "fieldPath": "aptitud",
+            "columnName": "aptitud",
+            "affinity": "TEXT"
+          },
+          {
+            "fieldPath": "activo",
+            "columnName": "activo",
+            "affinity": "INTEGER",
+            "notNull": true
+          },
+          {
+            "fieldPath": "creadoPor",
+            "columnName": "creado_por",
+            "affinity": "TEXT"
+          },
+          {
+            "fieldPath": "auditoria.creadoEn",
+            "columnName": "creado_en",
+            "affinity": "INTEGER",
+            "notNull": true
+          },
+          {
+            "fieldPath": "auditoria.actualizadoEn",
+            "columnName": "actualizado_en",
+            "affinity": "INTEGER",
+            "notNull": true
+          }
+        ],
+        "primaryKey": {
+          "autoGenerate": false,
+          "columnNames": [
+            "id_raza"
+          ]
+        },
+        "indices": [
+          {
+            "name": "index_raza_id_explotacion",
+            "unique": false,
+            "columnNames": [
+              "id_explotacion"
+            ],
+            "orders": [],
+            "createSql": "CREATE INDEX IF NOT EXISTS `index_raza_id_explotacion` ON `${TABLE_NAME}` (`id_explotacion`)"
+          },
+          {
+            "name": "index_raza_creado_por",
+            "unique": false,
+            "columnNames": [
+              "creado_por"
+            ],
+            "orders": [],
+            "createSql": "CREATE INDEX IF NOT EXISTS `index_raza_creado_por` ON `${TABLE_NAME}` (`creado_por`)"
+          }
+        ],
+        "foreignKeys": [
+          {
+            "table": "explotacion",
+            "onDelete": "RESTRICT",
+            "onUpdate": "NO ACTION",
+            "columns": [
+              "id_explotacion"
+            ],
+            "referencedColumns": [
+              "id_explotacion"
+            ]
+          },
+          {
+            "table": "personal",
+            "onDelete": "RESTRICT",
+            "onUpdate": "NO ACTION",
+            "columns": [
+              "creado_por"
+            ],
+            "referencedColumns": [
+              "id_personal"
+            ]
+          }
+        ]
+      },
+      {
+        "tableName": "categoria_animal",
+        "createSql": "CREATE TABLE IF NOT EXISTS `${TABLE_NAME}` (`id_categoria` TEXT NOT NULL, `id_explotacion` TEXT, `nombre` TEXT NOT NULL, `sexo` TEXT, `edad_min_meses` INTEGER, `edad_max_meses` INTEGER, `activo` INTEGER NOT NULL, `creado_por` TEXT, `creado_en` INTEGER NOT NULL, `actualizado_en` INTEGER NOT NULL, PRIMARY KEY(`id_categoria`), FOREIGN KEY(`id_explotacion`) REFERENCES `explotacion`(`id_explotacion`) ON UPDATE NO ACTION ON DELETE RESTRICT , FOREIGN KEY(`creado_por`) REFERENCES `personal`(`id_personal`) ON UPDATE NO ACTION ON DELETE RESTRICT )",
+        "fields": [
+          {
+            "fieldPath": "idCategoria",
+            "columnName": "id_categoria",
+            "affinity": "TEXT",
+            "notNull": true
+          },
+          {
+            "fieldPath": "idExplotacion",
+            "columnName": "id_explotacion",
+            "affinity": "TEXT"
+          },
+          {
+            "fieldPath": "nombre",
+            "columnName": "nombre",
+            "affinity": "TEXT",
+            "notNull": true
+          },
+          {
+            "fieldPath": "sexo",
+            "columnName": "sexo",
+            "affinity": "TEXT"
+          },
+          {
+            "fieldPath": "edadMinMeses",
+            "columnName": "edad_min_meses",
+            "affinity": "INTEGER"
+          },
+          {
+            "fieldPath": "edadMaxMeses",
+            "columnName": "edad_max_meses",
+            "affinity": "INTEGER"
+          },
+          {
+            "fieldPath": "activo",
+            "columnName": "activo",
+            "affinity": "INTEGER",
+            "notNull": true
+          },
+          {
+            "fieldPath": "creadoPor",
+            "columnName": "creado_por",
+            "affinity": "TEXT"
+          },
+          {
+            "fieldPath": "auditoria.creadoEn",
+            "columnName": "creado_en",
+            "affinity": "INTEGER",
+            "notNull": true
+          },
+          {
+            "fieldPath": "auditoria.actualizadoEn",
+            "columnName": "actualizado_en",
+            "affinity": "INTEGER",
+            "notNull": true
+          }
+        ],
+        "primaryKey": {
+          "autoGenerate": false,
+          "columnNames": [
+            "id_categoria"
+          ]
+        },
+        "indices": [
+          {
+            "name": "index_categoria_animal_id_explotacion",
+            "unique": false,
+            "columnNames": [
+              "id_explotacion"
+            ],
+            "orders": [],
+            "createSql": "CREATE INDEX IF NOT EXISTS `index_categoria_animal_id_explotacion` ON `${TABLE_NAME}` (`id_explotacion`)"
+          },
+          {
+            "name": "index_categoria_animal_creado_por",
+            "unique": false,
+            "columnNames": [
+              "creado_por"
+            ],
+            "orders": [],
+            "createSql": "CREATE INDEX IF NOT EXISTS `index_categoria_animal_creado_por` ON `${TABLE_NAME}` (`creado_por`)"
+          }
+        ],
+        "foreignKeys": [
+          {
+            "table": "explotacion",
+            "onDelete": "RESTRICT",
+            "onUpdate": "NO ACTION",
+            "columns": [
+              "id_explotacion"
+            ],
+            "referencedColumns": [
+              "id_explotacion"
+            ]
+          },
+          {
+            "table": "personal",
+            "onDelete": "RESTRICT",
+            "onUpdate": "NO ACTION",
+            "columns": [
+              "creado_por"
+            ],
+            "referencedColumns": [
+              "id_personal"
+            ]
+          }
+        ]
+      },
+      {
+        "tableName": "tipo_evento",
+        "createSql": "CREATE TABLE IF NOT EXISTS `${TABLE_NAME}` (`id_tipo_evento` TEXT NOT NULL, `id_explotacion` TEXT, `nombre` TEXT NOT NULL, `descripcion` TEXT, `activo` INTEGER NOT NULL, `creado_por` TEXT, `creado_en` INTEGER NOT NULL, `actualizado_en` INTEGER NOT NULL, PRIMARY KEY(`id_tipo_evento`), FOREIGN KEY(`id_explotacion`) REFERENCES `explotacion`(`id_explotacion`) ON UPDATE NO ACTION ON DELETE RESTRICT , FOREIGN KEY(`creado_por`) REFERENCES `personal`(`id_personal`) ON UPDATE NO ACTION ON DELETE RESTRICT )",
+        "fields": [
+          {
+            "fieldPath": "idTipoEvento",
+            "columnName": "id_tipo_evento",
+            "affinity": "TEXT",
+            "notNull": true
+          },
+          {
+            "fieldPath": "idExplotacion",
+            "columnName": "id_explotacion",
+            "affinity": "TEXT"
+          },
+          {
+            "fieldPath": "nombre",
+            "columnName": "nombre",
+            "affinity": "TEXT",
+            "notNull": true
+          },
+          {
+            "fieldPath": "descripcion",
+            "columnName": "descripcion",
+            "affinity": "TEXT"
+          },
+          {
+            "fieldPath": "activo",
+            "columnName": "activo",
+            "affinity": "INTEGER",
+            "notNull": true
+          },
+          {
+            "fieldPath": "creadoPor",
+            "columnName": "creado_por",
+            "affinity": "TEXT"
+          },
+          {
+            "fieldPath": "auditoria.creadoEn",
+            "columnName": "creado_en",
+            "affinity": "INTEGER",
+            "notNull": true
+          },
+          {
+            "fieldPath": "auditoria.actualizadoEn",
+            "columnName": "actualizado_en",
+            "affinity": "INTEGER",
+            "notNull": true
+          }
+        ],
+        "primaryKey": {
+          "autoGenerate": false,
+          "columnNames": [
+            "id_tipo_evento"
+          ]
+        },
+        "indices": [
+          {
+            "name": "index_tipo_evento_id_explotacion",
+            "unique": false,
+            "columnNames": [
+              "id_explotacion"
+            ],
+            "orders": [],
+            "createSql": "CREATE INDEX IF NOT EXISTS `index_tipo_evento_id_explotacion` ON `${TABLE_NAME}` (`id_explotacion`)"
+          },
+          {
+            "name": "index_tipo_evento_creado_por",
+            "unique": false,
+            "columnNames": [
+              "creado_por"
+            ],
+            "orders": [],
+            "createSql": "CREATE INDEX IF NOT EXISTS `index_tipo_evento_creado_por` ON `${TABLE_NAME}` (`creado_por`)"
+          }
+        ],
+        "foreignKeys": [
+          {
+            "table": "explotacion",
+            "onDelete": "RESTRICT",
+            "onUpdate": "NO ACTION",
+            "columns": [
+              "id_explotacion"
+            ],
+            "referencedColumns": [
+              "id_explotacion"
+            ]
+          },
+          {
+            "table": "personal",
+            "onDelete": "RESTRICT",
+            "onUpdate": "NO ACTION",
+            "columns": [
+              "creado_por"
+            ],
+            "referencedColumns": [
+              "id_personal"
+            ]
+          }
+        ]
+      },
+      {
+        "tableName": "enfermedad",
+        "createSql": "CREATE TABLE IF NOT EXISTS `${TABLE_NAME}` (`id_enfermedad` TEXT NOT NULL, `nombre` TEXT NOT NULL, `tipo` TEXT, `es_notificable` INTEGER NOT NULL, `activo` INTEGER NOT NULL, `creado_en` INTEGER NOT NULL, `actualizado_en` INTEGER NOT NULL, PRIMARY KEY(`id_enfermedad`))",
+        "fields": [
+          {
+            "fieldPath": "idEnfermedad",
+            "columnName": "id_enfermedad",
+            "affinity": "TEXT",
+            "notNull": true
+          },
+          {
+            "fieldPath": "nombre",
+            "columnName": "nombre",
+            "affinity": "TEXT",
+            "notNull": true
+          },
+          {
+            "fieldPath": "tipo",
+            "columnName": "tipo",
+            "affinity": "TEXT"
+          },
+          {
+            "fieldPath": "esNotificable",
+            "columnName": "es_notificable",
+            "affinity": "INTEGER",
+            "notNull": true
+          },
+          {
+            "fieldPath": "activo",
+            "columnName": "activo",
+            "affinity": "INTEGER",
+            "notNull": true
+          },
+          {
+            "fieldPath": "auditoria.creadoEn",
+            "columnName": "creado_en",
+            "affinity": "INTEGER",
+            "notNull": true
+          },
+          {
+            "fieldPath": "auditoria.actualizadoEn",
+            "columnName": "actualizado_en",
+            "affinity": "INTEGER",
+            "notNull": true
+          }
+        ],
+        "primaryKey": {
+          "autoGenerate": false,
+          "columnNames": [
+            "id_enfermedad"
+          ]
+        },
+        "indices": [
+          {
+            "name": "index_enfermedad_nombre",
+            "unique": true,
+            "columnNames": [
+              "nombre"
+            ],
+            "orders": [],
+            "createSql": "CREATE UNIQUE INDEX IF NOT EXISTS `index_enfermedad_nombre` ON `${TABLE_NAME}` (`nombre`)"
+          }
+        ]
+      },
+      {
+        "tableName": "tipo_insumo",
+        "createSql": "CREATE TABLE IF NOT EXISTS `${TABLE_NAME}` (`id_tipo_insumo` TEXT NOT NULL, `nombre` TEXT NOT NULL, `categoria` TEXT, `activo` INTEGER NOT NULL, `creado_en` INTEGER NOT NULL, `actualizado_en` INTEGER NOT NULL, PRIMARY KEY(`id_tipo_insumo`))",
+        "fields": [
+          {
+            "fieldPath": "idTipoInsumo",
+            "columnName": "id_tipo_insumo",
+            "affinity": "TEXT",
+            "notNull": true
+          },
+          {
+            "fieldPath": "nombre",
+            "columnName": "nombre",
+            "affinity": "TEXT",
+            "notNull": true
+          },
+          {
+            "fieldPath": "categoria",
+            "columnName": "categoria",
+            "affinity": "TEXT"
+          },
+          {
+            "fieldPath": "activo",
+            "columnName": "activo",
+            "affinity": "INTEGER",
+            "notNull": true
+          },
+          {
+            "fieldPath": "auditoria.creadoEn",
+            "columnName": "creado_en",
+            "affinity": "INTEGER",
+            "notNull": true
+          },
+          {
+            "fieldPath": "auditoria.actualizadoEn",
+            "columnName": "actualizado_en",
+            "affinity": "INTEGER",
+            "notNull": true
+          }
+        ],
+        "primaryKey": {
+          "autoGenerate": false,
+          "columnNames": [
+            "id_tipo_insumo"
+          ]
+        },
+        "indices": [
+          {
+            "name": "index_tipo_insumo_nombre",
+            "unique": true,
+            "columnNames": [
+              "nombre"
+            ],
+            "orders": [],
+            "createSql": "CREATE UNIQUE INDEX IF NOT EXISTS `index_tipo_insumo_nombre` ON `${TABLE_NAME}` (`nombre`)"
+          }
+        ]
+      },
+      {
+        "tableName": "categoria_costo",
+        "createSql": "CREATE TABLE IF NOT EXISTS `${TABLE_NAME}` (`id_categoria_costo` TEXT NOT NULL, `nombre` TEXT NOT NULL, `tipo` TEXT, `activo` INTEGER NOT NULL, `creado_en` INTEGER NOT NULL, `actualizado_en` INTEGER NOT NULL, PRIMARY KEY(`id_categoria_costo`))",
+        "fields": [
+          {
+            "fieldPath": "idCategoriaCosto",
+            "columnName": "id_categoria_costo",
+            "affinity": "TEXT",
+            "notNull": true
+          },
+          {
+            "fieldPath": "nombre",
+            "columnName": "nombre",
+            "affinity": "TEXT",
+            "notNull": true
+          },
+          {
+            "fieldPath": "tipo",
+            "columnName": "tipo",
+            "affinity": "TEXT"
+          },
+          {
+            "fieldPath": "activo",
+            "columnName": "activo",
+            "affinity": "INTEGER",
+            "notNull": true
+          },
+          {
+            "fieldPath": "auditoria.creadoEn",
+            "columnName": "creado_en",
+            "affinity": "INTEGER",
+            "notNull": true
+          },
+          {
+            "fieldPath": "auditoria.actualizadoEn",
+            "columnName": "actualizado_en",
+            "affinity": "INTEGER",
+            "notNull": true
+          }
+        ],
+        "primaryKey": {
+          "autoGenerate": false,
+          "columnNames": [
+            "id_categoria_costo"
+          ]
+        },
+        "indices": [
+          {
+            "name": "index_categoria_costo_nombre",
+            "unique": true,
+            "columnNames": [
+              "nombre"
+            ],
+            "orders": [],
+            "createSql": "CREATE UNIQUE INDEX IF NOT EXISTS `index_categoria_costo_nombre` ON `${TABLE_NAME}` (`nombre`)"
+          }
+        ]
+      },
+      {
+        "tableName": "proveedor",
+        "createSql": "CREATE TABLE IF NOT EXISTS `${TABLE_NAME}` (`id_proveedor` TEXT NOT NULL, `id_explotacion` TEXT NOT NULL, `nombre` TEXT NOT NULL, `ruc` TEXT, `tipo` TEXT, `telefono` TEXT, `ubicacion` TEXT, `activo` INTEGER NOT NULL, `creado_por` TEXT, `creado_en` INTEGER NOT NULL, `actualizado_en` INTEGER NOT NULL, PRIMARY KEY(`id_proveedor`), FOREIGN KEY(`id_explotacion`) REFERENCES `explotacion`(`id_explotacion`) ON UPDATE NO ACTION ON DELETE RESTRICT , FOREIGN KEY(`creado_por`) REFERENCES `personal`(`id_personal`) ON UPDATE NO ACTION ON DELETE RESTRICT )",
+        "fields": [
+          {
+            "fieldPath": "idProveedor",
+            "columnName": "id_proveedor",
+            "affinity": "TEXT",
+            "notNull": true
+          },
+          {
+            "fieldPath": "idExplotacion",
+            "columnName": "id_explotacion",
+            "affinity": "TEXT",
+            "notNull": true
+          },
+          {
+            "fieldPath": "nombre",
+            "columnName": "nombre",
+            "affinity": "TEXT",
+            "notNull": true
+          },
+          {
+            "fieldPath": "ruc",
+            "columnName": "ruc",
+            "affinity": "TEXT"
+          },
+          {
+            "fieldPath": "tipo",
+            "columnName": "tipo",
+            "affinity": "TEXT"
+          },
+          {
+            "fieldPath": "telefono",
+            "columnName": "telefono",
+            "affinity": "TEXT"
+          },
+          {
+            "fieldPath": "ubicacion",
+            "columnName": "ubicacion",
+            "affinity": "TEXT"
+          },
+          {
+            "fieldPath": "activo",
+            "columnName": "activo",
+            "affinity": "INTEGER",
+            "notNull": true
+          },
+          {
+            "fieldPath": "creadoPor",
+            "columnName": "creado_por",
+            "affinity": "TEXT"
+          },
+          {
+            "fieldPath": "auditoria.creadoEn",
+            "columnName": "creado_en",
+            "affinity": "INTEGER",
+            "notNull": true
+          },
+          {
+            "fieldPath": "auditoria.actualizadoEn",
+            "columnName": "actualizado_en",
+            "affinity": "INTEGER",
+            "notNull": true
+          }
+        ],
+        "primaryKey": {
+          "autoGenerate": false,
+          "columnNames": [
+            "id_proveedor"
+          ]
+        },
+        "indices": [
+          {
+            "name": "index_proveedor_id_explotacion",
+            "unique": false,
+            "columnNames": [
+              "id_explotacion"
+            ],
+            "orders": [],
+            "createSql": "CREATE INDEX IF NOT EXISTS `index_proveedor_id_explotacion` ON `${TABLE_NAME}` (`id_explotacion`)"
+          },
+          {
+            "name": "index_proveedor_creado_por",
+            "unique": false,
+            "columnNames": [
+              "creado_por"
+            ],
+            "orders": [],
+            "createSql": "CREATE INDEX IF NOT EXISTS `index_proveedor_creado_por` ON `${TABLE_NAME}` (`creado_por`)"
+          }
+        ],
+        "foreignKeys": [
+          {
+            "table": "explotacion",
+            "onDelete": "RESTRICT",
+            "onUpdate": "NO ACTION",
+            "columns": [
+              "id_explotacion"
+            ],
+            "referencedColumns": [
+              "id_explotacion"
+            ]
+          },
+          {
+            "table": "personal",
+            "onDelete": "RESTRICT",
+            "onUpdate": "NO ACTION",
+            "columns": [
+              "creado_por"
+            ],
+            "referencedColumns": [
+              "id_personal"
+            ]
+          }
+        ]
+      },
+      {
+        "tableName": "cliente",
+        "createSql": "CREATE TABLE IF NOT EXISTS `${TABLE_NAME}` (`id_cliente` TEXT NOT NULL, `id_explotacion` TEXT NOT NULL, `nombre` TEXT NOT NULL, `ruc` TEXT, `tipo` TEXT, `telefono` TEXT, `ubicacion` TEXT, `activo` INTEGER NOT NULL, `creado_por` TEXT, `creado_en` INTEGER NOT NULL, `actualizado_en` INTEGER NOT NULL, PRIMARY KEY(`id_cliente`), FOREIGN KEY(`id_explotacion`) REFERENCES `explotacion`(`id_explotacion`) ON UPDATE NO ACTION ON DELETE RESTRICT , FOREIGN KEY(`creado_por`) REFERENCES `personal`(`id_personal`) ON UPDATE NO ACTION ON DELETE RESTRICT )",
+        "fields": [
+          {
+            "fieldPath": "idCliente",
+            "columnName": "id_cliente",
+            "affinity": "TEXT",
+            "notNull": true
+          },
+          {
+            "fieldPath": "idExplotacion",
+            "columnName": "id_explotacion",
+            "affinity": "TEXT",
+            "notNull": true
+          },
+          {
+            "fieldPath": "nombre",
+            "columnName": "nombre",
+            "affinity": "TEXT",
+            "notNull": true
+          },
+          {
+            "fieldPath": "ruc",
+            "columnName": "ruc",
+            "affinity": "TEXT"
+          },
+          {
+            "fieldPath": "tipo",
+            "columnName": "tipo",
+            "affinity": "TEXT"
+          },
+          {
+            "fieldPath": "telefono",
+            "columnName": "telefono",
+            "affinity": "TEXT"
+          },
+          {
+            "fieldPath": "ubicacion",
+            "columnName": "ubicacion",
+            "affinity": "TEXT"
+          },
+          {
+            "fieldPath": "activo",
+            "columnName": "activo",
+            "affinity": "INTEGER",
+            "notNull": true
+          },
+          {
+            "fieldPath": "creadoPor",
+            "columnName": "creado_por",
+            "affinity": "TEXT"
+          },
+          {
+            "fieldPath": "auditoria.creadoEn",
+            "columnName": "creado_en",
+            "affinity": "INTEGER",
+            "notNull": true
+          },
+          {
+            "fieldPath": "auditoria.actualizadoEn",
+            "columnName": "actualizado_en",
+            "affinity": "INTEGER",
+            "notNull": true
+          }
+        ],
+        "primaryKey": {
+          "autoGenerate": false,
+          "columnNames": [
+            "id_cliente"
+          ]
+        },
+        "indices": [
+          {
+            "name": "index_cliente_id_explotacion",
+            "unique": false,
+            "columnNames": [
+              "id_explotacion"
+            ],
+            "orders": [],
+            "createSql": "CREATE INDEX IF NOT EXISTS `index_cliente_id_explotacion` ON `${TABLE_NAME}` (`id_explotacion`)"
+          },
+          {
+            "name": "index_cliente_creado_por",
+            "unique": false,
+            "columnNames": [
+              "creado_por"
+            ],
+            "orders": [],
+            "createSql": "CREATE INDEX IF NOT EXISTS `index_cliente_creado_por` ON `${TABLE_NAME}` (`creado_por`)"
+          }
+        ],
+        "foreignKeys": [
+          {
+            "table": "explotacion",
+            "onDelete": "RESTRICT",
+            "onUpdate": "NO ACTION",
+            "columns": [
+              "id_explotacion"
+            ],
+            "referencedColumns": [
+              "id_explotacion"
+            ]
+          },
+          {
+            "table": "personal",
+            "onDelete": "RESTRICT",
+            "onUpdate": "NO ACTION",
+            "columns": [
+              "creado_por"
+            ],
+            "referencedColumns": [
+              "id_personal"
+            ]
+          }
+        ]
+      },
+      {
+        "tableName": "compra",
+        "createSql": "CREATE TABLE IF NOT EXISTS `${TABLE_NAME}` (`id_compra` TEXT NOT NULL, `id_explotacion` TEXT NOT NULL, `id_proveedor` TEXT, `fecha` INTEGER NOT NULL, `modalidad_precio` TEXT, `cantidad_animales` INTEGER, `peso_total` REAL, `monto_total` REAL, `observaciones` TEXT, `anulado` INTEGER NOT NULL, `creado_por` TEXT, `creado_en` INTEGER NOT NULL, `actualizado_en` INTEGER NOT NULL, PRIMARY KEY(`id_compra`), FOREIGN KEY(`id_explotacion`) REFERENCES `explotacion`(`id_explotacion`) ON UPDATE NO ACTION ON DELETE RESTRICT , FOREIGN KEY(`id_proveedor`) REFERENCES `proveedor`(`id_proveedor`) ON UPDATE NO ACTION ON DELETE RESTRICT , FOREIGN KEY(`creado_por`) REFERENCES `personal`(`id_personal`) ON UPDATE NO ACTION ON DELETE RESTRICT )",
+        "fields": [
+          {
+            "fieldPath": "idCompra",
+            "columnName": "id_compra",
+            "affinity": "TEXT",
+            "notNull": true
+          },
+          {
+            "fieldPath": "idExplotacion",
+            "columnName": "id_explotacion",
+            "affinity": "TEXT",
+            "notNull": true
+          },
+          {
+            "fieldPath": "idProveedor",
+            "columnName": "id_proveedor",
+            "affinity": "TEXT"
+          },
+          {
+            "fieldPath": "fecha",
+            "columnName": "fecha",
+            "affinity": "INTEGER",
+            "notNull": true
+          },
+          {
+            "fieldPath": "modalidadPrecio",
+            "columnName": "modalidad_precio",
+            "affinity": "TEXT"
+          },
+          {
+            "fieldPath": "cantidadAnimales",
+            "columnName": "cantidad_animales",
+            "affinity": "INTEGER"
+          },
+          {
+            "fieldPath": "pesoTotal",
+            "columnName": "peso_total",
+            "affinity": "REAL"
+          },
+          {
+            "fieldPath": "montoTotal",
+            "columnName": "monto_total",
+            "affinity": "REAL"
+          },
+          {
+            "fieldPath": "observaciones",
+            "columnName": "observaciones",
+            "affinity": "TEXT"
+          },
+          {
+            "fieldPath": "anulado",
+            "columnName": "anulado",
+            "affinity": "INTEGER",
+            "notNull": true
+          },
+          {
+            "fieldPath": "creadoPor",
+            "columnName": "creado_por",
+            "affinity": "TEXT"
+          },
+          {
+            "fieldPath": "auditoria.creadoEn",
+            "columnName": "creado_en",
+            "affinity": "INTEGER",
+            "notNull": true
+          },
+          {
+            "fieldPath": "auditoria.actualizadoEn",
+            "columnName": "actualizado_en",
+            "affinity": "INTEGER",
+            "notNull": true
+          }
+        ],
+        "primaryKey": {
+          "autoGenerate": false,
+          "columnNames": [
+            "id_compra"
+          ]
+        },
+        "indices": [
+          {
+            "name": "index_compra_id_explotacion",
+            "unique": false,
+            "columnNames": [
+              "id_explotacion"
+            ],
+            "orders": [],
+            "createSql": "CREATE INDEX IF NOT EXISTS `index_compra_id_explotacion` ON `${TABLE_NAME}` (`id_explotacion`)"
+          },
+          {
+            "name": "index_compra_id_proveedor",
+            "unique": false,
+            "columnNames": [
+              "id_proveedor"
+            ],
+            "orders": [],
+            "createSql": "CREATE INDEX IF NOT EXISTS `index_compra_id_proveedor` ON `${TABLE_NAME}` (`id_proveedor`)"
+          },
+          {
+            "name": "index_compra_creado_por",
+            "unique": false,
+            "columnNames": [
+              "creado_por"
+            ],
+            "orders": [],
+            "createSql": "CREATE INDEX IF NOT EXISTS `index_compra_creado_por` ON `${TABLE_NAME}` (`creado_por`)"
+          },
+          {
+            "name": "index_compra_fecha",
+            "unique": false,
+            "columnNames": [
+              "fecha"
+            ],
+            "orders": [],
+            "createSql": "CREATE INDEX IF NOT EXISTS `index_compra_fecha` ON `${TABLE_NAME}` (`fecha`)"
+          }
+        ],
+        "foreignKeys": [
+          {
+            "table": "explotacion",
+            "onDelete": "RESTRICT",
+            "onUpdate": "NO ACTION",
+            "columns": [
+              "id_explotacion"
+            ],
+            "referencedColumns": [
+              "id_explotacion"
+            ]
+          },
+          {
+            "table": "proveedor",
+            "onDelete": "RESTRICT",
+            "onUpdate": "NO ACTION",
+            "columns": [
+              "id_proveedor"
+            ],
+            "referencedColumns": [
+              "id_proveedor"
+            ]
+          },
+          {
+            "table": "personal",
+            "onDelete": "RESTRICT",
+            "onUpdate": "NO ACTION",
+            "columns": [
+              "creado_por"
+            ],
+            "referencedColumns": [
+              "id_personal"
+            ]
+          }
+        ]
+      },
+      {
+        "tableName": "animal",
+        "createSql": "CREATE TABLE IF NOT EXISTS `${TABLE_NAME}` (`id_animal` TEXT NOT NULL, `id_explotacion` TEXT NOT NULL, `codigo_interno` TEXT NOT NULL, `arete` TEXT, `marca` TEXT, `apodo` TEXT, `chip` TEXT, `id_raza` TEXT, `id_compra` TEXT, `id_madre` TEXT, `id_padre` TEXT, `sexo` TEXT NOT NULL, `fecha_nacimiento` INTEGER, `edad_estimada_ingreso_meses` INTEGER, `origen` TEXT, `fecha_ingreso` INTEGER NOT NULL, `peso_ingreso` REAL, `peso_meta_kg` REAL, `precio_compra` REAL, `estado` TEXT NOT NULL, `fecha_salida` INTEGER, `motivo_salida` TEXT, `creado_por` TEXT, `creado_en` INTEGER NOT NULL, `actualizado_en` INTEGER NOT NULL, PRIMARY KEY(`id_animal`), FOREIGN KEY(`id_explotacion`) REFERENCES `explotacion`(`id_explotacion`) ON UPDATE NO ACTION ON DELETE RESTRICT , FOREIGN KEY(`id_raza`) REFERENCES `raza`(`id_raza`) ON UPDATE NO ACTION ON DELETE RESTRICT , FOREIGN KEY(`id_compra`) REFERENCES `compra`(`id_compra`) ON UPDATE NO ACTION ON DELETE RESTRICT , FOREIGN KEY(`id_madre`) REFERENCES `animal`(`id_animal`) ON UPDATE NO ACTION ON DELETE SET NULL , FOREIGN KEY(`id_padre`) REFERENCES `animal`(`id_animal`) ON UPDATE NO ACTION ON DELETE SET NULL , FOREIGN KEY(`creado_por`) REFERENCES `personal`(`id_personal`) ON UPDATE NO ACTION ON DELETE RESTRICT )",
+        "fields": [
+          {
+            "fieldPath": "idAnimal",
+            "columnName": "id_animal",
+            "affinity": "TEXT",
+            "notNull": true
+          },
+          {
+            "fieldPath": "idExplotacion",
+            "columnName": "id_explotacion",
+            "affinity": "TEXT",
+            "notNull": true
+          },
+          {
+            "fieldPath": "codigoInterno",
+            "columnName": "codigo_interno",
+            "affinity": "TEXT",
+            "notNull": true
+          },
+          {
+            "fieldPath": "arete",
+            "columnName": "arete",
+            "affinity": "TEXT"
+          },
+          {
+            "fieldPath": "marca",
+            "columnName": "marca",
+            "affinity": "TEXT"
+          },
+          {
+            "fieldPath": "apodo",
+            "columnName": "apodo",
+            "affinity": "TEXT"
+          },
+          {
+            "fieldPath": "chip",
+            "columnName": "chip",
+            "affinity": "TEXT"
+          },
+          {
+            "fieldPath": "idRaza",
+            "columnName": "id_raza",
+            "affinity": "TEXT"
+          },
+          {
+            "fieldPath": "idCompra",
+            "columnName": "id_compra",
+            "affinity": "TEXT"
+          },
+          {
+            "fieldPath": "idMadre",
+            "columnName": "id_madre",
+            "affinity": "TEXT"
+          },
+          {
+            "fieldPath": "idPadre",
+            "columnName": "id_padre",
+            "affinity": "TEXT"
+          },
+          {
+            "fieldPath": "sexo",
+            "columnName": "sexo",
+            "affinity": "TEXT",
+            "notNull": true
+          },
+          {
+            "fieldPath": "fechaNacimiento",
+            "columnName": "fecha_nacimiento",
+            "affinity": "INTEGER"
+          },
+          {
+            "fieldPath": "edadEstimadaIngresoMeses",
+            "columnName": "edad_estimada_ingreso_meses",
+            "affinity": "INTEGER"
+          },
+          {
+            "fieldPath": "origen",
+            "columnName": "origen",
+            "affinity": "TEXT"
+          },
+          {
+            "fieldPath": "fechaIngreso",
+            "columnName": "fecha_ingreso",
+            "affinity": "INTEGER",
+            "notNull": true
+          },
+          {
+            "fieldPath": "pesoIngreso",
+            "columnName": "peso_ingreso",
+            "affinity": "REAL"
+          },
+          {
+            "fieldPath": "pesoMetaKg",
+            "columnName": "peso_meta_kg",
+            "affinity": "REAL"
+          },
+          {
+            "fieldPath": "precioCompra",
+            "columnName": "precio_compra",
+            "affinity": "REAL"
+          },
+          {
+            "fieldPath": "estado",
+            "columnName": "estado",
+            "affinity": "TEXT",
+            "notNull": true
+          },
+          {
+            "fieldPath": "fechaSalida",
+            "columnName": "fecha_salida",
+            "affinity": "INTEGER"
+          },
+          {
+            "fieldPath": "motivoSalida",
+            "columnName": "motivo_salida",
+            "affinity": "TEXT"
+          },
+          {
+            "fieldPath": "creadoPor",
+            "columnName": "creado_por",
+            "affinity": "TEXT"
+          },
+          {
+            "fieldPath": "auditoria.creadoEn",
+            "columnName": "creado_en",
+            "affinity": "INTEGER",
+            "notNull": true
+          },
+          {
+            "fieldPath": "auditoria.actualizadoEn",
+            "columnName": "actualizado_en",
+            "affinity": "INTEGER",
+            "notNull": true
+          }
+        ],
+        "primaryKey": {
+          "autoGenerate": false,
+          "columnNames": [
+            "id_animal"
+          ]
+        },
+        "indices": [
+          {
+            "name": "index_animal_id_explotacion_codigo_interno",
+            "unique": true,
+            "columnNames": [
+              "id_explotacion",
+              "codigo_interno"
+            ],
+            "orders": [],
+            "createSql": "CREATE UNIQUE INDEX IF NOT EXISTS `index_animal_id_explotacion_codigo_interno` ON `${TABLE_NAME}` (`id_explotacion`, `codigo_interno`)"
+          },
+          {
+            "name": "index_animal_id_explotacion_arete",
+            "unique": true,
+            "columnNames": [
+              "id_explotacion",
+              "arete"
+            ],
+            "orders": [],
+            "createSql": "CREATE UNIQUE INDEX IF NOT EXISTS `index_animal_id_explotacion_arete` ON `${TABLE_NAME}` (`id_explotacion`, `arete`)"
+          },
+          {
+            "name": "index_animal_id_raza",
+            "unique": false,
+            "columnNames": [
+              "id_raza"
+            ],
+            "orders": [],
+            "createSql": "CREATE INDEX IF NOT EXISTS `index_animal_id_raza` ON `${TABLE_NAME}` (`id_raza`)"
+          },
+          {
+            "name": "index_animal_id_compra",
+            "unique": false,
+            "columnNames": [
+              "id_compra"
+            ],
+            "orders": [],
+            "createSql": "CREATE INDEX IF NOT EXISTS `index_animal_id_compra` ON `${TABLE_NAME}` (`id_compra`)"
+          },
+          {
+            "name": "index_animal_id_madre",
+            "unique": false,
+            "columnNames": [
+              "id_madre"
+            ],
+            "orders": [],
+            "createSql": "CREATE INDEX IF NOT EXISTS `index_animal_id_madre` ON `${TABLE_NAME}` (`id_madre`)"
+          },
+          {
+            "name": "index_animal_id_padre",
+            "unique": false,
+            "columnNames": [
+              "id_padre"
+            ],
+            "orders": [],
+            "createSql": "CREATE INDEX IF NOT EXISTS `index_animal_id_padre` ON `${TABLE_NAME}` (`id_padre`)"
+          },
+          {
+            "name": "index_animal_creado_por",
+            "unique": false,
+            "columnNames": [
+              "creado_por"
+            ],
+            "orders": [],
+            "createSql": "CREATE INDEX IF NOT EXISTS `index_animal_creado_por` ON `${TABLE_NAME}` (`creado_por`)"
+          },
+          {
+            "name": "index_animal_estado",
+            "unique": false,
+            "columnNames": [
+              "estado"
+            ],
+            "orders": [],
+            "createSql": "CREATE INDEX IF NOT EXISTS `index_animal_estado` ON `${TABLE_NAME}` (`estado`)"
+          }
+        ],
+        "foreignKeys": [
+          {
+            "table": "explotacion",
+            "onDelete": "RESTRICT",
+            "onUpdate": "NO ACTION",
+            "columns": [
+              "id_explotacion"
+            ],
+            "referencedColumns": [
+              "id_explotacion"
+            ]
+          },
+          {
+            "table": "raza",
+            "onDelete": "RESTRICT",
+            "onUpdate": "NO ACTION",
+            "columns": [
+              "id_raza"
+            ],
+            "referencedColumns": [
+              "id_raza"
+            ]
+          },
+          {
+            "table": "compra",
+            "onDelete": "RESTRICT",
+            "onUpdate": "NO ACTION",
+            "columns": [
+              "id_compra"
+            ],
+            "referencedColumns": [
+              "id_compra"
+            ]
+          },
+          {
+            "table": "animal",
+            "onDelete": "SET NULL",
+            "onUpdate": "NO ACTION",
+            "columns": [
+              "id_madre"
+            ],
+            "referencedColumns": [
+              "id_animal"
+            ]
+          },
+          {
+            "table": "animal",
+            "onDelete": "SET NULL",
+            "onUpdate": "NO ACTION",
+            "columns": [
+              "id_padre"
+            ],
+            "referencedColumns": [
+              "id_animal"
+            ]
+          },
+          {
+            "table": "personal",
+            "onDelete": "RESTRICT",
+            "onUpdate": "NO ACTION",
+            "columns": [
+              "creado_por"
+            ],
+            "referencedColumns": [
+              "id_personal"
+            ]
+          }
+        ]
+      },
+      {
+        "tableName": "estancia",
+        "createSql": "CREATE TABLE IF NOT EXISTS `${TABLE_NAME}` (`id_estancia` TEXT NOT NULL, `id_animal` TEXT NOT NULL, `id_potrero` TEXT NOT NULL, `id_personal` TEXT, `fecha_entrada` INTEGER NOT NULL, `fecha_salida` INTEGER, `motivo` TEXT, `anulado` INTEGER NOT NULL, `creado_por` TEXT, `creado_en` INTEGER NOT NULL, `actualizado_en` INTEGER NOT NULL, PRIMARY KEY(`id_estancia`), FOREIGN KEY(`id_animal`) REFERENCES `animal`(`id_animal`) ON UPDATE NO ACTION ON DELETE CASCADE , FOREIGN KEY(`id_potrero`) REFERENCES `potrero`(`id_potrero`) ON UPDATE NO ACTION ON DELETE RESTRICT , FOREIGN KEY(`id_personal`) REFERENCES `personal`(`id_personal`) ON UPDATE NO ACTION ON DELETE RESTRICT , FOREIGN KEY(`creado_por`) REFERENCES `personal`(`id_personal`) ON UPDATE NO ACTION ON DELETE RESTRICT )",
+        "fields": [
+          {
+            "fieldPath": "idEstancia",
+            "columnName": "id_estancia",
+            "affinity": "TEXT",
+            "notNull": true
+          },
+          {
+            "fieldPath": "idAnimal",
+            "columnName": "id_animal",
+            "affinity": "TEXT",
+            "notNull": true
+          },
+          {
+            "fieldPath": "idPotrero",
+            "columnName": "id_potrero",
+            "affinity": "TEXT",
+            "notNull": true
+          },
+          {
+            "fieldPath": "idPersonal",
+            "columnName": "id_personal",
+            "affinity": "TEXT"
+          },
+          {
+            "fieldPath": "fechaEntrada",
+            "columnName": "fecha_entrada",
+            "affinity": "INTEGER",
+            "notNull": true
+          },
+          {
+            "fieldPath": "fechaSalida",
+            "columnName": "fecha_salida",
+            "affinity": "INTEGER"
+          },
+          {
+            "fieldPath": "motivo",
+            "columnName": "motivo",
+            "affinity": "TEXT"
+          },
+          {
+            "fieldPath": "anulado",
+            "columnName": "anulado",
+            "affinity": "INTEGER",
+            "notNull": true
+          },
+          {
+            "fieldPath": "creadoPor",
+            "columnName": "creado_por",
+            "affinity": "TEXT"
+          },
+          {
+            "fieldPath": "auditoria.creadoEn",
+            "columnName": "creado_en",
+            "affinity": "INTEGER",
+            "notNull": true
+          },
+          {
+            "fieldPath": "auditoria.actualizadoEn",
+            "columnName": "actualizado_en",
+            "affinity": "INTEGER",
+            "notNull": true
+          }
+        ],
+        "primaryKey": {
+          "autoGenerate": false,
+          "columnNames": [
+            "id_estancia"
+          ]
+        },
+        "indices": [
+          {
+            "name": "index_estancia_id_animal",
+            "unique": false,
+            "columnNames": [
+              "id_animal"
+            ],
+            "orders": [],
+            "createSql": "CREATE INDEX IF NOT EXISTS `index_estancia_id_animal` ON `${TABLE_NAME}` (`id_animal`)"
+          },
+          {
+            "name": "index_estancia_id_potrero",
+            "unique": false,
+            "columnNames": [
+              "id_potrero"
+            ],
+            "orders": [],
+            "createSql": "CREATE INDEX IF NOT EXISTS `index_estancia_id_potrero` ON `${TABLE_NAME}` (`id_potrero`)"
+          },
+          {
+            "name": "index_estancia_id_personal",
+            "unique": false,
+            "columnNames": [
+              "id_personal"
+            ],
+            "orders": [],
+            "createSql": "CREATE INDEX IF NOT EXISTS `index_estancia_id_personal` ON `${TABLE_NAME}` (`id_personal`)"
+          },
+          {
+            "name": "index_estancia_creado_por",
+            "unique": false,
+            "columnNames": [
+              "creado_por"
+            ],
+            "orders": [],
+            "createSql": "CREATE INDEX IF NOT EXISTS `index_estancia_creado_por` ON `${TABLE_NAME}` (`creado_por`)"
+          },
+          {
+            "name": "index_estancia_fecha_salida",
+            "unique": false,
+            "columnNames": [
+              "fecha_salida"
+            ],
+            "orders": [],
+            "createSql": "CREATE INDEX IF NOT EXISTS `index_estancia_fecha_salida` ON `${TABLE_NAME}` (`fecha_salida`)"
+          }
+        ],
+        "foreignKeys": [
+          {
+            "table": "animal",
+            "onDelete": "CASCADE",
+            "onUpdate": "NO ACTION",
+            "columns": [
+              "id_animal"
+            ],
+            "referencedColumns": [
+              "id_animal"
+            ]
+          },
+          {
+            "table": "potrero",
+            "onDelete": "RESTRICT",
+            "onUpdate": "NO ACTION",
+            "columns": [
+              "id_potrero"
+            ],
+            "referencedColumns": [
+              "id_potrero"
+            ]
+          },
+          {
+            "table": "personal",
+            "onDelete": "RESTRICT",
+            "onUpdate": "NO ACTION",
+            "columns": [
+              "id_personal"
+            ],
+            "referencedColumns": [
+              "id_personal"
+            ]
+          },
+          {
+            "table": "personal",
+            "onDelete": "RESTRICT",
+            "onUpdate": "NO ACTION",
+            "columns": [
+              "creado_por"
+            ],
+            "referencedColumns": [
+              "id_personal"
+            ]
+          }
+        ]
+      },
+      {
+        "tableName": "pesaje",
+        "createSql": "CREATE TABLE IF NOT EXISTS `${TABLE_NAME}` (`id_pesaje` TEXT NOT NULL, `id_animal` TEXT NOT NULL, `id_personal` TEXT, `fecha` INTEGER NOT NULL, `peso_kg` REAL NOT NULL, `metodo` TEXT, `condicion_corporal` REAL, `observaciones` TEXT, `anulado` INTEGER NOT NULL, `creado_por` TEXT, `creado_en` INTEGER NOT NULL, `actualizado_en` INTEGER NOT NULL, PRIMARY KEY(`id_pesaje`), FOREIGN KEY(`id_animal`) REFERENCES `animal`(`id_animal`) ON UPDATE NO ACTION ON DELETE CASCADE , FOREIGN KEY(`id_personal`) REFERENCES `personal`(`id_personal`) ON UPDATE NO ACTION ON DELETE RESTRICT , FOREIGN KEY(`creado_por`) REFERENCES `personal`(`id_personal`) ON UPDATE NO ACTION ON DELETE RESTRICT )",
+        "fields": [
+          {
+            "fieldPath": "idPesaje",
+            "columnName": "id_pesaje",
+            "affinity": "TEXT",
+            "notNull": true
+          },
+          {
+            "fieldPath": "idAnimal",
+            "columnName": "id_animal",
+            "affinity": "TEXT",
+            "notNull": true
+          },
+          {
+            "fieldPath": "idPersonal",
+            "columnName": "id_personal",
+            "affinity": "TEXT"
+          },
+          {
+            "fieldPath": "fecha",
+            "columnName": "fecha",
+            "affinity": "INTEGER",
+            "notNull": true
+          },
+          {
+            "fieldPath": "pesoKg",
+            "columnName": "peso_kg",
+            "affinity": "REAL",
+            "notNull": true
+          },
+          {
+            "fieldPath": "metodo",
+            "columnName": "metodo",
+            "affinity": "TEXT"
+          },
+          {
+            "fieldPath": "condicionCorporal",
+            "columnName": "condicion_corporal",
+            "affinity": "REAL"
+          },
+          {
+            "fieldPath": "observaciones",
+            "columnName": "observaciones",
+            "affinity": "TEXT"
+          },
+          {
+            "fieldPath": "anulado",
+            "columnName": "anulado",
+            "affinity": "INTEGER",
+            "notNull": true
+          },
+          {
+            "fieldPath": "creadoPor",
+            "columnName": "creado_por",
+            "affinity": "TEXT"
+          },
+          {
+            "fieldPath": "auditoria.creadoEn",
+            "columnName": "creado_en",
+            "affinity": "INTEGER",
+            "notNull": true
+          },
+          {
+            "fieldPath": "auditoria.actualizadoEn",
+            "columnName": "actualizado_en",
+            "affinity": "INTEGER",
+            "notNull": true
+          }
+        ],
+        "primaryKey": {
+          "autoGenerate": false,
+          "columnNames": [
+            "id_pesaje"
+          ]
+        },
+        "indices": [
+          {
+            "name": "index_pesaje_id_animal_fecha",
+            "unique": true,
+            "columnNames": [
+              "id_animal",
+              "fecha"
+            ],
+            "orders": [],
+            "createSql": "CREATE UNIQUE INDEX IF NOT EXISTS `index_pesaje_id_animal_fecha` ON `${TABLE_NAME}` (`id_animal`, `fecha`)"
+          },
+          {
+            "name": "index_pesaje_id_personal",
+            "unique": false,
+            "columnNames": [
+              "id_personal"
+            ],
+            "orders": [],
+            "createSql": "CREATE INDEX IF NOT EXISTS `index_pesaje_id_personal` ON `${TABLE_NAME}` (`id_personal`)"
+          },
+          {
+            "name": "index_pesaje_creado_por",
+            "unique": false,
+            "columnNames": [
+              "creado_por"
+            ],
+            "orders": [],
+            "createSql": "CREATE INDEX IF NOT EXISTS `index_pesaje_creado_por` ON `${TABLE_NAME}` (`creado_por`)"
+          }
+        ],
+        "foreignKeys": [
+          {
+            "table": "animal",
+            "onDelete": "CASCADE",
+            "onUpdate": "NO ACTION",
+            "columns": [
+              "id_animal"
+            ],
+            "referencedColumns": [
+              "id_animal"
+            ]
+          },
+          {
+            "table": "personal",
+            "onDelete": "RESTRICT",
+            "onUpdate": "NO ACTION",
+            "columns": [
+              "id_personal"
+            ],
+            "referencedColumns": [
+              "id_personal"
+            ]
+          },
+          {
+            "table": "personal",
+            "onDelete": "RESTRICT",
+            "onUpdate": "NO ACTION",
+            "columns": [
+              "creado_por"
+            ],
+            "referencedColumns": [
+              "id_personal"
+            ]
+          }
+        ]
+      },
+      {
+        "tableName": "evento_animal",
+        "createSql": "CREATE TABLE IF NOT EXISTS `${TABLE_NAME}` (`id_evento` TEXT NOT NULL, `id_animal` TEXT NOT NULL, `id_tipo_evento` TEXT NOT NULL, `id_personal` TEXT, `fecha` INTEGER NOT NULL, `observaciones` TEXT, `creado_por` TEXT, `creado_en` INTEGER NOT NULL, `actualizado_en` INTEGER NOT NULL, PRIMARY KEY(`id_evento`), FOREIGN KEY(`id_animal`) REFERENCES `animal`(`id_animal`) ON UPDATE NO ACTION ON DELETE CASCADE , FOREIGN KEY(`id_tipo_evento`) REFERENCES `tipo_evento`(`id_tipo_evento`) ON UPDATE NO ACTION ON DELETE RESTRICT , FOREIGN KEY(`id_personal`) REFERENCES `personal`(`id_personal`) ON UPDATE NO ACTION ON DELETE RESTRICT , FOREIGN KEY(`creado_por`) REFERENCES `personal`(`id_personal`) ON UPDATE NO ACTION ON DELETE RESTRICT )",
+        "fields": [
+          {
+            "fieldPath": "idEvento",
+            "columnName": "id_evento",
+            "affinity": "TEXT",
+            "notNull": true
+          },
+          {
+            "fieldPath": "idAnimal",
+            "columnName": "id_animal",
+            "affinity": "TEXT",
+            "notNull": true
+          },
+          {
+            "fieldPath": "idTipoEvento",
+            "columnName": "id_tipo_evento",
+            "affinity": "TEXT",
+            "notNull": true
+          },
+          {
+            "fieldPath": "idPersonal",
+            "columnName": "id_personal",
+            "affinity": "TEXT"
+          },
+          {
+            "fieldPath": "fecha",
+            "columnName": "fecha",
+            "affinity": "INTEGER",
+            "notNull": true
+          },
+          {
+            "fieldPath": "observaciones",
+            "columnName": "observaciones",
+            "affinity": "TEXT"
+          },
+          {
+            "fieldPath": "creadoPor",
+            "columnName": "creado_por",
+            "affinity": "TEXT"
+          },
+          {
+            "fieldPath": "auditoria.creadoEn",
+            "columnName": "creado_en",
+            "affinity": "INTEGER",
+            "notNull": true
+          },
+          {
+            "fieldPath": "auditoria.actualizadoEn",
+            "columnName": "actualizado_en",
+            "affinity": "INTEGER",
+            "notNull": true
+          }
+        ],
+        "primaryKey": {
+          "autoGenerate": false,
+          "columnNames": [
+            "id_evento"
+          ]
+        },
+        "indices": [
+          {
+            "name": "index_evento_animal_id_animal",
+            "unique": false,
+            "columnNames": [
+              "id_animal"
+            ],
+            "orders": [],
+            "createSql": "CREATE INDEX IF NOT EXISTS `index_evento_animal_id_animal` ON `${TABLE_NAME}` (`id_animal`)"
+          },
+          {
+            "name": "index_evento_animal_id_tipo_evento",
+            "unique": false,
+            "columnNames": [
+              "id_tipo_evento"
+            ],
+            "orders": [],
+            "createSql": "CREATE INDEX IF NOT EXISTS `index_evento_animal_id_tipo_evento` ON `${TABLE_NAME}` (`id_tipo_evento`)"
+          },
+          {
+            "name": "index_evento_animal_id_personal",
+            "unique": false,
+            "columnNames": [
+              "id_personal"
+            ],
+            "orders": [],
+            "createSql": "CREATE INDEX IF NOT EXISTS `index_evento_animal_id_personal` ON `${TABLE_NAME}` (`id_personal`)"
+          },
+          {
+            "name": "index_evento_animal_creado_por",
+            "unique": false,
+            "columnNames": [
+              "creado_por"
+            ],
+            "orders": [],
+            "createSql": "CREATE INDEX IF NOT EXISTS `index_evento_animal_creado_por` ON `${TABLE_NAME}` (`creado_por`)"
+          }
+        ],
+        "foreignKeys": [
+          {
+            "table": "animal",
+            "onDelete": "CASCADE",
+            "onUpdate": "NO ACTION",
+            "columns": [
+              "id_animal"
+            ],
+            "referencedColumns": [
+              "id_animal"
+            ]
+          },
+          {
+            "table": "tipo_evento",
+            "onDelete": "RESTRICT",
+            "onUpdate": "NO ACTION",
+            "columns": [
+              "id_tipo_evento"
+            ],
+            "referencedColumns": [
+              "id_tipo_evento"
+            ]
+          },
+          {
+            "table": "personal",
+            "onDelete": "RESTRICT",
+            "onUpdate": "NO ACTION",
+            "columns": [
+              "id_personal"
+            ],
+            "referencedColumns": [
+              "id_personal"
+            ]
+          },
+          {
+            "table": "personal",
+            "onDelete": "RESTRICT",
+            "onUpdate": "NO ACTION",
+            "columns": [
+              "creado_por"
+            ],
+            "referencedColumns": [
+              "id_personal"
+            ]
+          }
+        ]
+      },
+      {
+        "tableName": "baja_animal",
+        "createSql": "CREATE TABLE IF NOT EXISTS `${TABLE_NAME}` (`id_baja` TEXT NOT NULL, `id_animal` TEXT NOT NULL, `id_personal` TEXT, `fecha` INTEGER NOT NULL, `motivo` TEXT NOT NULL, `causa_probable` TEXT, `peso_estimado` REAL, `observaciones` TEXT, `creado_por` TEXT, `creado_en` INTEGER NOT NULL, `actualizado_en` INTEGER NOT NULL, PRIMARY KEY(`id_baja`), FOREIGN KEY(`id_animal`) REFERENCES `animal`(`id_animal`) ON UPDATE NO ACTION ON DELETE CASCADE , FOREIGN KEY(`id_personal`) REFERENCES `personal`(`id_personal`) ON UPDATE NO ACTION ON DELETE RESTRICT , FOREIGN KEY(`creado_por`) REFERENCES `personal`(`id_personal`) ON UPDATE NO ACTION ON DELETE RESTRICT )",
+        "fields": [
+          {
+            "fieldPath": "idBaja",
+            "columnName": "id_baja",
+            "affinity": "TEXT",
+            "notNull": true
+          },
+          {
+            "fieldPath": "idAnimal",
+            "columnName": "id_animal",
+            "affinity": "TEXT",
+            "notNull": true
+          },
+          {
+            "fieldPath": "idPersonal",
+            "columnName": "id_personal",
+            "affinity": "TEXT"
+          },
+          {
+            "fieldPath": "fecha",
+            "columnName": "fecha",
+            "affinity": "INTEGER",
+            "notNull": true
+          },
+          {
+            "fieldPath": "motivo",
+            "columnName": "motivo",
+            "affinity": "TEXT",
+            "notNull": true
+          },
+          {
+            "fieldPath": "causaProbable",
+            "columnName": "causa_probable",
+            "affinity": "TEXT"
+          },
+          {
+            "fieldPath": "pesoEstimado",
+            "columnName": "peso_estimado",
+            "affinity": "REAL"
+          },
+          {
+            "fieldPath": "observaciones",
+            "columnName": "observaciones",
+            "affinity": "TEXT"
+          },
+          {
+            "fieldPath": "creadoPor",
+            "columnName": "creado_por",
+            "affinity": "TEXT"
+          },
+          {
+            "fieldPath": "auditoria.creadoEn",
+            "columnName": "creado_en",
+            "affinity": "INTEGER",
+            "notNull": true
+          },
+          {
+            "fieldPath": "auditoria.actualizadoEn",
+            "columnName": "actualizado_en",
+            "affinity": "INTEGER",
+            "notNull": true
+          }
+        ],
+        "primaryKey": {
+          "autoGenerate": false,
+          "columnNames": [
+            "id_baja"
+          ]
+        },
+        "indices": [
+          {
+            "name": "index_baja_animal_id_animal",
+            "unique": true,
+            "columnNames": [
+              "id_animal"
+            ],
+            "orders": [],
+            "createSql": "CREATE UNIQUE INDEX IF NOT EXISTS `index_baja_animal_id_animal` ON `${TABLE_NAME}` (`id_animal`)"
+          },
+          {
+            "name": "index_baja_animal_id_personal",
+            "unique": false,
+            "columnNames": [
+              "id_personal"
+            ],
+            "orders": [],
+            "createSql": "CREATE INDEX IF NOT EXISTS `index_baja_animal_id_personal` ON `${TABLE_NAME}` (`id_personal`)"
+          },
+          {
+            "name": "index_baja_animal_creado_por",
+            "unique": false,
+            "columnNames": [
+              "creado_por"
+            ],
+            "orders": [],
+            "createSql": "CREATE INDEX IF NOT EXISTS `index_baja_animal_creado_por` ON `${TABLE_NAME}` (`creado_por`)"
+          }
+        ],
+        "foreignKeys": [
+          {
+            "table": "animal",
+            "onDelete": "CASCADE",
+            "onUpdate": "NO ACTION",
+            "columns": [
+              "id_animal"
+            ],
+            "referencedColumns": [
+              "id_animal"
+            ]
+          },
+          {
+            "table": "personal",
+            "onDelete": "RESTRICT",
+            "onUpdate": "NO ACTION",
+            "columns": [
+              "id_personal"
+            ],
+            "referencedColumns": [
+              "id_personal"
+            ]
+          },
+          {
+            "table": "personal",
+            "onDelete": "RESTRICT",
+            "onUpdate": "NO ACTION",
+            "columns": [
+              "creado_por"
+            ],
+            "referencedColumns": [
+              "id_personal"
+            ]
+          }
+        ]
+      },
+      {
+        "tableName": "tratamiento",
+        "createSql": "CREATE TABLE IF NOT EXISTS `${TABLE_NAME}` (`id_tratamiento` TEXT NOT NULL, `id_animal` TEXT NOT NULL, `id_enfermedad` TEXT, `id_personal` TEXT, `fecha` INTEGER NOT NULL, `motivo` TEXT, `sintomas` TEXT, `estado` TEXT NOT NULL, `fecha_fin_retiro_carne` INTEGER, `observaciones` TEXT, `anulado` INTEGER NOT NULL, `creado_por` TEXT, `creado_en` INTEGER NOT NULL, `actualizado_en` INTEGER NOT NULL, PRIMARY KEY(`id_tratamiento`), FOREIGN KEY(`id_animal`) REFERENCES `animal`(`id_animal`) ON UPDATE NO ACTION ON DELETE CASCADE , FOREIGN KEY(`id_enfermedad`) REFERENCES `enfermedad`(`id_enfermedad`) ON UPDATE NO ACTION ON DELETE RESTRICT , FOREIGN KEY(`id_personal`) REFERENCES `personal`(`id_personal`) ON UPDATE NO ACTION ON DELETE RESTRICT , FOREIGN KEY(`creado_por`) REFERENCES `personal`(`id_personal`) ON UPDATE NO ACTION ON DELETE RESTRICT )",
+        "fields": [
+          {
+            "fieldPath": "idTratamiento",
+            "columnName": "id_tratamiento",
+            "affinity": "TEXT",
+            "notNull": true
+          },
+          {
+            "fieldPath": "idAnimal",
+            "columnName": "id_animal",
+            "affinity": "TEXT",
+            "notNull": true
+          },
+          {
+            "fieldPath": "idEnfermedad",
+            "columnName": "id_enfermedad",
+            "affinity": "TEXT"
+          },
+          {
+            "fieldPath": "idPersonal",
+            "columnName": "id_personal",
+            "affinity": "TEXT"
+          },
+          {
+            "fieldPath": "fecha",
+            "columnName": "fecha",
+            "affinity": "INTEGER",
+            "notNull": true
+          },
+          {
+            "fieldPath": "motivo",
+            "columnName": "motivo",
+            "affinity": "TEXT"
+          },
+          {
+            "fieldPath": "sintomas",
+            "columnName": "sintomas",
+            "affinity": "TEXT"
+          },
+          {
+            "fieldPath": "estado",
+            "columnName": "estado",
+            "affinity": "TEXT",
+            "notNull": true
+          },
+          {
+            "fieldPath": "fechaFinRetiroCarne",
+            "columnName": "fecha_fin_retiro_carne",
+            "affinity": "INTEGER"
+          },
+          {
+            "fieldPath": "observaciones",
+            "columnName": "observaciones",
+            "affinity": "TEXT"
+          },
+          {
+            "fieldPath": "anulado",
+            "columnName": "anulado",
+            "affinity": "INTEGER",
+            "notNull": true
+          },
+          {
+            "fieldPath": "creadoPor",
+            "columnName": "creado_por",
+            "affinity": "TEXT"
+          },
+          {
+            "fieldPath": "auditoria.creadoEn",
+            "columnName": "creado_en",
+            "affinity": "INTEGER",
+            "notNull": true
+          },
+          {
+            "fieldPath": "auditoria.actualizadoEn",
+            "columnName": "actualizado_en",
+            "affinity": "INTEGER",
+            "notNull": true
+          }
+        ],
+        "primaryKey": {
+          "autoGenerate": false,
+          "columnNames": [
+            "id_tratamiento"
+          ]
+        },
+        "indices": [
+          {
+            "name": "index_tratamiento_id_animal",
+            "unique": false,
+            "columnNames": [
+              "id_animal"
+            ],
+            "orders": [],
+            "createSql": "CREATE INDEX IF NOT EXISTS `index_tratamiento_id_animal` ON `${TABLE_NAME}` (`id_animal`)"
+          },
+          {
+            "name": "index_tratamiento_id_enfermedad",
+            "unique": false,
+            "columnNames": [
+              "id_enfermedad"
+            ],
+            "orders": [],
+            "createSql": "CREATE INDEX IF NOT EXISTS `index_tratamiento_id_enfermedad` ON `${TABLE_NAME}` (`id_enfermedad`)"
+          },
+          {
+            "name": "index_tratamiento_id_personal",
+            "unique": false,
+            "columnNames": [
+              "id_personal"
+            ],
+            "orders": [],
+            "createSql": "CREATE INDEX IF NOT EXISTS `index_tratamiento_id_personal` ON `${TABLE_NAME}` (`id_personal`)"
+          },
+          {
+            "name": "index_tratamiento_creado_por",
+            "unique": false,
+            "columnNames": [
+              "creado_por"
+            ],
+            "orders": [],
+            "createSql": "CREATE INDEX IF NOT EXISTS `index_tratamiento_creado_por` ON `${TABLE_NAME}` (`creado_por`)"
+          },
+          {
+            "name": "index_tratamiento_fecha_fin_retiro_carne",
+            "unique": false,
+            "columnNames": [
+              "fecha_fin_retiro_carne"
+            ],
+            "orders": [],
+            "createSql": "CREATE INDEX IF NOT EXISTS `index_tratamiento_fecha_fin_retiro_carne` ON `${TABLE_NAME}` (`fecha_fin_retiro_carne`)"
+          }
+        ],
+        "foreignKeys": [
+          {
+            "table": "animal",
+            "onDelete": "CASCADE",
+            "onUpdate": "NO ACTION",
+            "columns": [
+              "id_animal"
+            ],
+            "referencedColumns": [
+              "id_animal"
+            ]
+          },
+          {
+            "table": "enfermedad",
+            "onDelete": "RESTRICT",
+            "onUpdate": "NO ACTION",
+            "columns": [
+              "id_enfermedad"
+            ],
+            "referencedColumns": [
+              "id_enfermedad"
+            ]
+          },
+          {
+            "table": "personal",
+            "onDelete": "RESTRICT",
+            "onUpdate": "NO ACTION",
+            "columns": [
+              "id_personal"
+            ],
+            "referencedColumns": [
+              "id_personal"
+            ]
+          },
+          {
+            "table": "personal",
+            "onDelete": "RESTRICT",
+            "onUpdate": "NO ACTION",
+            "columns": [
+              "creado_por"
+            ],
+            "referencedColumns": [
+              "id_personal"
+            ]
+          }
+        ]
+      },
+      {
+        "tableName": "tratamiento_detalle",
+        "createSql": "CREATE TABLE IF NOT EXISTS `${TABLE_NAME}` (`id_tratamiento_detalle` TEXT NOT NULL, `id_tratamiento` TEXT NOT NULL, `id_insumo` TEXT NOT NULL, `dosis` REAL, `unidad` TEXT, `via_aplicacion` TEXT, `cantidad_usada` REAL, `creado_en` INTEGER NOT NULL, `actualizado_en` INTEGER NOT NULL, PRIMARY KEY(`id_tratamiento_detalle`), FOREIGN KEY(`id_tratamiento`) REFERENCES `tratamiento`(`id_tratamiento`) ON UPDATE NO ACTION ON DELETE CASCADE , FOREIGN KEY(`id_insumo`) REFERENCES `insumo`(`id_insumo`) ON UPDATE NO ACTION ON DELETE RESTRICT )",
+        "fields": [
+          {
+            "fieldPath": "idTratamientoDetalle",
+            "columnName": "id_tratamiento_detalle",
+            "affinity": "TEXT",
+            "notNull": true
+          },
+          {
+            "fieldPath": "idTratamiento",
+            "columnName": "id_tratamiento",
+            "affinity": "TEXT",
+            "notNull": true
+          },
+          {
+            "fieldPath": "idInsumo",
+            "columnName": "id_insumo",
+            "affinity": "TEXT",
+            "notNull": true
+          },
+          {
+            "fieldPath": "dosis",
+            "columnName": "dosis",
+            "affinity": "REAL"
+          },
+          {
+            "fieldPath": "unidad",
+            "columnName": "unidad",
+            "affinity": "TEXT"
+          },
+          {
+            "fieldPath": "viaAplicacion",
+            "columnName": "via_aplicacion",
+            "affinity": "TEXT"
+          },
+          {
+            "fieldPath": "cantidadUsada",
+            "columnName": "cantidad_usada",
+            "affinity": "REAL"
+          },
+          {
+            "fieldPath": "auditoria.creadoEn",
+            "columnName": "creado_en",
+            "affinity": "INTEGER",
+            "notNull": true
+          },
+          {
+            "fieldPath": "auditoria.actualizadoEn",
+            "columnName": "actualizado_en",
+            "affinity": "INTEGER",
+            "notNull": true
+          }
+        ],
+        "primaryKey": {
+          "autoGenerate": false,
+          "columnNames": [
+            "id_tratamiento_detalle"
+          ]
+        },
+        "indices": [
+          {
+            "name": "index_tratamiento_detalle_id_tratamiento",
+            "unique": false,
+            "columnNames": [
+              "id_tratamiento"
+            ],
+            "orders": [],
+            "createSql": "CREATE INDEX IF NOT EXISTS `index_tratamiento_detalle_id_tratamiento` ON `${TABLE_NAME}` (`id_tratamiento`)"
+          },
+          {
+            "name": "index_tratamiento_detalle_id_insumo",
+            "unique": false,
+            "columnNames": [
+              "id_insumo"
+            ],
+            "orders": [],
+            "createSql": "CREATE INDEX IF NOT EXISTS `index_tratamiento_detalle_id_insumo` ON `${TABLE_NAME}` (`id_insumo`)"
+          }
+        ],
+        "foreignKeys": [
+          {
+            "table": "tratamiento",
+            "onDelete": "CASCADE",
+            "onUpdate": "NO ACTION",
+            "columns": [
+              "id_tratamiento"
+            ],
+            "referencedColumns": [
+              "id_tratamiento"
+            ]
+          },
+          {
+            "table": "insumo",
+            "onDelete": "RESTRICT",
+            "onUpdate": "NO ACTION",
+            "columns": [
+              "id_insumo"
+            ],
+            "referencedColumns": [
+              "id_insumo"
+            ]
+          }
+        ]
+      },
+      {
+        "tableName": "insumo",
+        "createSql": "CREATE TABLE IF NOT EXISTS `${TABLE_NAME}` (`id_insumo` TEXT NOT NULL, `id_explotacion` TEXT NOT NULL, `id_tipo_insumo` TEXT, `nombre` TEXT NOT NULL, `principio_activo` TEXT, `unidad_medida` TEXT NOT NULL, `presentacion` TEXT, `stock_minimo` REAL, `dias_retiro_carne` INTEGER, `requiere_receta` INTEGER NOT NULL, `activo` INTEGER NOT NULL, `creado_por` TEXT, `creado_en` INTEGER NOT NULL, `actualizado_en` INTEGER NOT NULL, PRIMARY KEY(`id_insumo`), FOREIGN KEY(`id_explotacion`) REFERENCES `explotacion`(`id_explotacion`) ON UPDATE NO ACTION ON DELETE RESTRICT , FOREIGN KEY(`id_tipo_insumo`) REFERENCES `tipo_insumo`(`id_tipo_insumo`) ON UPDATE NO ACTION ON DELETE RESTRICT , FOREIGN KEY(`creado_por`) REFERENCES `personal`(`id_personal`) ON UPDATE NO ACTION ON DELETE RESTRICT )",
+        "fields": [
+          {
+            "fieldPath": "idInsumo",
+            "columnName": "id_insumo",
+            "affinity": "TEXT",
+            "notNull": true
+          },
+          {
+            "fieldPath": "idExplotacion",
+            "columnName": "id_explotacion",
+            "affinity": "TEXT",
+            "notNull": true
+          },
+          {
+            "fieldPath": "idTipoInsumo",
+            "columnName": "id_tipo_insumo",
+            "affinity": "TEXT"
+          },
+          {
+            "fieldPath": "nombre",
+            "columnName": "nombre",
+            "affinity": "TEXT",
+            "notNull": true
+          },
+          {
+            "fieldPath": "principioActivo",
+            "columnName": "principio_activo",
+            "affinity": "TEXT"
+          },
+          {
+            "fieldPath": "unidadMedida",
+            "columnName": "unidad_medida",
+            "affinity": "TEXT",
+            "notNull": true
+          },
+          {
+            "fieldPath": "presentacion",
+            "columnName": "presentacion",
+            "affinity": "TEXT"
+          },
+          {
+            "fieldPath": "stockMinimo",
+            "columnName": "stock_minimo",
+            "affinity": "REAL"
+          },
+          {
+            "fieldPath": "diasRetiroCarne",
+            "columnName": "dias_retiro_carne",
+            "affinity": "INTEGER"
+          },
+          {
+            "fieldPath": "requiereReceta",
+            "columnName": "requiere_receta",
+            "affinity": "INTEGER",
+            "notNull": true
+          },
+          {
+            "fieldPath": "activo",
+            "columnName": "activo",
+            "affinity": "INTEGER",
+            "notNull": true
+          },
+          {
+            "fieldPath": "creadoPor",
+            "columnName": "creado_por",
+            "affinity": "TEXT"
+          },
+          {
+            "fieldPath": "auditoria.creadoEn",
+            "columnName": "creado_en",
+            "affinity": "INTEGER",
+            "notNull": true
+          },
+          {
+            "fieldPath": "auditoria.actualizadoEn",
+            "columnName": "actualizado_en",
+            "affinity": "INTEGER",
+            "notNull": true
+          }
+        ],
+        "primaryKey": {
+          "autoGenerate": false,
+          "columnNames": [
+            "id_insumo"
+          ]
+        },
+        "indices": [
+          {
+            "name": "index_insumo_id_explotacion",
+            "unique": false,
+            "columnNames": [
+              "id_explotacion"
+            ],
+            "orders": [],
+            "createSql": "CREATE INDEX IF NOT EXISTS `index_insumo_id_explotacion` ON `${TABLE_NAME}` (`id_explotacion`)"
+          },
+          {
+            "name": "index_insumo_id_tipo_insumo",
+            "unique": false,
+            "columnNames": [
+              "id_tipo_insumo"
+            ],
+            "orders": [],
+            "createSql": "CREATE INDEX IF NOT EXISTS `index_insumo_id_tipo_insumo` ON `${TABLE_NAME}` (`id_tipo_insumo`)"
+          },
+          {
+            "name": "index_insumo_creado_por",
+            "unique": false,
+            "columnNames": [
+              "creado_por"
+            ],
+            "orders": [],
+            "createSql": "CREATE INDEX IF NOT EXISTS `index_insumo_creado_por` ON `${TABLE_NAME}` (`creado_por`)"
+          }
+        ],
+        "foreignKeys": [
+          {
+            "table": "explotacion",
+            "onDelete": "RESTRICT",
+            "onUpdate": "NO ACTION",
+            "columns": [
+              "id_explotacion"
+            ],
+            "referencedColumns": [
+              "id_explotacion"
+            ]
+          },
+          {
+            "table": "tipo_insumo",
+            "onDelete": "RESTRICT",
+            "onUpdate": "NO ACTION",
+            "columns": [
+              "id_tipo_insumo"
+            ],
+            "referencedColumns": [
+              "id_tipo_insumo"
+            ]
+          },
+          {
+            "table": "personal",
+            "onDelete": "RESTRICT",
+            "onUpdate": "NO ACTION",
+            "columns": [
+              "creado_por"
+            ],
+            "referencedColumns": [
+              "id_personal"
+            ]
+          }
+        ]
+      },
+      {
+        "tableName": "compra_insumo",
+        "createSql": "CREATE TABLE IF NOT EXISTS `${TABLE_NAME}` (`id_compra_insumo` TEXT NOT NULL, `id_explotacion` TEXT NOT NULL, `id_proveedor` TEXT, `fecha` INTEGER NOT NULL, `monto_total` REAL, `numero_factura` TEXT, `anulado` INTEGER NOT NULL, `creado_por` TEXT, `creado_en` INTEGER NOT NULL, `actualizado_en` INTEGER NOT NULL, PRIMARY KEY(`id_compra_insumo`), FOREIGN KEY(`id_explotacion`) REFERENCES `explotacion`(`id_explotacion`) ON UPDATE NO ACTION ON DELETE RESTRICT , FOREIGN KEY(`id_proveedor`) REFERENCES `proveedor`(`id_proveedor`) ON UPDATE NO ACTION ON DELETE RESTRICT , FOREIGN KEY(`creado_por`) REFERENCES `personal`(`id_personal`) ON UPDATE NO ACTION ON DELETE RESTRICT )",
+        "fields": [
+          {
+            "fieldPath": "idCompraInsumo",
+            "columnName": "id_compra_insumo",
+            "affinity": "TEXT",
+            "notNull": true
+          },
+          {
+            "fieldPath": "idExplotacion",
+            "columnName": "id_explotacion",
+            "affinity": "TEXT",
+            "notNull": true
+          },
+          {
+            "fieldPath": "idProveedor",
+            "columnName": "id_proveedor",
+            "affinity": "TEXT"
+          },
+          {
+            "fieldPath": "fecha",
+            "columnName": "fecha",
+            "affinity": "INTEGER",
+            "notNull": true
+          },
+          {
+            "fieldPath": "montoTotal",
+            "columnName": "monto_total",
+            "affinity": "REAL"
+          },
+          {
+            "fieldPath": "numeroFactura",
+            "columnName": "numero_factura",
+            "affinity": "TEXT"
+          },
+          {
+            "fieldPath": "anulado",
+            "columnName": "anulado",
+            "affinity": "INTEGER",
+            "notNull": true
+          },
+          {
+            "fieldPath": "creadoPor",
+            "columnName": "creado_por",
+            "affinity": "TEXT"
+          },
+          {
+            "fieldPath": "auditoria.creadoEn",
+            "columnName": "creado_en",
+            "affinity": "INTEGER",
+            "notNull": true
+          },
+          {
+            "fieldPath": "auditoria.actualizadoEn",
+            "columnName": "actualizado_en",
+            "affinity": "INTEGER",
+            "notNull": true
+          }
+        ],
+        "primaryKey": {
+          "autoGenerate": false,
+          "columnNames": [
+            "id_compra_insumo"
+          ]
+        },
+        "indices": [
+          {
+            "name": "index_compra_insumo_id_explotacion",
+            "unique": false,
+            "columnNames": [
+              "id_explotacion"
+            ],
+            "orders": [],
+            "createSql": "CREATE INDEX IF NOT EXISTS `index_compra_insumo_id_explotacion` ON `${TABLE_NAME}` (`id_explotacion`)"
+          },
+          {
+            "name": "index_compra_insumo_id_proveedor",
+            "unique": false,
+            "columnNames": [
+              "id_proveedor"
+            ],
+            "orders": [],
+            "createSql": "CREATE INDEX IF NOT EXISTS `index_compra_insumo_id_proveedor` ON `${TABLE_NAME}` (`id_proveedor`)"
+          },
+          {
+            "name": "index_compra_insumo_creado_por",
+            "unique": false,
+            "columnNames": [
+              "creado_por"
+            ],
+            "orders": [],
+            "createSql": "CREATE INDEX IF NOT EXISTS `index_compra_insumo_creado_por` ON `${TABLE_NAME}` (`creado_por`)"
+          }
+        ],
+        "foreignKeys": [
+          {
+            "table": "explotacion",
+            "onDelete": "RESTRICT",
+            "onUpdate": "NO ACTION",
+            "columns": [
+              "id_explotacion"
+            ],
+            "referencedColumns": [
+              "id_explotacion"
+            ]
+          },
+          {
+            "table": "proveedor",
+            "onDelete": "RESTRICT",
+            "onUpdate": "NO ACTION",
+            "columns": [
+              "id_proveedor"
+            ],
+            "referencedColumns": [
+              "id_proveedor"
+            ]
+          },
+          {
+            "table": "personal",
+            "onDelete": "RESTRICT",
+            "onUpdate": "NO ACTION",
+            "columns": [
+              "creado_por"
+            ],
+            "referencedColumns": [
+              "id_personal"
+            ]
+          }
+        ]
+      },
+      {
+        "tableName": "compra_insumo_detalle",
+        "createSql": "CREATE TABLE IF NOT EXISTS `${TABLE_NAME}` (`id_compra_insumo_detalle` TEXT NOT NULL, `id_compra_insumo` TEXT NOT NULL, `id_insumo` TEXT NOT NULL, `cantidad` REAL NOT NULL, `costo_unitario` REAL, `lote_fabricante` TEXT, `fecha_vencimiento` INTEGER, `subtotal` REAL, `creado_en` INTEGER NOT NULL, `actualizado_en` INTEGER NOT NULL, PRIMARY KEY(`id_compra_insumo_detalle`), FOREIGN KEY(`id_compra_insumo`) REFERENCES `compra_insumo`(`id_compra_insumo`) ON UPDATE NO ACTION ON DELETE CASCADE , FOREIGN KEY(`id_insumo`) REFERENCES `insumo`(`id_insumo`) ON UPDATE NO ACTION ON DELETE RESTRICT )",
+        "fields": [
+          {
+            "fieldPath": "idCompraInsumoDetalle",
+            "columnName": "id_compra_insumo_detalle",
+            "affinity": "TEXT",
+            "notNull": true
+          },
+          {
+            "fieldPath": "idCompraInsumo",
+            "columnName": "id_compra_insumo",
+            "affinity": "TEXT",
+            "notNull": true
+          },
+          {
+            "fieldPath": "idInsumo",
+            "columnName": "id_insumo",
+            "affinity": "TEXT",
+            "notNull": true
+          },
+          {
+            "fieldPath": "cantidad",
+            "columnName": "cantidad",
+            "affinity": "REAL",
+            "notNull": true
+          },
+          {
+            "fieldPath": "costoUnitario",
+            "columnName": "costo_unitario",
+            "affinity": "REAL"
+          },
+          {
+            "fieldPath": "loteFabricante",
+            "columnName": "lote_fabricante",
+            "affinity": "TEXT"
+          },
+          {
+            "fieldPath": "fechaVencimiento",
+            "columnName": "fecha_vencimiento",
+            "affinity": "INTEGER"
+          },
+          {
+            "fieldPath": "subtotal",
+            "columnName": "subtotal",
+            "affinity": "REAL"
+          },
+          {
+            "fieldPath": "auditoria.creadoEn",
+            "columnName": "creado_en",
+            "affinity": "INTEGER",
+            "notNull": true
+          },
+          {
+            "fieldPath": "auditoria.actualizadoEn",
+            "columnName": "actualizado_en",
+            "affinity": "INTEGER",
+            "notNull": true
+          }
+        ],
+        "primaryKey": {
+          "autoGenerate": false,
+          "columnNames": [
+            "id_compra_insumo_detalle"
+          ]
+        },
+        "indices": [
+          {
+            "name": "index_compra_insumo_detalle_id_compra_insumo_id_insumo",
+            "unique": true,
+            "columnNames": [
+              "id_compra_insumo",
+              "id_insumo"
+            ],
+            "orders": [],
+            "createSql": "CREATE UNIQUE INDEX IF NOT EXISTS `index_compra_insumo_detalle_id_compra_insumo_id_insumo` ON `${TABLE_NAME}` (`id_compra_insumo`, `id_insumo`)"
+          },
+          {
+            "name": "index_compra_insumo_detalle_id_insumo",
+            "unique": false,
+            "columnNames": [
+              "id_insumo"
+            ],
+            "orders": [],
+            "createSql": "CREATE INDEX IF NOT EXISTS `index_compra_insumo_detalle_id_insumo` ON `${TABLE_NAME}` (`id_insumo`)"
+          }
+        ],
+        "foreignKeys": [
+          {
+            "table": "compra_insumo",
+            "onDelete": "CASCADE",
+            "onUpdate": "NO ACTION",
+            "columns": [
+              "id_compra_insumo"
+            ],
+            "referencedColumns": [
+              "id_compra_insumo"
+            ]
+          },
+          {
+            "table": "insumo",
+            "onDelete": "RESTRICT",
+            "onUpdate": "NO ACTION",
+            "columns": [
+              "id_insumo"
+            ],
+            "referencedColumns": [
+              "id_insumo"
+            ]
+          }
+        ]
+      },
+      {
+        "tableName": "movimiento_inventario",
+        "createSql": "CREATE TABLE IF NOT EXISTS `${TABLE_NAME}` (`id_movimiento` TEXT NOT NULL, `id_insumo` TEXT NOT NULL, `id_explotacion` TEXT NOT NULL, `id_finca` TEXT, `id_personal` TEXT, `fecha` INTEGER NOT NULL, `tipo` TEXT NOT NULL, `cantidad` REAL NOT NULL, `costo_unitario` REAL, `id_compra_insumo_detalle` TEXT, `id_tratamiento_detalle` TEXT, `id_suministro` TEXT, `observaciones` TEXT, `anulado` INTEGER NOT NULL, `creado_por` TEXT, `creado_en` INTEGER NOT NULL, `actualizado_en` INTEGER NOT NULL, PRIMARY KEY(`id_movimiento`), FOREIGN KEY(`id_insumo`) REFERENCES `insumo`(`id_insumo`) ON UPDATE NO ACTION ON DELETE RESTRICT , FOREIGN KEY(`id_explotacion`) REFERENCES `explotacion`(`id_explotacion`) ON UPDATE NO ACTION ON DELETE RESTRICT , FOREIGN KEY(`id_finca`) REFERENCES `finca`(`id_finca`) ON UPDATE NO ACTION ON DELETE RESTRICT , FOREIGN KEY(`id_personal`) REFERENCES `personal`(`id_personal`) ON UPDATE NO ACTION ON DELETE RESTRICT , FOREIGN KEY(`id_compra_insumo_detalle`) REFERENCES `compra_insumo_detalle`(`id_compra_insumo_detalle`) ON UPDATE NO ACTION ON DELETE CASCADE , FOREIGN KEY(`id_tratamiento_detalle`) REFERENCES `tratamiento_detalle`(`id_tratamiento_detalle`) ON UPDATE NO ACTION ON DELETE CASCADE , FOREIGN KEY(`id_suministro`) REFERENCES `suministro`(`id_suministro`) ON UPDATE NO ACTION ON DELETE CASCADE , FOREIGN KEY(`creado_por`) REFERENCES `personal`(`id_personal`) ON UPDATE NO ACTION ON DELETE RESTRICT )",
+        "fields": [
+          {
+            "fieldPath": "idMovimiento",
+            "columnName": "id_movimiento",
+            "affinity": "TEXT",
+            "notNull": true
+          },
+          {
+            "fieldPath": "idInsumo",
+            "columnName": "id_insumo",
+            "affinity": "TEXT",
+            "notNull": true
+          },
+          {
+            "fieldPath": "idExplotacion",
+            "columnName": "id_explotacion",
+            "affinity": "TEXT",
+            "notNull": true
+          },
+          {
+            "fieldPath": "idFinca",
+            "columnName": "id_finca",
+            "affinity": "TEXT"
+          },
+          {
+            "fieldPath": "idPersonal",
+            "columnName": "id_personal",
+            "affinity": "TEXT"
+          },
+          {
+            "fieldPath": "fecha",
+            "columnName": "fecha",
+            "affinity": "INTEGER",
+            "notNull": true
+          },
+          {
+            "fieldPath": "tipo",
+            "columnName": "tipo",
+            "affinity": "TEXT",
+            "notNull": true
+          },
+          {
+            "fieldPath": "cantidad",
+            "columnName": "cantidad",
+            "affinity": "REAL",
+            "notNull": true
+          },
+          {
+            "fieldPath": "costoUnitario",
+            "columnName": "costo_unitario",
+            "affinity": "REAL"
+          },
+          {
+            "fieldPath": "idCompraInsumoDetalle",
+            "columnName": "id_compra_insumo_detalle",
+            "affinity": "TEXT"
+          },
+          {
+            "fieldPath": "idTratamientoDetalle",
+            "columnName": "id_tratamiento_detalle",
+            "affinity": "TEXT"
+          },
+          {
+            "fieldPath": "idSuministro",
+            "columnName": "id_suministro",
+            "affinity": "TEXT"
+          },
+          {
+            "fieldPath": "observaciones",
+            "columnName": "observaciones",
+            "affinity": "TEXT"
+          },
+          {
+            "fieldPath": "anulado",
+            "columnName": "anulado",
+            "affinity": "INTEGER",
+            "notNull": true
+          },
+          {
+            "fieldPath": "creadoPor",
+            "columnName": "creado_por",
+            "affinity": "TEXT"
+          },
+          {
+            "fieldPath": "auditoria.creadoEn",
+            "columnName": "creado_en",
+            "affinity": "INTEGER",
+            "notNull": true
+          },
+          {
+            "fieldPath": "auditoria.actualizadoEn",
+            "columnName": "actualizado_en",
+            "affinity": "INTEGER",
+            "notNull": true
+          }
+        ],
+        "primaryKey": {
+          "autoGenerate": false,
+          "columnNames": [
+            "id_movimiento"
+          ]
+        },
+        "indices": [
+          {
+            "name": "index_movimiento_inventario_id_insumo_fecha",
+            "unique": false,
+            "columnNames": [
+              "id_insumo",
+              "fecha"
+            ],
+            "orders": [],
+            "createSql": "CREATE INDEX IF NOT EXISTS `index_movimiento_inventario_id_insumo_fecha` ON `${TABLE_NAME}` (`id_insumo`, `fecha`)"
+          },
+          {
+            "name": "index_movimiento_inventario_id_explotacion",
+            "unique": false,
+            "columnNames": [
+              "id_explotacion"
+            ],
+            "orders": [],
+            "createSql": "CREATE INDEX IF NOT EXISTS `index_movimiento_inventario_id_explotacion` ON `${TABLE_NAME}` (`id_explotacion`)"
+          },
+          {
+            "name": "index_movimiento_inventario_id_finca",
+            "unique": false,
+            "columnNames": [
+              "id_finca"
+            ],
+            "orders": [],
+            "createSql": "CREATE INDEX IF NOT EXISTS `index_movimiento_inventario_id_finca` ON `${TABLE_NAME}` (`id_finca`)"
+          },
+          {
+            "name": "index_movimiento_inventario_id_personal",
+            "unique": false,
+            "columnNames": [
+              "id_personal"
+            ],
+            "orders": [],
+            "createSql": "CREATE INDEX IF NOT EXISTS `index_movimiento_inventario_id_personal` ON `${TABLE_NAME}` (`id_personal`)"
+          },
+          {
+            "name": "index_movimiento_inventario_id_compra_insumo_detalle",
+            "unique": false,
+            "columnNames": [
+              "id_compra_insumo_detalle"
+            ],
+            "orders": [],
+            "createSql": "CREATE INDEX IF NOT EXISTS `index_movimiento_inventario_id_compra_insumo_detalle` ON `${TABLE_NAME}` (`id_compra_insumo_detalle`)"
+          },
+          {
+            "name": "index_movimiento_inventario_id_tratamiento_detalle",
+            "unique": false,
+            "columnNames": [
+              "id_tratamiento_detalle"
+            ],
+            "orders": [],
+            "createSql": "CREATE INDEX IF NOT EXISTS `index_movimiento_inventario_id_tratamiento_detalle` ON `${TABLE_NAME}` (`id_tratamiento_detalle`)"
+          },
+          {
+            "name": "index_movimiento_inventario_id_suministro",
+            "unique": false,
+            "columnNames": [
+              "id_suministro"
+            ],
+            "orders": [],
+            "createSql": "CREATE INDEX IF NOT EXISTS `index_movimiento_inventario_id_suministro` ON `${TABLE_NAME}` (`id_suministro`)"
+          },
+          {
+            "name": "index_movimiento_inventario_creado_por",
+            "unique": false,
+            "columnNames": [
+              "creado_por"
+            ],
+            "orders": [],
+            "createSql": "CREATE INDEX IF NOT EXISTS `index_movimiento_inventario_creado_por` ON `${TABLE_NAME}` (`creado_por`)"
+          }
+        ],
+        "foreignKeys": [
+          {
+            "table": "insumo",
+            "onDelete": "RESTRICT",
+            "onUpdate": "NO ACTION",
+            "columns": [
+              "id_insumo"
+            ],
+            "referencedColumns": [
+              "id_insumo"
+            ]
+          },
+          {
+            "table": "explotacion",
+            "onDelete": "RESTRICT",
+            "onUpdate": "NO ACTION",
+            "columns": [
+              "id_explotacion"
+            ],
+            "referencedColumns": [
+              "id_explotacion"
+            ]
+          },
+          {
+            "table": "finca",
+            "onDelete": "RESTRICT",
+            "onUpdate": "NO ACTION",
+            "columns": [
+              "id_finca"
+            ],
+            "referencedColumns": [
+              "id_finca"
+            ]
+          },
+          {
+            "table": "personal",
+            "onDelete": "RESTRICT",
+            "onUpdate": "NO ACTION",
+            "columns": [
+              "id_personal"
+            ],
+            "referencedColumns": [
+              "id_personal"
+            ]
+          },
+          {
+            "table": "compra_insumo_detalle",
+            "onDelete": "CASCADE",
+            "onUpdate": "NO ACTION",
+            "columns": [
+              "id_compra_insumo_detalle"
+            ],
+            "referencedColumns": [
+              "id_compra_insumo_detalle"
+            ]
+          },
+          {
+            "table": "tratamiento_detalle",
+            "onDelete": "CASCADE",
+            "onUpdate": "NO ACTION",
+            "columns": [
+              "id_tratamiento_detalle"
+            ],
+            "referencedColumns": [
+              "id_tratamiento_detalle"
+            ]
+          },
+          {
+            "table": "suministro",
+            "onDelete": "CASCADE",
+            "onUpdate": "NO ACTION",
+            "columns": [
+              "id_suministro"
+            ],
+            "referencedColumns": [
+              "id_suministro"
+            ]
+          },
+          {
+            "table": "personal",
+            "onDelete": "RESTRICT",
+            "onUpdate": "NO ACTION",
+            "columns": [
+              "creado_por"
+            ],
+            "referencedColumns": [
+              "id_personal"
+            ]
+          }
+        ]
+      },
+      {
+        "tableName": "suministro",
+        "createSql": "CREATE TABLE IF NOT EXISTS `${TABLE_NAME}` (`id_suministro` TEXT NOT NULL, `id_potrero` TEXT NOT NULL, `id_insumo` TEXT NOT NULL, `id_personal` TEXT, `fecha` INTEGER NOT NULL, `cantidad` REAL NOT NULL, `observaciones` TEXT, `anulado` INTEGER NOT NULL, `creado_por` TEXT, `creado_en` INTEGER NOT NULL, `actualizado_en` INTEGER NOT NULL, PRIMARY KEY(`id_suministro`), FOREIGN KEY(`id_potrero`) REFERENCES `potrero`(`id_potrero`) ON UPDATE NO ACTION ON DELETE RESTRICT , FOREIGN KEY(`id_insumo`) REFERENCES `insumo`(`id_insumo`) ON UPDATE NO ACTION ON DELETE RESTRICT , FOREIGN KEY(`id_personal`) REFERENCES `personal`(`id_personal`) ON UPDATE NO ACTION ON DELETE RESTRICT , FOREIGN KEY(`creado_por`) REFERENCES `personal`(`id_personal`) ON UPDATE NO ACTION ON DELETE RESTRICT )",
+        "fields": [
+          {
+            "fieldPath": "idSuministro",
+            "columnName": "id_suministro",
+            "affinity": "TEXT",
+            "notNull": true
+          },
+          {
+            "fieldPath": "idPotrero",
+            "columnName": "id_potrero",
+            "affinity": "TEXT",
+            "notNull": true
+          },
+          {
+            "fieldPath": "idInsumo",
+            "columnName": "id_insumo",
+            "affinity": "TEXT",
+            "notNull": true
+          },
+          {
+            "fieldPath": "idPersonal",
+            "columnName": "id_personal",
+            "affinity": "TEXT"
+          },
+          {
+            "fieldPath": "fecha",
+            "columnName": "fecha",
+            "affinity": "INTEGER",
+            "notNull": true
+          },
+          {
+            "fieldPath": "cantidad",
+            "columnName": "cantidad",
+            "affinity": "REAL",
+            "notNull": true
+          },
+          {
+            "fieldPath": "observaciones",
+            "columnName": "observaciones",
+            "affinity": "TEXT"
+          },
+          {
+            "fieldPath": "anulado",
+            "columnName": "anulado",
+            "affinity": "INTEGER",
+            "notNull": true
+          },
+          {
+            "fieldPath": "creadoPor",
+            "columnName": "creado_por",
+            "affinity": "TEXT"
+          },
+          {
+            "fieldPath": "auditoria.creadoEn",
+            "columnName": "creado_en",
+            "affinity": "INTEGER",
+            "notNull": true
+          },
+          {
+            "fieldPath": "auditoria.actualizadoEn",
+            "columnName": "actualizado_en",
+            "affinity": "INTEGER",
+            "notNull": true
+          }
+        ],
+        "primaryKey": {
+          "autoGenerate": false,
+          "columnNames": [
+            "id_suministro"
+          ]
+        },
+        "indices": [
+          {
+            "name": "index_suministro_id_potrero",
+            "unique": false,
+            "columnNames": [
+              "id_potrero"
+            ],
+            "orders": [],
+            "createSql": "CREATE INDEX IF NOT EXISTS `index_suministro_id_potrero` ON `${TABLE_NAME}` (`id_potrero`)"
+          },
+          {
+            "name": "index_suministro_id_insumo",
+            "unique": false,
+            "columnNames": [
+              "id_insumo"
+            ],
+            "orders": [],
+            "createSql": "CREATE INDEX IF NOT EXISTS `index_suministro_id_insumo` ON `${TABLE_NAME}` (`id_insumo`)"
+          },
+          {
+            "name": "index_suministro_id_personal",
+            "unique": false,
+            "columnNames": [
+              "id_personal"
+            ],
+            "orders": [],
+            "createSql": "CREATE INDEX IF NOT EXISTS `index_suministro_id_personal` ON `${TABLE_NAME}` (`id_personal`)"
+          },
+          {
+            "name": "index_suministro_creado_por",
+            "unique": false,
+            "columnNames": [
+              "creado_por"
+            ],
+            "orders": [],
+            "createSql": "CREATE INDEX IF NOT EXISTS `index_suministro_creado_por` ON `${TABLE_NAME}` (`creado_por`)"
+          },
+          {
+            "name": "index_suministro_fecha",
+            "unique": false,
+            "columnNames": [
+              "fecha"
+            ],
+            "orders": [],
+            "createSql": "CREATE INDEX IF NOT EXISTS `index_suministro_fecha` ON `${TABLE_NAME}` (`fecha`)"
+          }
+        ],
+        "foreignKeys": [
+          {
+            "table": "potrero",
+            "onDelete": "RESTRICT",
+            "onUpdate": "NO ACTION",
+            "columns": [
+              "id_potrero"
+            ],
+            "referencedColumns": [
+              "id_potrero"
+            ]
+          },
+          {
+            "table": "insumo",
+            "onDelete": "RESTRICT",
+            "onUpdate": "NO ACTION",
+            "columns": [
+              "id_insumo"
+            ],
+            "referencedColumns": [
+              "id_insumo"
+            ]
+          },
+          {
+            "table": "personal",
+            "onDelete": "RESTRICT",
+            "onUpdate": "NO ACTION",
+            "columns": [
+              "id_personal"
+            ],
+            "referencedColumns": [
+              "id_personal"
+            ]
+          },
+          {
+            "table": "personal",
+            "onDelete": "RESTRICT",
+            "onUpdate": "NO ACTION",
+            "columns": [
+              "creado_por"
+            ],
+            "referencedColumns": [
+              "id_personal"
+            ]
+          }
+        ]
+      },
+      {
+        "tableName": "venta",
+        "createSql": "CREATE TABLE IF NOT EXISTS `${TABLE_NAME}` (`id_venta` TEXT NOT NULL, `id_explotacion` TEXT NOT NULL, `id_cliente` TEXT, `fecha` INTEGER NOT NULL, `modalidad_precio` TEXT, `cantidad_animales` INTEGER, `peso_total` REAL, `monto_total` REAL, `observaciones` TEXT, `anulado` INTEGER NOT NULL, `creado_por` TEXT, `creado_en` INTEGER NOT NULL, `actualizado_en` INTEGER NOT NULL, PRIMARY KEY(`id_venta`), FOREIGN KEY(`id_explotacion`) REFERENCES `explotacion`(`id_explotacion`) ON UPDATE NO ACTION ON DELETE RESTRICT , FOREIGN KEY(`id_cliente`) REFERENCES `cliente`(`id_cliente`) ON UPDATE NO ACTION ON DELETE RESTRICT , FOREIGN KEY(`creado_por`) REFERENCES `personal`(`id_personal`) ON UPDATE NO ACTION ON DELETE RESTRICT )",
+        "fields": [
+          {
+            "fieldPath": "idVenta",
+            "columnName": "id_venta",
+            "affinity": "TEXT",
+            "notNull": true
+          },
+          {
+            "fieldPath": "idExplotacion",
+            "columnName": "id_explotacion",
+            "affinity": "TEXT",
+            "notNull": true
+          },
+          {
+            "fieldPath": "idCliente",
+            "columnName": "id_cliente",
+            "affinity": "TEXT"
+          },
+          {
+            "fieldPath": "fecha",
+            "columnName": "fecha",
+            "affinity": "INTEGER",
+            "notNull": true
+          },
+          {
+            "fieldPath": "modalidadPrecio",
+            "columnName": "modalidad_precio",
+            "affinity": "TEXT"
+          },
+          {
+            "fieldPath": "cantidadAnimales",
+            "columnName": "cantidad_animales",
+            "affinity": "INTEGER"
+          },
+          {
+            "fieldPath": "pesoTotal",
+            "columnName": "peso_total",
+            "affinity": "REAL"
+          },
+          {
+            "fieldPath": "montoTotal",
+            "columnName": "monto_total",
+            "affinity": "REAL"
+          },
+          {
+            "fieldPath": "observaciones",
+            "columnName": "observaciones",
+            "affinity": "TEXT"
+          },
+          {
+            "fieldPath": "anulado",
+            "columnName": "anulado",
+            "affinity": "INTEGER",
+            "notNull": true
+          },
+          {
+            "fieldPath": "creadoPor",
+            "columnName": "creado_por",
+            "affinity": "TEXT"
+          },
+          {
+            "fieldPath": "auditoria.creadoEn",
+            "columnName": "creado_en",
+            "affinity": "INTEGER",
+            "notNull": true
+          },
+          {
+            "fieldPath": "auditoria.actualizadoEn",
+            "columnName": "actualizado_en",
+            "affinity": "INTEGER",
+            "notNull": true
+          }
+        ],
+        "primaryKey": {
+          "autoGenerate": false,
+          "columnNames": [
+            "id_venta"
+          ]
+        },
+        "indices": [
+          {
+            "name": "index_venta_id_explotacion",
+            "unique": false,
+            "columnNames": [
+              "id_explotacion"
+            ],
+            "orders": [],
+            "createSql": "CREATE INDEX IF NOT EXISTS `index_venta_id_explotacion` ON `${TABLE_NAME}` (`id_explotacion`)"
+          },
+          {
+            "name": "index_venta_id_cliente",
+            "unique": false,
+            "columnNames": [
+              "id_cliente"
+            ],
+            "orders": [],
+            "createSql": "CREATE INDEX IF NOT EXISTS `index_venta_id_cliente` ON `${TABLE_NAME}` (`id_cliente`)"
+          },
+          {
+            "name": "index_venta_creado_por",
+            "unique": false,
+            "columnNames": [
+              "creado_por"
+            ],
+            "orders": [],
+            "createSql": "CREATE INDEX IF NOT EXISTS `index_venta_creado_por` ON `${TABLE_NAME}` (`creado_por`)"
+          },
+          {
+            "name": "index_venta_fecha",
+            "unique": false,
+            "columnNames": [
+              "fecha"
+            ],
+            "orders": [],
+            "createSql": "CREATE INDEX IF NOT EXISTS `index_venta_fecha` ON `${TABLE_NAME}` (`fecha`)"
+          }
+        ],
+        "foreignKeys": [
+          {
+            "table": "explotacion",
+            "onDelete": "RESTRICT",
+            "onUpdate": "NO ACTION",
+            "columns": [
+              "id_explotacion"
+            ],
+            "referencedColumns": [
+              "id_explotacion"
+            ]
+          },
+          {
+            "table": "cliente",
+            "onDelete": "RESTRICT",
+            "onUpdate": "NO ACTION",
+            "columns": [
+              "id_cliente"
+            ],
+            "referencedColumns": [
+              "id_cliente"
+            ]
+          },
+          {
+            "table": "personal",
+            "onDelete": "RESTRICT",
+            "onUpdate": "NO ACTION",
+            "columns": [
+              "creado_por"
+            ],
+            "referencedColumns": [
+              "id_personal"
+            ]
+          }
+        ]
+      },
+      {
+        "tableName": "venta_animal",
+        "createSql": "CREATE TABLE IF NOT EXISTS `${TABLE_NAME}` (`id_venta_animal` TEXT NOT NULL, `id_venta` TEXT NOT NULL, `id_animal` TEXT NOT NULL, `peso_venta` REAL, `metodo_peso` TEXT, `precio_kg` REAL, `subtotal` REAL, `creado_en` INTEGER NOT NULL, `actualizado_en` INTEGER NOT NULL, PRIMARY KEY(`id_venta_animal`), FOREIGN KEY(`id_venta`) REFERENCES `venta`(`id_venta`) ON UPDATE NO ACTION ON DELETE CASCADE , FOREIGN KEY(`id_animal`) REFERENCES `animal`(`id_animal`) ON UPDATE NO ACTION ON DELETE RESTRICT )",
+        "fields": [
+          {
+            "fieldPath": "idVentaAnimal",
+            "columnName": "id_venta_animal",
+            "affinity": "TEXT",
+            "notNull": true
+          },
+          {
+            "fieldPath": "idVenta",
+            "columnName": "id_venta",
+            "affinity": "TEXT",
+            "notNull": true
+          },
+          {
+            "fieldPath": "idAnimal",
+            "columnName": "id_animal",
+            "affinity": "TEXT",
+            "notNull": true
+          },
+          {
+            "fieldPath": "pesoVenta",
+            "columnName": "peso_venta",
+            "affinity": "REAL"
+          },
+          {
+            "fieldPath": "metodoPeso",
+            "columnName": "metodo_peso",
+            "affinity": "TEXT"
+          },
+          {
+            "fieldPath": "precioKg",
+            "columnName": "precio_kg",
+            "affinity": "REAL"
+          },
+          {
+            "fieldPath": "subtotal",
+            "columnName": "subtotal",
+            "affinity": "REAL"
+          },
+          {
+            "fieldPath": "auditoria.creadoEn",
+            "columnName": "creado_en",
+            "affinity": "INTEGER",
+            "notNull": true
+          },
+          {
+            "fieldPath": "auditoria.actualizadoEn",
+            "columnName": "actualizado_en",
+            "affinity": "INTEGER",
+            "notNull": true
+          }
+        ],
+        "primaryKey": {
+          "autoGenerate": false,
+          "columnNames": [
+            "id_venta_animal"
+          ]
+        },
+        "indices": [
+          {
+            "name": "index_venta_animal_id_animal",
+            "unique": true,
+            "columnNames": [
+              "id_animal"
+            ],
+            "orders": [],
+            "createSql": "CREATE UNIQUE INDEX IF NOT EXISTS `index_venta_animal_id_animal` ON `${TABLE_NAME}` (`id_animal`)"
+          },
+          {
+            "name": "index_venta_animal_id_venta",
+            "unique": false,
+            "columnNames": [
+              "id_venta"
+            ],
+            "orders": [],
+            "createSql": "CREATE INDEX IF NOT EXISTS `index_venta_animal_id_venta` ON `${TABLE_NAME}` (`id_venta`)"
+          }
+        ],
+        "foreignKeys": [
+          {
+            "table": "venta",
+            "onDelete": "CASCADE",
+            "onUpdate": "NO ACTION",
+            "columns": [
+              "id_venta"
+            ],
+            "referencedColumns": [
+              "id_venta"
+            ]
+          },
+          {
+            "table": "animal",
+            "onDelete": "RESTRICT",
+            "onUpdate": "NO ACTION",
+            "columns": [
+              "id_animal"
+            ],
+            "referencedColumns": [
+              "id_animal"
+            ]
+          }
+        ]
+      },
+      {
+        "tableName": "costo",
+        "createSql": "CREATE TABLE IF NOT EXISTS `${TABLE_NAME}` (`id_costo` TEXT NOT NULL, `id_explotacion` TEXT NOT NULL, `id_finca` TEXT, `id_categoria_costo` TEXT, `fecha` INTEGER NOT NULL, `descripcion` TEXT, `monto` REAL NOT NULL, `anulado` INTEGER NOT NULL, `creado_por` TEXT, `creado_en` INTEGER NOT NULL, `actualizado_en` INTEGER NOT NULL, PRIMARY KEY(`id_costo`), FOREIGN KEY(`id_explotacion`) REFERENCES `explotacion`(`id_explotacion`) ON UPDATE NO ACTION ON DELETE RESTRICT , FOREIGN KEY(`id_finca`) REFERENCES `finca`(`id_finca`) ON UPDATE NO ACTION ON DELETE RESTRICT , FOREIGN KEY(`id_categoria_costo`) REFERENCES `categoria_costo`(`id_categoria_costo`) ON UPDATE NO ACTION ON DELETE RESTRICT , FOREIGN KEY(`creado_por`) REFERENCES `personal`(`id_personal`) ON UPDATE NO ACTION ON DELETE RESTRICT )",
+        "fields": [
+          {
+            "fieldPath": "idCosto",
+            "columnName": "id_costo",
+            "affinity": "TEXT",
+            "notNull": true
+          },
+          {
+            "fieldPath": "idExplotacion",
+            "columnName": "id_explotacion",
+            "affinity": "TEXT",
+            "notNull": true
+          },
+          {
+            "fieldPath": "idFinca",
+            "columnName": "id_finca",
+            "affinity": "TEXT"
+          },
+          {
+            "fieldPath": "idCategoriaCosto",
+            "columnName": "id_categoria_costo",
+            "affinity": "TEXT"
+          },
+          {
+            "fieldPath": "fecha",
+            "columnName": "fecha",
+            "affinity": "INTEGER",
+            "notNull": true
+          },
+          {
+            "fieldPath": "descripcion",
+            "columnName": "descripcion",
+            "affinity": "TEXT"
+          },
+          {
+            "fieldPath": "monto",
+            "columnName": "monto",
+            "affinity": "REAL",
+            "notNull": true
+          },
+          {
+            "fieldPath": "anulado",
+            "columnName": "anulado",
+            "affinity": "INTEGER",
+            "notNull": true
+          },
+          {
+            "fieldPath": "creadoPor",
+            "columnName": "creado_por",
+            "affinity": "TEXT"
+          },
+          {
+            "fieldPath": "auditoria.creadoEn",
+            "columnName": "creado_en",
+            "affinity": "INTEGER",
+            "notNull": true
+          },
+          {
+            "fieldPath": "auditoria.actualizadoEn",
+            "columnName": "actualizado_en",
+            "affinity": "INTEGER",
+            "notNull": true
+          }
+        ],
+        "primaryKey": {
+          "autoGenerate": false,
+          "columnNames": [
+            "id_costo"
+          ]
+        },
+        "indices": [
+          {
+            "name": "index_costo_id_explotacion_fecha",
+            "unique": false,
+            "columnNames": [
+              "id_explotacion",
+              "fecha"
+            ],
+            "orders": [],
+            "createSql": "CREATE INDEX IF NOT EXISTS `index_costo_id_explotacion_fecha` ON `${TABLE_NAME}` (`id_explotacion`, `fecha`)"
+          },
+          {
+            "name": "index_costo_id_finca",
+            "unique": false,
+            "columnNames": [
+              "id_finca"
+            ],
+            "orders": [],
+            "createSql": "CREATE INDEX IF NOT EXISTS `index_costo_id_finca` ON `${TABLE_NAME}` (`id_finca`)"
+          },
+          {
+            "name": "index_costo_id_categoria_costo",
+            "unique": false,
+            "columnNames": [
+              "id_categoria_costo"
+            ],
+            "orders": [],
+            "createSql": "CREATE INDEX IF NOT EXISTS `index_costo_id_categoria_costo` ON `${TABLE_NAME}` (`id_categoria_costo`)"
+          },
+          {
+            "name": "index_costo_creado_por",
+            "unique": false,
+            "columnNames": [
+              "creado_por"
+            ],
+            "orders": [],
+            "createSql": "CREATE INDEX IF NOT EXISTS `index_costo_creado_por` ON `${TABLE_NAME}` (`creado_por`)"
+          }
+        ],
+        "foreignKeys": [
+          {
+            "table": "explotacion",
+            "onDelete": "RESTRICT",
+            "onUpdate": "NO ACTION",
+            "columns": [
+              "id_explotacion"
+            ],
+            "referencedColumns": [
+              "id_explotacion"
+            ]
+          },
+          {
+            "table": "finca",
+            "onDelete": "RESTRICT",
+            "onUpdate": "NO ACTION",
+            "columns": [
+              "id_finca"
+            ],
+            "referencedColumns": [
+              "id_finca"
+            ]
+          },
+          {
+            "table": "categoria_costo",
+            "onDelete": "RESTRICT",
+            "onUpdate": "NO ACTION",
+            "columns": [
+              "id_categoria_costo"
+            ],
+            "referencedColumns": [
+              "id_categoria_costo"
+            ]
+          },
+          {
+            "table": "personal",
+            "onDelete": "RESTRICT",
+            "onUpdate": "NO ACTION",
+            "columns": [
+              "creado_por"
+            ],
+            "referencedColumns": [
+              "id_personal"
+            ]
+          }
+        ]
+      }
+    ],
+    "setupQueries": [
+      "CREATE TABLE IF NOT EXISTS room_master_table (id INTEGER PRIMARY KEY,identity_hash TEXT)",
+      "INSERT OR REPLACE INTO room_master_table (id,identity_hash) VALUES(42, 'a5db9e3b803d5b95b328e2e1c0b89760')"
+    ]
+  }
+}

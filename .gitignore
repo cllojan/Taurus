@@ -1,0 +1,100 @@
+# =====================================================================
+#  Taurus — archivos que no van al repositorio
+# =====================================================================
+
+# ---------------------------------------------------------------------
+#  Material de trabajo local
+#
+#  No se compila y no es parte de la app: es la documentacion con la que
+#  entendemos el modelo. Vive en el disco, no en el repo.
+# ---------------------------------------------------------------------
+
+# Esquema de PostgreSQL de referencia (31 tablas, reglas, vistas, pruebas).
+# Es la fuente de verdad del modelo, pero la app no lo lee: Room tiene su
+# propio esquema en app/schemas/. Se consulta a mano.
+/taurus-db/
+
+# Diseño de Stitch: design system, HTML generado y capturas de las doce
+# pantallas. Ya esta traducido a ui/theme/ y ui/components/, asi que el
+# material original es consulta, no codigo.
+/design/
+
+# README de trabajo. El del repositorio se escribe aparte; este describe la
+# base de datos para uso interno.
+#
+# OJO: cuando haya que publicar un README, hay que quitar esta linea o
+# forzarlo con `git add -f README.md`.
+/README.md
+
+# ---------------------------------------------------------------------
+#  Resultados de compilacion
+# ---------------------------------------------------------------------
+build/
+.gradle/
+.kotlin/
+/captures/
+.externalNativeBuild
+.cxx
+
+# Artefactos empaquetados: se generan, no se versionan.
+*.apk
+*.aab
+*.ap_
+*.dex
+*.class
+
+# Esquema exportado de una base `SmokeDatabase` que ya no existe en el codigo:
+# quedo de una prueba de humo que se quito. Es peso muerto y se puede borrar
+# del disco cuando quieras (`rm -r "app/schemas/com.example.taurus.smoketest.SmokeDatabase"`);
+# esta linea solo evita que entre al repo mientras siga ahi.
+/app/schemas/com.example.taurus.smoketest.SmokeDatabase/
+
+# ---------------------------------------------------------------------
+#  Secretos y rutas de cada maquina
+#
+#  local.properties lleva la ruta del SDK de Android de quien compila, y es
+#  el sitio donde terminan las claves de API. Nunca al repo.
+# ---------------------------------------------------------------------
+local.properties
+
+# Firmas de la app. Si una de estas se publica, cualquiera puede firmar una
+# actualizacion falsa de Taurus.
+*.jks
+*.keystore
+keystore.properties
+
+# Credenciales de Firebase. google-services.json identifica el proyecto y se
+# agregara cuando entre la sincronizacion.
+google-services.json
+/app/google-services.json
+
+# ---------------------------------------------------------------------
+#  Configuracion del IDE
+#
+#  .idea guarda preferencias de cada desarrollador (ventanas abiertas,
+#  dispositivo de despliegue elegido, cache de indices). Versionarlo hace que
+#  dos personas se pisen la configuracion en cada commit.
+# ---------------------------------------------------------------------
+.idea/
+*.iml
+
+# ---------------------------------------------------------------------
+#  Ruido del sistema operativo
+# ---------------------------------------------------------------------
+.DS_Store
+Thumbs.db
+desktop.ini
+*.log
+*~
+
+# =====================================================================
+#  Lo que SI va al repositorio, por si alguien duda:
+#
+#  - app/schemas/        El esquema que Room exporta en cada version. Sirve
+#                        para revisar en code review que cambia de una
+#                        version a otra y para las pruebas de migracion.
+#                        Si se ignora, un cambio de esquema pasa inadvertido.
+#  - gradle/wrapper/     El wrapper fija la version de Gradle para todos.
+#  - gradlew, gradlew.bat
+#  - gradle/libs.versions.toml
+# =====================================================================
