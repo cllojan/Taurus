@@ -31,7 +31,32 @@ interface AnimalDao {
     @Query("DELETE FROM compra WHERE id_compra = :id")
     suspend fun eliminarCompra(id: String)
 
+    @Query("SELECT * FROM compra WHERE id_compra = :id")
+    fun observarCompra(id: String): Flow<CompraEntity?>
+
     // --- animal ---
+
+    /** Animales que entraron con esa compra, en el orden en que se crearon. */
+    @Query("SELECT * FROM animal WHERE id_compra = :idCompra ORDER BY codigo_interno")
+    fun observarAnimalesDeCompra(idCompra: String): Flow<List<AnimalEntity>>
+
+    /**
+     * Ultimo codigo interno emitido con ese prefijo, para seguir la numeracion.
+     *
+     * Ordena por texto y no por numero, que es correcto porque el secuencial va
+     * con ceros delante y ancho fijo (`A-2026-0009` < `A-2026-0010`). Si se
+     * cambia el formato hay que revisar esto.
+     */
+    @Query(
+        """
+        SELECT codigo_interno FROM animal
+        WHERE id_explotacion = :idExplotacion
+          AND codigo_interno LIKE :prefijo || '%'
+        ORDER BY codigo_interno DESC
+        LIMIT 1
+        """
+    )
+    suspend fun ultimoCodigoConPrefijo(idExplotacion: String, prefijo: String): String?
 
     @Query("SELECT * FROM animal WHERE id_explotacion = :idExplotacion ORDER BY codigo_interno")
     fun observarAnimales(idExplotacion: String): Flow<List<AnimalEntity>>

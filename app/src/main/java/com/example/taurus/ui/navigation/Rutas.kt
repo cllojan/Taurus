@@ -22,6 +22,16 @@ object Rutas {
     const val NUEVO_POTRERO = "nuevo-potrero"
     const val NUEVO_SUMINISTRO = "nuevo-suministro"
     const val NUEVO_INSUMO = "nuevo-insumo"
+    const val NUEVO_PROVEEDOR = "nuevo-proveedor"
+
+    // Compra de animales por lote: dos pasos. El primero pide los datos
+    // comunes y crea las fichas; el segundo captura pesos y precios, y por eso
+    // necesita saber de que compra habla.
+    const val NUEVA_COMPRA = "nueva-compra"
+    const val ARG_COMPRA_ID = "compraId"
+    const val CAPTURA_LOTE = "compras/{$ARG_COMPRA_ID}/captura"
+
+    fun capturaLote(idCompra: String): String = "compras/$idCompra/captura"
 
     const val ARG_ANIMAL_ID = "animalId"
     const val DETALLE_ANIMAL = "animales/{$ARG_ANIMAL_ID}"

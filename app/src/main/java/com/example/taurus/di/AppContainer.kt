@@ -30,7 +30,15 @@ import com.example.taurus.domain.usecase.animal.EliminarAnimalUseCase
 import com.example.taurus.domain.usecase.animal.GuardarAnimalUseCase
 import com.example.taurus.domain.usecase.animal.ObtenerAnimalesConMetricasUseCase
 import com.example.taurus.domain.usecase.animal.ObtenerDetalleAnimalUseCase
+import com.example.taurus.domain.usecase.compra.CompletarCapturaLoteUseCase
+import com.example.taurus.domain.usecase.compra.GenerarCodigoAnimalUseCase
+import com.example.taurus.domain.usecase.compra.ObtenerCompraConAnimalesUseCase
+import com.example.taurus.domain.usecase.compra.ObtenerComprasUseCase
+import com.example.taurus.domain.usecase.compra.RegistrarCompraLoteUseCase
 import com.example.taurus.domain.usecase.dashboard.ObtenerResumenFincaUseCase
+import com.example.taurus.domain.usecase.tercero.GuardarClienteUseCase
+import com.example.taurus.domain.usecase.tercero.GuardarProveedorUseCase
+import com.example.taurus.domain.usecase.tercero.ObtenerTercerosUseCase
 import com.example.taurus.domain.usecase.inventario.AltaInsumoUseCase
 import com.example.taurus.domain.usecase.inventario.ObtenerInsumosConStockUseCase
 import com.example.taurus.domain.usecase.pesaje.CalcularMetricasAnimalUseCase
@@ -70,6 +78,18 @@ interface AppContainer {
     val obtenerDetalleAnimal: ObtenerDetalleAnimalUseCase
     val guardarAnimal: GuardarAnimalUseCase
     val altaAnimal: AltaAnimalUseCase
+
+    // Compra de animales por lote
+    val generarCodigoAnimal: GenerarCodigoAnimalUseCase
+    val registrarCompraLote: RegistrarCompraLoteUseCase
+    val completarCapturaLote: CompletarCapturaLoteUseCase
+    val obtenerCompraConAnimales: ObtenerCompraConAnimalesUseCase
+    val obtenerCompras: ObtenerComprasUseCase
+
+    // Terceros
+    val obtenerTerceros: ObtenerTercerosUseCase
+    val guardarProveedor: GuardarProveedorUseCase
+    val guardarCliente: GuardarClienteUseCase
     val eliminarAnimal: EliminarAnimalUseCase
     val obtenerResumenPotreros: ObtenerResumenPotrerosUseCase
     val guardarPotrero: GuardarPotreroUseCase
@@ -111,7 +131,7 @@ class AppContainerPorDefecto(
         TerceroRepositoryRoom(db.catalogoDao(), sesion)
     }
     override val animalRepository: AnimalRepository by lazy {
-        AnimalRepositoryRoom(db.animalDao(), sesion)
+        AnimalRepositoryRoom(db, db.animalDao(), sesion)
     }
     override val pesajeRepository: PesajeRepository by lazy {
         PesajeRepositoryRoom(db.animalDao(), sesion)
@@ -171,8 +191,34 @@ class AppContainerPorDefecto(
         AltaAnimalUseCase(
             animalRepository = animalRepository,
             guardarAnimal = guardarAnimal,
-            registrarPesaje = registrarPesaje
+            registrarPesaje = registrarPesaje,
+            generarCodigo = generarCodigoAnimal
         )
+    }
+
+    // --- Compra de animales por lote ---
+
+    override val generarCodigoAnimal by lazy { GenerarCodigoAnimalUseCase(animalRepository) }
+
+    override val registrarCompraLote by lazy {
+        RegistrarCompraLoteUseCase(animalRepository, generarCodigoAnimal)
+    }
+    override val completarCapturaLote by lazy { CompletarCapturaLoteUseCase(animalRepository) }
+    override val obtenerCompraConAnimales by lazy {
+        ObtenerCompraConAnimalesUseCase(animalRepository, terceroRepository)
+    }
+    override val obtenerCompras by lazy {
+        ObtenerComprasUseCase(animalRepository, terceroRepository)
+    }
+
+    // --- Terceros ---
+
+    override val obtenerTerceros by lazy { ObtenerTercerosUseCase(terceroRepository) }
+    override val guardarProveedor by lazy {
+        GuardarProveedorUseCase(terceroRepository, animalRepository)
+    }
+    override val guardarCliente by lazy {
+        GuardarClienteUseCase(terceroRepository, animalRepository)
     }
     override val eliminarAnimal by lazy { EliminarAnimalUseCase(animalRepository) }
 

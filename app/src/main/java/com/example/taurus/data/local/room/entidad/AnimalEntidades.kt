@@ -50,6 +50,7 @@ data class CompraEntity(
     @ColumnInfo(name = "cantidad_animales") val cantidadAnimales: Int?,
     @ColumnInfo(name = "peso_total") val pesoTotal: Double?,
     @ColumnInfo(name = "monto_total") val montoTotal: Double?,
+    @ColumnInfo(name = "precio_acordado_kg") val precioAcordadoKg: Double?,
     @ColumnInfo(name = "observaciones") val observaciones: String?,
     @ColumnInfo(name = "anulado") val anulado: Boolean,
     @ColumnInfo(name = "creado_por") val creadoPor: String?,

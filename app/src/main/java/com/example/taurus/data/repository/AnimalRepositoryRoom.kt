@@ -1,6 +1,8 @@
 package com.example.taurus.data.repository
 
+import androidx.room.withTransaction
 import com.example.taurus.core.sesion.SesionActiva
+import com.example.taurus.data.local.room.TaurusDatabase
 import com.example.taurus.data.local.room.dao.AnimalDao
 import com.example.taurus.data.local.room.mapper.aDominio
 import com.example.taurus.data.local.room.mapper.aEntidad
@@ -18,6 +20,7 @@ import java.time.LocalDate
 
 /** Seccion 4 del modelo sobre Room: compra, animal, estancia, evento y baja. */
 class AnimalRepositoryRoom(
+    private val db: TaurusDatabase,
     private val dao: AnimalDao,
     private val sesion: SesionActiva
 ) : AnimalRepository {
@@ -30,6 +33,12 @@ class AnimalRepositoryRoom(
 
     override fun observarAnimalesDePotrero(idPotrero: String): Flow<List<Animal>> =
         dao.observarAnimalesDePotrero(idPotrero).map { filas -> filas.map { it.aDominio() } }
+
+    override fun observarAnimalesDeCompra(idCompra: String): Flow<List<Animal>> =
+        dao.observarAnimalesDeCompra(idCompra).map { filas -> filas.map { it.aDominio() } }
+
+    override fun observarCompra(id: String): Flow<Compra?> =
+        dao.observarCompra(id).map { it?.aDominio() }
 
     override fun observarCompras(): Flow<List<Compra>> =
         sesion.lista(dao::observarCompras) { it.aDominio() }
@@ -75,6 +84,46 @@ class AnimalRepositoryRoom(
         dao.guardarBaja(baja.copy(auditoria = baja.auditoria.tocar()).aEntidad())
         return baja.id
     }
+
+    /*
+     * El alta de un lote: cabecera, animales, estancias y pesajes en una sola
+     * transaccion. El orden de escritura respeta las llaves ajenas -- compra,
+     * luego animal, luego lo que cuelga del animal --, que es el mismo orden en
+     * que tendran que subir al servidor.
+     */
+    override suspend fun registrarCompraConAnimales(
+        compra: Compra,
+        animales: List<Animal>,
+        estancias: List<Estancia>,
+        pesajes: List<Pesaje>
+    ): String = db.withTransaction {
+        dao.guardarCompra(compra.copy(auditoria = compra.auditoria.tocar()).aEntidad())
+        animales.forEach { dao.guardarAnimal(it.copy(auditoria = it.auditoria.tocar()).aEntidad()) }
+        estancias.forEach { dao.guardarEstancia(it.copy(auditoria = it.auditoria.tocar()).aEntidad()) }
+        pesajes.forEach { dao.guardarPesaje(it.copy(auditoria = it.auditoria.tocar()).aEntidad()) }
+        compra.id
+    }
+
+    override suspend fun actualizarAnimalesDeCompra(
+        compra: Compra,
+        animales: List<Animal>,
+        pesajes: List<Pesaje>
+    ) {
+        db.withTransaction {
+            animales.forEach {
+                dao.guardarAnimal(it.copy(auditoria = it.auditoria.tocar()).aEntidad())
+            }
+            // `@Upsert` sobre la clave candidata (id_animal, fecha): corregir el
+            // peso de ingreso del mismo dia reemplaza el pesaje, no lo duplica.
+            pesajes.forEach {
+                dao.guardarPesaje(it.copy(auditoria = it.auditoria.tocar()).aEntidad())
+            }
+            dao.guardarCompra(compra.copy(auditoria = compra.auditoria.tocar()).aEntidad())
+        }
+    }
+
+    override suspend fun ultimoCodigoConPrefijo(prefijo: String): String? =
+        dao.ultimoCodigoConPrefijo(sesion.idActivoObligatorio(), prefijo)
 
     override suspend fun estanciaAbiertaDe(idAnimal: String): Estancia? =
         dao.estanciaAbiertaDe(idAnimal)?.aDominio()

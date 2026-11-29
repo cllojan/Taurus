@@ -135,5 +135,8 @@ private fun tituloDe(ruta: String?): String = when (ruta) {
     Rutas.SANIDAD -> "Sanidad"
     Rutas.ALIMENTACION -> "Alimentación"
     Rutas.DETALLE_ANIMAL -> "Ficha del animal"
+    Rutas.NUEVA_COMPRA -> "Nueva compra"
+    Rutas.CAPTURA_LOTE -> "Pesos y precios del lote"
+    Rutas.NUEVO_PROVEEDOR -> "Nuevo proveedor"
     else -> SeccionPrincipal.entries.firstOrNull { it.ruta == ruta }?.titulo ?: "Taurus"
 }

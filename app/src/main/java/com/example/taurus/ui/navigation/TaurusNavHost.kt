@@ -3,6 +3,7 @@ package com.example.taurus.ui.navigation
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.DateRange
 import androidx.compose.material.icons.filled.Favorite
+import androidx.compose.material.icons.filled.Person
 import androidx.compose.material.icons.filled.ShoppingCart
 import androidx.compose.material3.SnackbarHostState
 import androidx.compose.runtime.Composable
@@ -27,6 +28,10 @@ import com.example.taurus.ui.feature.animales.detalle.DetalleAnimalScreen
 import com.example.taurus.ui.feature.animales.detalle.DetalleAnimalViewModel
 import com.example.taurus.ui.feature.animales.lista.AnimalesScreen
 import com.example.taurus.ui.feature.animales.lista.AnimalesViewModel
+import com.example.taurus.ui.feature.compras.alta.NuevaCompraScreen
+import com.example.taurus.ui.feature.compras.alta.NuevaCompraViewModel
+import com.example.taurus.ui.feature.compras.captura.CapturaLoteScreen
+import com.example.taurus.ui.feature.compras.captura.CapturaLoteViewModel
 import com.example.taurus.ui.feature.dashboard.DashboardScreen
 import com.example.taurus.ui.feature.dashboard.DashboardViewModel
 import com.example.taurus.ui.feature.insumos.InsumosScreen
@@ -45,6 +50,8 @@ import com.example.taurus.ui.feature.pesajes.registro.RegistroPesajeScreen
 import com.example.taurus.ui.feature.pesajes.registro.RegistroPesajeViewModel
 import com.example.taurus.ui.feature.sanidad.SanidadScreen
 import com.example.taurus.ui.feature.sanidad.SanidadViewModel
+import com.example.taurus.ui.feature.terceros.alta.NuevoProveedorScreen
+import com.example.taurus.ui.feature.terceros.alta.NuevoProveedorViewModel
 
 /**
  * Grafo de navegacion. Aqui se crean los ViewModels con el AppContainer y se
@@ -229,6 +236,75 @@ fun TaurusNavHost(
             )
         }
 
+        composable(Rutas.NUEVO_PROVEEDOR) {
+            val viewModel: NuevoProveedorViewModel =
+                viewModel(factory = NuevoProveedorViewModel.fabrica(container))
+            val uiState by viewModel.uiState.collectAsStateWithLifecycle()
+
+            MostrarMensaje(uiState.mensaje, snackbarHostState) { viewModel.consumirMensaje() }
+
+            NuevoProveedorScreen(
+                uiState = uiState,
+                onFormularioCambiado = viewModel::onFormularioCambiado,
+                onGuardar = viewModel::guardar,
+                onGuardado = { navController.popBackStack() }
+            )
+        }
+
+        // --- Compra de animales por lote ---
+
+        composable(Rutas.NUEVA_COMPRA) {
+            val viewModel: NuevaCompraViewModel =
+                viewModel(factory = NuevaCompraViewModel.fabrica(container))
+            val uiState by viewModel.uiState.collectAsStateWithLifecycle()
+
+            MostrarMensaje(uiState.mensaje, snackbarHostState) { viewModel.consumirMensaje() }
+
+            NuevaCompraScreen(
+                uiState = uiState,
+                onFormularioCambiado = viewModel::onFormularioCambiado,
+                onCantidadCambiada = viewModel::onCantidadCambiada,
+                onCrear = viewModel::crearFichas,
+                onNuevoProveedor = { navController.navigate(Rutas.NUEVO_PROVEEDOR) },
+                // Al crear las fichas se reemplaza el paso 1 en la pila: volver
+                // atras desde la captura lleva a la lista, no a crear otro lote.
+                onFichasCreadas = { idCompra ->
+                    navController.navigate(Rutas.capturaLote(idCompra)) {
+                        popUpTo(Rutas.NUEVA_COMPRA) { inclusive = true }
+                    }
+                }
+            )
+        }
+
+        composable(
+            route = Rutas.CAPTURA_LOTE,
+            arguments = listOf(navArgument(Rutas.ARG_COMPRA_ID) { type = NavType.StringType })
+        ) { entry ->
+            val idCompra = entry.arguments?.getString(Rutas.ARG_COMPRA_ID).orEmpty()
+            val viewModel: CapturaLoteViewModel =
+                viewModel(factory = CapturaLoteViewModel.fabrica(container, idCompra))
+            val uiState by viewModel.uiState.collectAsStateWithLifecycle()
+
+            MostrarMensaje(uiState.mensaje, snackbarHostState) { viewModel.consumirMensaje() }
+
+            // No cierra al guardar: guardar a medias es valido y se sigue
+            // capturando. Se sale con la flecha de volver.
+            LaunchedEffect(uiState.guardado) {
+                if (uiState.guardado) viewModel.consumirGuardado()
+            }
+
+            CapturaLoteScreen(
+                uiState = uiState,
+                onColumnaCambiada = viewModel::onColumnaCambiada,
+                onFilaSeleccionada = viewModel::onFilaSeleccionada,
+                onDigito = viewModel::onDigito,
+                onBorrar = viewModel::onBorrar,
+                onSiguiente = viewModel::onSiguiente,
+                onMismoValorParaTodos = viewModel::onMismoValorParaTodos,
+                onGuardar = viewModel::guardar
+            )
+        }
+
         composable(Rutas.NUEVO_INSUMO) {
             val viewModel: NuevoInsumoViewModel =
                 viewModel(factory = NuevoInsumoViewModel.fabrica(container))
@@ -253,6 +329,18 @@ fun TaurusNavHost(
  * solo archivo y no dos.
  */
 private fun opcionesDeMas(): List<OpcionMas> = listOf(
+    OpcionMas(
+        titulo = "Nueva compra",
+        descripcion = "Registrar un lote de animales comprado",
+        icono = Icons.Default.ShoppingCart,
+        ruta = Rutas.NUEVA_COMPRA
+    ),
+    OpcionMas(
+        titulo = "Proveedores",
+        descripcion = "A quien se le compran animales e insumos",
+        icono = Icons.Default.Person,
+        ruta = Rutas.NUEVO_PROVEEDOR
+    ),
     OpcionMas(
         titulo = "Pesajes",
         descripcion = "Báscula, cinta y ganancia diaria",

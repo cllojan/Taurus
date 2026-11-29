@@ -47,9 +47,9 @@ fun NuevoAnimalScreen(
         CampoTaurus(
             valor = datos.codigoInterno,
             onValorChange = { onFormularioCambiado(datos.copy(codigoInterno = it)) },
-            rotulo = "Código interno *",
-            marcador = "DIN-45",
-            soporte = "Obligatorio y único en la explotación"
+            rotulo = "Código interno",
+            marcador = "Se genera solo",
+            soporte = "Déjalo vacío y sigue la numeración (A-2026-0007)"
         )
 
         CampoTaurus(
@@ -117,6 +117,16 @@ fun NuevoAnimalScreen(
             marcador = "0",
             numerico = true,
             soporte = "Queda como primer pesaje y marca el punto de partida de la ceba"
+        )
+
+        CampoTaurus(
+            valor = datos.pesoMeta,
+            onValorChange = { onFormularioCambiado(datos.copy(pesoMeta = it)) },
+            rotulo = "Peso meta (kg)",
+            marcador = "0",
+            numerico = true,
+            soporte = "Con el que se decide vender. Sin meta, el animal nunca " +
+                "aparece como listo para venta"
         )
 
         CampoTaurus(

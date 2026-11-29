@@ -52,7 +52,7 @@ class SembradoDemoTest {
         db = TaurusDatabase.enMemoria(context)
         sesion = SesionActivaEnMemoria()
 
-        animales = AnimalRepositoryRoom(db.animalDao(), sesion)
+        animales = AnimalRepositoryRoom(db, db.animalDao(), sesion)
         pesajes = PesajeRepositoryRoom(db.animalDao(), sesion)
         inventario = InventarioRepositoryRoom(db, db.inventarioDao(), sesion)
         explotaciones = ExplotacionRepositoryRoom(db.estructuraDao(), sesion)

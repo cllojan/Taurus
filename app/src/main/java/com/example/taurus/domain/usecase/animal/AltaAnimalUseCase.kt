@@ -9,12 +9,17 @@ import com.example.taurus.domain.model.OrigenAnimal
 import com.example.taurus.domain.model.Pesaje
 import com.example.taurus.domain.model.Sexo
 import com.example.taurus.domain.repository.AnimalRepository
+import com.example.taurus.domain.usecase.compra.GenerarCodigoAnimalUseCase
 import com.example.taurus.domain.usecase.pesaje.RegistrarPesajeUseCase
 import java.time.LocalDate
 
 /** Lo que se captura en el formulario de alta, antes de armar las entidades. */
 data class DatosAltaAnimal(
-    val codigoInterno: String,
+    /**
+     * Vacio deja que [GenerarCodigoAnimalUseCase] emita el siguiente de la
+     * serie. Antes era obligatorio y habia que inventarlo en el corral.
+     */
+    val codigoInterno: String = "",
     val arete: String? = null,
     val apodo: String? = null,
     val sexo: Sexo = Sexo.MACHO,
@@ -22,8 +27,20 @@ data class DatosAltaAnimal(
     val origen: OrigenAnimal = OrigenAnimal.COMPRADO,
     val fechaIngreso: LocalDate = LocalDate.now(),
     val pesoIngresoKg: Double? = null,
+    /**
+     * Peso al que se piensa vender. De el se derivan "listo para venta" y los
+     * dias que faltan: sin meta, el animal nunca aparece como listo.
+     */
+    val pesoMetaKg: Double? = null,
     val idPotrero: String? = null,
-    val precioCompra: Double? = null
+    val precioCompra: Double? = null,
+    /**
+     * Compra con la que entro, si se da de alta suelto dentro de un lote ya
+     * registrado. Un animal nacido en la finca no tiene compra, y uno comprado
+     * de a uno tampoco la necesita; pero cuando existe, es lo que permite
+     * rastrear su costo hasta el proveedor.
+     */
+    val idCompra: String? = null
 )
 
 /**
@@ -45,7 +62,8 @@ data class DatosAltaAnimal(
 class AltaAnimalUseCase(
     private val animalRepository: AnimalRepository,
     private val guardarAnimal: GuardarAnimalUseCase,
-    private val registrarPesaje: RegistrarPesajeUseCase
+    private val registrarPesaje: RegistrarPesajeUseCase,
+    private val generarCodigo: GenerarCodigoAnimalUseCase
 ) {
     suspend operator fun invoke(datos: DatosAltaAnimal): Resultado<String> {
         val idExplotacion = try {
@@ -54,16 +72,26 @@ class AltaAnimalUseCase(
             return Resultado.Error(e.message ?: "No hay explotación activa", e)
         }
 
+        val codigo = datos.codigoInterno.trim().ifBlank {
+            try {
+                generarCodigo.uno(datos.fechaIngreso)
+            } catch (e: Exception) {
+                return Resultado.Error(e.message ?: "No se pudo generar el codigo", e)
+            }
+        }
+
         val animal = Animal(
             idExplotacion = idExplotacion,
-            codigoInterno = datos.codigoInterno.trim(),
+            codigoInterno = codigo,
             arete = datos.arete?.trim()?.takeIf { it.isNotBlank() },
             apodo = datos.apodo?.trim()?.takeIf { it.isNotBlank() },
             idRaza = datos.idRaza,
+            idCompra = datos.idCompra,
             sexo = datos.sexo,
             origen = datos.origen,
             fechaIngreso = datos.fechaIngreso,
             pesoIngreso = datos.pesoIngresoKg,
+            pesoMetaKg = datos.pesoMetaKg,
             precioCompra = datos.precioCompra,
             estado = EstadoAnimal.ACTIVO
         )
@@ -95,7 +123,7 @@ class AltaAnimalUseCase(
                 idAnimal = idAnimal,
                 fecha = datos.fechaIngreso,
                 pesoKg = datos.pesoIngresoKg,
-                metodo = MetodoPeso.BASCULA,
+                metodo = MetodoPeso.OJO,
                 observaciones = "Peso de ingreso"
             )
             if (registrarPesaje(pesaje) is Resultado.Error) {

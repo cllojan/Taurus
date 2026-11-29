@@ -28,6 +28,13 @@ data class Compra(
     val cantidadAnimales: Int? = null,
     val pesoTotal: Double? = null,
     val montoTotal: Double? = null,
+    /**
+     * Precio por kilo ACORDADO con el proveedor, solo en
+     * [ModalidadPrecio.POR_KILO]. Se cierra el trato antes de pesar, asi que
+     * no se puede derivar de [montoTotal] y [pesoTotal], que estan vacios
+     * hasta que hay pesos.
+     */
+    val precioAcordadoKg: Double? = null,
     val observaciones: String? = null,
     val anulado: Boolean = false,
     val creadoPor: String? = null,

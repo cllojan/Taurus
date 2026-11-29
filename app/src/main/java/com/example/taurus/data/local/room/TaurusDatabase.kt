@@ -94,7 +94,7 @@ import com.example.taurus.data.local.room.entidad.VentaEntity
         VentaAnimalEntity::class,
         CostoEntity::class
     ],
-    version = 3,
+    version = 4,
     exportSchema = true
 )
 @TypeConverters(Conversores::class)
@@ -134,11 +134,16 @@ abstract class TaurusDatabase : RoomDatabase() {
                 //            las filas v2 guardan valores que el servidor
                 //            rechaza. Ademas entro la columna peso_meta_kg.
                 //
-                // El descarte esta acotado A PROPOSITO a las versiones 1 y 2:
-                // de la 3 en adelante cada cambio de esquema necesita su
+                //  v3 -> v4  Entro compra.precio_acordado_kg, donde vive el precio por
+                //            kilo negociado con el proveedor. Antes no habia donde
+                //            guardarlo y se perdia entre el paso 1 y el 2 de la
+                //            compra.
+                //
+                // El descarte esta acotado A PROPOSITO a las versiones 1, 2 y 3:
+                // de la 4 en adelante cada cambio de esquema necesita su
                 // migracion escrita, porque de ahi en adelante si hay datos
                 // reales que perder.
-                .fallbackToDestructiveMigrationFrom(false, 1, 2)
+                .fallbackToDestructiveMigrationFrom(false, 1, 2, 3)
                 .build()
 
         /** Base de datos en memoria, para pruebas. */

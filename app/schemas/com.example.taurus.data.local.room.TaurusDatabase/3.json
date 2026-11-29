@@ -2,7 +2,7 @@
   "formatVersion": 1,
   "database": {
     "version": 3,
-    "identityHash": "a5db9e3b803d5b95b328e2e1c0b89760",
+    "identityHash": "d1ae9e178c3bd425f2b68e7cb4f57f7e",
     "entities": [
       {
         "tableName": "explotacion",
@@ -1424,7 +1424,7 @@
       },
       {
         "tableName": "compra",
-        "createSql": "CREATE TABLE IF NOT EXISTS `${TABLE_NAME}` (`id_compra` TEXT NOT NULL, `id_explotacion` TEXT NOT NULL, `id_proveedor` TEXT, `fecha` INTEGER NOT NULL, `modalidad_precio` TEXT, `cantidad_animales` INTEGER, `peso_total` REAL, `monto_total` REAL, `observaciones` TEXT, `anulado` INTEGER NOT NULL, `creado_por` TEXT, `creado_en` INTEGER NOT NULL, `actualizado_en` INTEGER NOT NULL, PRIMARY KEY(`id_compra`), FOREIGN KEY(`id_explotacion`) REFERENCES `explotacion`(`id_explotacion`) ON UPDATE NO ACTION ON DELETE RESTRICT , FOREIGN KEY(`id_proveedor`) REFERENCES `proveedor`(`id_proveedor`) ON UPDATE NO ACTION ON DELETE RESTRICT , FOREIGN KEY(`creado_por`) REFERENCES `personal`(`id_personal`) ON UPDATE NO ACTION ON DELETE RESTRICT )",
+        "createSql": "CREATE TABLE IF NOT EXISTS `${TABLE_NAME}` (`id_compra` TEXT NOT NULL, `id_explotacion` TEXT NOT NULL, `id_proveedor` TEXT, `fecha` INTEGER NOT NULL, `modalidad_precio` TEXT, `cantidad_animales` INTEGER, `peso_total` REAL, `monto_total` REAL, `precio_acordado_kg` REAL, `observaciones` TEXT, `anulado` INTEGER NOT NULL, `creado_por` TEXT, `creado_en` INTEGER NOT NULL, `actualizado_en` INTEGER NOT NULL, PRIMARY KEY(`id_compra`), FOREIGN KEY(`id_explotacion`) REFERENCES `explotacion`(`id_explotacion`) ON UPDATE NO ACTION ON DELETE RESTRICT , FOREIGN KEY(`id_proveedor`) REFERENCES `proveedor`(`id_proveedor`) ON UPDATE NO ACTION ON DELETE RESTRICT , FOREIGN KEY(`creado_por`) REFERENCES `personal`(`id_personal`) ON UPDATE NO ACTION ON DELETE RESTRICT )",
         "fields": [
           {
             "fieldPath": "idCompra",
@@ -1467,6 +1467,11 @@
           {
             "fieldPath": "montoTotal",
             "columnName": "monto_total",
+            "affinity": "REAL"
+          },
+          {
+            "fieldPath": "precioAcordadoKg",
+            "columnName": "precio_acordado_kg",
             "affinity": "REAL"
           },
           {
@@ -4012,7 +4017,7 @@
     ],
     "setupQueries": [
       "CREATE TABLE IF NOT EXISTS room_master_table (id INTEGER PRIMARY KEY,identity_hash TEXT)",
-      "INSERT OR REPLACE INTO room_master_table (id,identity_hash) VALUES(42, 'a5db9e3b803d5b95b328e2e1c0b89760')"
+      "INSERT OR REPLACE INTO room_master_table (id,identity_hash) VALUES(42, 'd1ae9e178c3bd425f2b68e7cb4f57f7e')"
     ]
   }
 }

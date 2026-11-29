@@ -108,6 +108,8 @@ interface AnimalRepository {
     fun observarAnimales(): Flow<List<Animal>>
     fun observarAnimal(id: String): Flow<Animal?>
     fun observarAnimalesDePotrero(idPotrero: String): Flow<List<Animal>>
+    fun observarAnimalesDeCompra(idCompra: String): Flow<List<Animal>>
+    fun observarCompra(id: String): Flow<Compra?>
     fun observarCompras(): Flow<List<Compra>>
     fun observarEstancias(): Flow<List<Estancia>>
     fun observarEstanciasDeAnimal(idAnimal: String): Flow<List<Estancia>>
@@ -121,6 +123,35 @@ interface AnimalRepository {
     suspend fun guardarEstancia(estancia: Estancia): String
     suspend fun guardarEvento(evento: EventoAnimal): String
     suspend fun guardarBaja(baja: BajaAnimal): String
+
+    /**
+     * Guarda una compra con todos sus animales en una sola operacion.
+     *
+     * Es el alta de un lote: la cabecera, los N animales, sus estancias de
+     * ingreso y sus pesajes de entrada. Va en una transaccion porque a medias
+     * no sirve de nada -- una compra sin animales, o animales sin potrero --, y
+     * porque al sincronizar el orden importa: `compra` antes que `animal`,
+     * `animal` antes que `estancia`.
+     *
+     * Los pesajes y las estancias llegan ya armados y pueden venir vacios: un
+     * lote se puede registrar sin pesar todavia.
+     */
+    suspend fun registrarCompraConAnimales(
+        compra: Compra,
+        animales: List<Animal>,
+        estancias: List<Estancia>,
+        pesajes: List<Pesaje>
+    ): String
+
+    /** Reemplaza los datos de varios animales y recalcula la cabecera de su compra. */
+    suspend fun actualizarAnimalesDeCompra(
+        compra: Compra,
+        animales: List<Animal>,
+        pesajes: List<Pesaje>
+    )
+
+    /** Ultimo codigo interno emitido con ese prefijo en la explotacion activa. */
+    suspend fun ultimoCodigoConPrefijo(prefijo: String): String?
 
     /** Estancia abierta del animal, es decir el potrero en que esta ahora. */
     suspend fun estanciaAbiertaDe(idAnimal: String): Estancia?

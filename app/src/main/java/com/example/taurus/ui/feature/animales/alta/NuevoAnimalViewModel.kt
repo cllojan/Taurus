@@ -34,6 +34,8 @@ data class FormularioAnimal(
     val idPotrero: String? = null,
     val fechaIngreso: LocalDate = LocalDate.now(),
     val peso: String = "",
+    /** Peso al que se piensa vender: de el sale "listo para venta". */
+    val pesoMeta: String = "",
     val precio: String = ""
 )
 
@@ -45,9 +47,13 @@ data class NuevoAnimalUiState(
     val guardado: Boolean = false,
     val mensaje: String? = null
 ) {
-    /** El codigo interno es lo unico que el modelo exige para existir. */
+    /**
+     * El codigo ya no es obligatorio: si se deja vacio lo emite
+     * [com.example.taurus.domain.usecase.compra.GenerarCodigoAnimalUseCase]
+     * siguiendo la numeracion. Antes habia que inventarlo en el corral.
+     */
     val puedeGuardar: Boolean
-        get() = formulario.codigoInterno.isNotBlank() && !guardando
+        get() = !guardando
 }
 
 /**
@@ -108,6 +114,7 @@ class NuevoAnimalViewModel(
                     origen = datos.origen,
                     fechaIngreso = datos.fechaIngreso,
                     pesoIngresoKg = datos.peso.replace(',', '.').toDoubleOrNull(),
+                    pesoMetaKg = datos.pesoMeta.replace(',', '.').toDoubleOrNull(),
                     idPotrero = datos.idPotrero,
                     precioCompra = datos.precio.replace(',', '.').toDoubleOrNull()
                 )
