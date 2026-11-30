@@ -9,8 +9,15 @@ fun Double.redondear(decimales: Int = 2): Double {
     return (this * factor).roundToInt() / factor
 }
 
-fun Double.kg(decimales: Int = 1): String = "${redondear(decimales)} kg"
-
-fun Double.kgPorDia(): String = "${redondear(2)} kg/dia"
+/*
+ * Aqui habia `Double.kg()` y `Double.kgPorDia()`, que escribian "kg" a la fuerza.
+ *
+ * Se quitaron al poder elegir arrobas: con ellas vivas, cualquier pantalla
+ * podia seguir mostrando kilos por descuido y nadie lo habria notado -- "340 kg"
+ * se lee igual de bien que "30 @", solo que es falso. Ahora el formateo pasa por
+ * [com.example.taurus.domain.model.UnidadPeso], que recibe la unidad elegida, y
+ * borrarlas de aqui hizo que el compilador senalara los 21 sitios que habia que
+ * cablear.
+ */
 
 fun Double.moneda(): String = "$ ${redondear(2)}"

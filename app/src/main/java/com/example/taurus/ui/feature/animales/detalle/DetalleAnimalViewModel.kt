@@ -10,6 +10,7 @@ import com.example.taurus.di.AppContainer
 import com.example.taurus.domain.model.MetodoPeso
 import com.example.taurus.domain.model.Pesaje
 import com.example.taurus.domain.usecase.animal.ObtenerDetalleAnimalUseCase
+import com.example.taurus.domain.usecase.costo.ObtenerRentabilidadUseCase
 import com.example.taurus.domain.usecase.pesaje.RegistrarPesajeUseCase
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.SharingStarted
@@ -27,14 +28,28 @@ import java.time.LocalDate
 class DetalleAnimalViewModel(
     private val idAnimal: String,
     obtenerDetalle: ObtenerDetalleAnimalUseCase,
+    obtenerRentabilidad: ObtenerRentabilidadUseCase,
     private val registrarPesaje: RegistrarPesajeUseCase
 ) : ViewModel() {
 
     private val mensaje = MutableStateFlow<String?>(null)
 
     val uiState: StateFlow<DetalleAnimalUiState> =
-        combine(obtenerDetalle(idAnimal), mensaje) { detalle, aviso ->
-            DetalleAnimalUiState(cargando = false, detalle = detalle, mensaje = aviso)
+        combine(
+            obtenerDetalle(idAnimal),
+            // El caso de uso calcula el hato completo y aqui se busca uno. Es
+            // deliberado: el reparto del alimento del potrero no se puede
+            // resolver animal por animal, porque el costo de una entrega
+            // depende de cuantos mas estaban ese dia.
+            obtenerRentabilidad(),
+            mensaje
+        ) { detalle, hato, aviso ->
+            DetalleAnimalUiState(
+                cargando = false,
+                detalle = detalle,
+                rentabilidad = hato.animales.firstOrNull { it.animal.id == idAnimal },
+                mensaje = aviso
+            )
         }
             .catch { e ->
                 emit(DetalleAnimalUiState(cargando = false, error = e.message ?: "Error al cargar el animal"))
@@ -75,6 +90,7 @@ class DetalleAnimalViewModel(
                     DetalleAnimalViewModel(
                         idAnimal = idAnimal,
                         obtenerDetalle = container.obtenerDetalleAnimal,
+                        obtenerRentabilidad = container.obtenerRentabilidad,
                         registrarPesaje = container.registrarPesaje
                     )
                 }

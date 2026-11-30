@@ -3,65 +3,122 @@ package com.example.taurus.ui.theme
 import androidx.compose.ui.unit.dp
 
 /**
- * Medidas de "Taurus Field OS" (Stitch).
+ * Medidas del sistema de diseño de Taurus (design/design.md).
  *
- * Son el lado ergonomico del design system: la app se maneja con una sola
- * mano, con guante de vaqueria o con la mano sucia, por lo que los blancos
- * tactiles estan sobredimensionados y las filas bien separadas para que no se
- * pulse el registro vecino.
+ * Dos cosas mandan, y en este orden:
+ *
+ *  1. **Se toca con el pulgar de una mano, a veces con guante.** Objetivos de
+ *     56dp separados 12dp. Donde el estilo pelea con el dedo, gana el dedo.
+ *  2. **La geometria es lo que decide si la app parece nueva o vieja.** Radios
+ *     grandes, aire generoso, y **ningun borde** salvo en los campos de texto.
+ *     Las tarjetas se separan por el relleno del contenedor y por el espacio.
+ *
+ * Nada de sombras ni degradados: la jerarquia se arma con el tono de la
+ * superficie.
  */
 object Dimensiones {
-    // Ritmo espacial (spacing scale del design system)
-    val espacioXS = 8.dp
-    val espacioSM = 12.dp
-    val espacioMD = 16.dp
-    val espacioLG = 24.dp
-    val espacioXL = 32.dp
 
-    /** Margen exterior fijo de pantalla y medianil de la grilla de 4 columnas. */
-    val margen = 16.dp
+    // --- Ritmo espacial: multiplos de 4 ---
+
+    val espacioXS = 4.dp
+    val espacioSM = 8.dp
+    val espacioMD = 12.dp
+    val espacioLG = 16.dp
+    val espacioXL = 24.dp
+    val espacio2XL = 32.dp
+
+    /** Margen lateral de pantalla. */
+    val margen = 20.dp
     val margenCorto = 12.dp
-    val medianil = 16.dp
 
-    // Blancos tactiles
-    /** Altura obligatoria del boton de accion. */
+    /** Separacion entre tarjetas. */
+    val medianil = 12.dp
+
+    /** Separacion entre secciones. Aire de verdad, no un respiro. */
+    val entreSecciones = 32.dp
+
+    /** Relleno interior de una tarjeta. */
+    val rellenoTarjeta = 20.dp
+
+    // --- Radios. Grandes a proposito: 4dp y 8dp envejecen una interfaz ---
+
+    /** Tarjetas y contenedores. */
+    val radioTarjeta = 20.dp
+
+    /** Campos de texto. */
+    val radioCampo = 12.dp
+
+    /** Teclas y superficies pequeñas. */
+    val radioTecla = 16.dp
+
+    /** Hojas inferiores, solo arriba. */
+    val radioHoja = 32.dp
+
+    /**
+     * Capsula completa.
+     *
+     * Botones y chips van con el radio a la mitad de su alto. Un numero grande
+     * basta: `RoundedCornerShape` lo recorta al maximo posible.
+     */
+    val radioCapsula = 999.dp
+
+    // --- Blancos tactiles ---
+
+    /** Altura de boton, de campo y de fila de control. El minimo del sistema. */
     val botonAlto = 56.dp
 
-    /** Boton principal al pie, ancho completo. */
-    val botonAltoDestacado = 64.dp
+    /** Accion principal al pie, de ancho completo. */
+    val botonAltoDestacado = 56.dp
 
-    /** Campo de entrada de teclado o escaneo. */
-    val campoAlto = 60.dp
+    /** Campo de texto. */
+    val campoAlto = 56.dp
 
-    /** Boton de captura RFID o codigo de barras dentro del campo de arete. */
+    /** Boton de captura de arete dentro del campo. */
     val botonEscanerLado = 56.dp
 
-    /** Fila de lista de corral o lote. */
-    val filaAlto = 72.dp
+    /** Fila de lista con foto y dos lineas de texto. */
+    val filaAlto = 80.dp
 
     /** Fila de casilla de verificacion u opcion rapida. */
     val filaControlAlto = 56.dp
 
     /** Caja visual del checkbox o radio dentro de la fila. */
-    val controlLado = 28.dp
+    val controlLado = 24.dp
 
-    /** Chip de filtro de manga. */
-    val chipAlto = 44.dp
+    /** Chip de filtro. */
+    val chipAlto = 40.dp
 
-    /** Franja superior de estado de conexion y registros pendientes. */
+    /** Etiqueta de estado: "En retiro hasta 8 dic". */
+    val etiquetaAlto = 28.dp
+
+    /** Tecla del teclado numerico propio. */
+    val teclaAlto = 64.dp
+
+    /** Foto circular de la fila de animal. */
+    val avatarLado = 48.dp
+
+    /** Franja de estado de sincronizacion, cuando hay algo pendiente. */
     val franjaEstadoAlto = 40.dp
 
     /** Zona de pulgar: las acciones permanentes se anclan aqui. */
     val zonaPulgar = 140.dp
 
-    // Jerarquia por bordes: este sistema no usa sombras difusas
-    val bordeFino = 1.5.dp
-    val borde = 2.dp
-    val bordeFoco = 3.dp
+    // --- Bordes ---
 
-    /** Franja lateral de la tarjeta de bovino que codifica el estado sanitario. */
-    val franjaCondicion = 6.dp
+    /**
+     * Borde de campo de texto. **El unico borde del sistema**, y solo cuando el
+     * campo esta enfocado o con error.
+     *
+     * El tema anterior dibujaba un recuadro de 2dp alrededor de cada tarjeta.
+     * Eso es exactamente lo que el sistema de diseño prohibe: las tarjetas se
+     * separan por relleno y espacio.
+     */
+    val borde = 1.dp
+    val bordeFoco = 2.dp
 
-    /** Foto circular de la fila de animal. */
-    val avatarLado = 56.dp
+    @Deprecated("Las tarjetas ya no llevan borde.", ReplaceWith("Dimensiones.borde"))
+    val bordeFino = 1.dp
+
+    /** Franja lateral que codifica el estado sanitario en la ficha. */
+    val franjaCondicion = 4.dp
 }

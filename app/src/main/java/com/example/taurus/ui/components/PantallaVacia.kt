@@ -1,6 +1,7 @@
 package com.example.taurus.ui.components
 
 import androidx.compose.foundation.border
+import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -24,6 +25,7 @@ import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import com.example.taurus.ui.theme.ColoresOperativos
 import com.example.taurus.ui.theme.Dimensiones
+import com.example.taurus.ui.theme.FormaCapsula
 import com.example.taurus.ui.theme.TaurusTheme
 
 /**
@@ -58,7 +60,7 @@ fun PantallaVacia(
         Box(
             modifier = Modifier
                 .size(96.dp)
-                .border(Dimensiones.borde, ColoresOperativos.bordeFuerte, RoundedCornerShape(8.dp)),
+                .background(ColoresOperativos.lienzoApoyo, FormaCapsula),
             contentAlignment = Alignment.Center
         ) {
             Icon(

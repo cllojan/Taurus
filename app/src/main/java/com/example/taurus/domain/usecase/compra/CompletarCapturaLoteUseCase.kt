@@ -3,6 +3,7 @@ package com.example.taurus.domain.usecase.compra
 import com.example.taurus.core.common.Resultado
 import com.example.taurus.domain.model.Animal
 import com.example.taurus.domain.model.Compra
+import com.example.taurus.domain.model.Estancia
 import com.example.taurus.domain.model.MetodoPeso
 import com.example.taurus.domain.model.ModalidadPrecio
 import com.example.taurus.domain.model.Pesaje
@@ -22,7 +23,19 @@ data class CapturaAnimal(
      */
     val precioCompra: Double? = null,
     val arete: String? = null,
-    val apodo: String? = null
+    val apodo: String? = null,
+    /**
+     * Potrero al que entra este animal, si no es el que se eligio para todo el
+     * lote.
+     *
+     * Existe porque el lote no siempre va a un solo sitio: cuando se compran
+     * viejos y jovenes juntos, los viejos pasan a engorde y los jovenes a
+     * desarrollo, y la separacion se hace el mismo dia de la compra. Y como un
+     * potrero pertenece a una finca, elegir el potrero ES elegir la etapa.
+     *
+     * Null deja el animal donde estaba.
+     */
+    val idPotreroDestino: String? = null
 )
 
 /**
@@ -75,7 +88,9 @@ class CompletarCapturaLoteUseCase(
         // aqui: en el corral un cero de mas es facil, y el error del servidor
         // llegaria horas despues.
         capturas.firstOrNull { (it.pesoIngresoKg ?: 0.0) >= PESO_MAXIMO_KG }?.let {
-            return Resultado.Error("Un peso de ${it.pesoIngresoKg} kg no es posible, revisa el dato")
+            // Sin repetir la cifra: llega en kilogramos y la finca pudo
+            // teclearla en otra unidad, asi que el numero no seria el que vio.
+            return Resultado.Error("Ese peso no es posible, revisa el dato")
         }
 
         return try {
@@ -114,6 +129,12 @@ class CompletarCapturaLoteUseCase(
 
             val conPrecios = aplicarPreciosDerivados(compra, actualizados)
 
+            val estancias = estanciasCorregidas(
+                capturas = capturas,
+                animales = delLote,
+                todas = animalRepository.observarEstancias().first()
+            )
+
             val pesajes = conPrecios.mapNotNull { animal ->
                 val peso = animal.pesoIngreso ?: return@mapNotNull null
                 Pesaje(
@@ -128,7 +149,8 @@ class CompletarCapturaLoteUseCase(
             animalRepository.actualizarAnimalesDeCompra(
                 compra = cuadrarCabecera(compra, conPrecios),
                 animales = conPrecios,
-                pesajes = pesajes
+                pesajes = pesajes,
+                estancias = estancias
             )
             Resultado.Exito(Unit)
         } catch (e: Exception) {
@@ -144,6 +166,54 @@ class CompletarCapturaLoteUseCase(
      *   animal, porque es lo que refleja el trato; mientras no haya ningun peso
      *   se reparte en partes iguales, que es lo unico que se puede hacer.
      */
+    /**
+     * Estancias de ingreso cuyo potrero cambia.
+     *
+     * **Corrige**, no traslada: el animal nunca estuvo en el potrero que se
+     * eligio para todo el lote, asi que no corresponde cerrar una estancia y
+     * abrir otra -- eso inventaria un paso por un potrero que no ocurrio y
+     * ensuciaria el reparto del costo del alimento, que mira quien estaba en
+     * cada potrero cada dia.
+     *
+     * Solo se corrige mientras el animal siga en su estancia de ingreso. Si ya
+     * se movio de potrero alguna vez, la pantalla de compra deja de ser el
+     * sitio para decidir donde esta: eso es un traslado, y tiene su pantalla.
+     */
+    private fun estanciasCorregidas(
+        capturas: List<CapturaAnimal>,
+        animales: List<Animal>,
+        todas: List<Estancia>
+    ): List<Estancia> {
+        val porAnimal = todas.filterNot { it.anulado }.groupBy { it.idAnimal }
+        val animalPorId = animales.associateBy { it.id }
+
+        return capturas.mapNotNull { captura ->
+            val destino = captura.idPotreroDestino ?: return@mapNotNull null
+            val animal = animalPorId[captura.idAnimal] ?: return@mapNotNull null
+
+            val suyas = porAnimal[captura.idAnimal].orEmpty()
+
+            // El lote se pudo registrar SIN potrero de destino, que es un estado
+            // valido: entonces el animal no tiene ninguna estancia y elegirle
+            // potrero aqui no es corregir, es ubicarlo por primera vez. Antes se
+            // devolvia null y la eleccion se perdia en silencio.
+            if (suyas.isEmpty()) {
+                return@mapNotNull Estancia(
+                    idAnimal = animal.id,
+                    idPotrero = destino,
+                    fechaEntrada = animal.fechaIngreso,
+                    motivo = "Ingreso a la finca"
+                )
+            }
+
+            val ingreso = suyas.singleOrNull()?.takeIf {
+                it.estaAbierta && it.fechaEntrada == animal.fechaIngreso
+            } ?: return@mapNotNull null
+
+            ingreso.takeIf { it.idPotrero != destino }?.copy(idPotrero = destino)
+        }
+    }
+
     private fun aplicarPreciosDerivados(compra: Compra, animales: List<Animal>): List<Animal> =
         when (compra.modalidadPrecio) {
             ModalidadPrecio.POR_KILO -> {

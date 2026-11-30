@@ -8,12 +8,12 @@ import androidx.lifecycle.viewmodel.viewModelFactory
 import com.example.taurus.core.common.Resultado
 import com.example.taurus.di.AppContainer
 import com.example.taurus.domain.model.ModalidadPrecio
-import com.example.taurus.domain.model.Potrero
+import com.example.taurus.domain.model.PotreroConFinca
 import com.example.taurus.domain.model.Proveedor
 import com.example.taurus.domain.model.Raza
 import com.example.taurus.domain.model.Sexo
 import com.example.taurus.domain.repository.CatalogoRepository
-import com.example.taurus.domain.repository.ExplotacionRepository
+import com.example.taurus.domain.usecase.potrero.ObtenerPotrerosUseCase
 import com.example.taurus.domain.usecase.compra.DatosCompraLote
 import com.example.taurus.domain.usecase.compra.RegistrarCompraLoteUseCase
 import com.example.taurus.domain.usecase.tercero.ObtenerTercerosUseCase
@@ -40,7 +40,6 @@ data class FormularioCompra(
     val modalidadPrecio: ModalidadPrecio = ModalidadPrecio.POR_ANIMAL,
     val cantidadAnimales: Int = 6,
     val edadEstimadaMeses: String = "",
-    val pesoMetaKg: String = "",
     /** Solo en PRECIO_LOTE: lo que se pago por el lote completo. */
     val montoTotalLote: String = "",
     /** Solo en POR_KILO: el precio acordado por kilo. */
@@ -51,7 +50,7 @@ data class FormularioCompra(
 data class NuevaCompraUiState(
     val formulario: FormularioCompra = FormularioCompra(),
     val proveedores: List<Proveedor> = emptyList(),
-    val potreros: List<Potrero> = emptyList(),
+    val potreros: List<PotreroConFinca> = emptyList(),
     val razas: List<Raza> = emptyList(),
     val guardando: Boolean = false,
     /** Id de la compra creada: dispara la navegacion al paso 2. */
@@ -86,7 +85,7 @@ data class NuevaCompraUiState(
 class NuevaCompraViewModel(
     private val registrarCompraLote: RegistrarCompraLoteUseCase,
     obtenerTerceros: ObtenerTercerosUseCase,
-    explotacionRepository: ExplotacionRepository,
+    obtenerPotreros: ObtenerPotrerosUseCase,
     catalogoRepository: CatalogoRepository
 ) : ViewModel() {
 
@@ -97,7 +96,7 @@ class NuevaCompraViewModel(
 
     private val catalogos = combine(
         obtenerTerceros.proveedores(),
-        explotacionRepository.observarPotreros(),
+        obtenerPotreros(),
         catalogoRepository.observarRazas()
     ) { proveedores, potreros, razas -> Triple(proveedores, potreros, razas) }
 
@@ -152,7 +151,6 @@ class NuevaCompraViewModel(
                 idPotreroDestino = form.idPotreroDestino,
                 idRaza = form.idRaza,
                 sexo = form.sexo,
-                pesoMetaKg = form.pesoMetaKg.toDoubleOrNull(),
                 edadEstimadaMeses = form.edadEstimadaMeses.toIntOrNull(),
                 montoTotalLote = form.montoTotalLote.toDoubleOrNull(),
                 precioPorKilo = form.precioPorKilo.toDoubleOrNull(),
@@ -177,7 +175,7 @@ class NuevaCompraViewModel(
                 NuevaCompraViewModel(
                     registrarCompraLote = container.registrarCompraLote,
                     obtenerTerceros = container.obtenerTerceros,
-                    explotacionRepository = container.explotacionRepository,
+                    obtenerPotreros = container.obtenerPotreros,
                     catalogoRepository = container.catalogoRepository
                 )
             }

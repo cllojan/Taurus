@@ -3,9 +3,11 @@ package com.example.taurus.domain.usecase.compra
 import com.example.taurus.domain.model.Animal
 import com.example.taurus.domain.model.Compra
 import com.example.taurus.domain.model.ModalidadPrecio
+import com.example.taurus.domain.model.PotreroConFinca
 import com.example.taurus.domain.model.Proveedor
 import com.example.taurus.domain.repository.AnimalRepository
 import com.example.taurus.domain.repository.TerceroRepository
+import com.example.taurus.domain.usecase.potrero.ObtenerPotrerosUseCase
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.combine
 
@@ -19,7 +21,18 @@ import kotlinx.coroutines.flow.combine
 data class CompraConAnimales(
     val compra: Compra,
     val proveedor: Proveedor? = null,
-    val animales: List<Animal> = emptyList()
+    val animales: List<Animal> = emptyList(),
+    /**
+     * Donde esta cada animal del lote ahora mismo.
+     *
+     * El paso 2 lo necesita para separar el lote: cuando se compran viejos y
+     * jovenes juntos, hay que ver cuales ya se mandaron a engorde y cuales
+     * siguen en el potrero comun. Sin esto la columna de destino saldria en
+     * blanco y no se sabria que falta por separar.
+     */
+    val potreroPorAnimal: Map<String, PotreroConFinca> = emptyMap(),
+    /** Los potreros entre los que se puede repartir el lote. */
+    val potreros: List<PotreroConFinca> = emptyList()
 ) {
     val total: Int get() = animales.size
 
@@ -50,23 +63,48 @@ data class CompraConAnimales(
         get() = compra.modalidadPrecio == ModalidadPrecio.POR_ANIMAL
 
     val nombreProveedor: String get() = proveedor?.nombre ?: "Sin proveedor"
+
+    /** Potrero actual de un animal, para mostrarlo en la columna de destino. */
+    fun potreroDe(idAnimal: String): PotreroConFinca? = potreroPorAnimal[idAnimal]
+
+    /** El lote quedo repartido entre dos o mas potreros. */
+    val repartida: Boolean
+        get() = potreroPorAnimal.values.map { it.id }.distinct().size > 1
 }
 
 class ObtenerCompraConAnimalesUseCase(
     private val animalRepository: AnimalRepository,
-    private val terceroRepository: TerceroRepository
+    private val terceroRepository: TerceroRepository,
+    private val obtenerPotreros: ObtenerPotrerosUseCase
 ) {
     operator fun invoke(idCompra: String): Flow<CompraConAnimales?> =
         combine(
             animalRepository.observarCompra(idCompra),
             animalRepository.observarAnimalesDeCompra(idCompra),
-            terceroRepository.observarProveedores()
-        ) { compra, animales, proveedores ->
+            terceroRepository.observarProveedores(),
+            animalRepository.observarEstancias(),
+            obtenerPotreros()
+        ) { compra, animales, proveedores, estancias, potreros ->
             compra?.let {
+                val potreroPorId = potreros.associateBy { potrero -> potrero.id }
+                // Estancia abierta de cada animal del lote: donde esta hoy.
+                val ubicacion = estancias
+                    .filter { e -> e.estaAbierta }
+                    .mapNotNull { e ->
+                        potreroPorId[e.idPotrero]?.let { potrero -> e.idAnimal to potrero }
+                    }
+                    .toMap()
+
                 CompraConAnimales(
                     compra = it,
-                    proveedor = it.idProveedor?.let { id -> proveedores.firstOrNull { p -> p.id == id } },
-                    animales = animales
+                    proveedor = it.idProveedor?.let { id ->
+                        proveedores.firstOrNull { p -> p.id == id }
+                    },
+                    animales = animales,
+                    potreroPorAnimal = ubicacion.filterKeys { id ->
+                        animales.any { a -> a.id == id }
+                    },
+                    potreros = potreros
                 )
             }
         }

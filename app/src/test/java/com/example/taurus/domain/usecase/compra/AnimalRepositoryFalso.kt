@@ -123,10 +123,13 @@ class AnimalRepositoryFalso(
     override suspend fun actualizarAnimalesDeCompra(
         compra: Compra,
         animales: List<Animal>,
-        pesajes: List<Pesaje>
+        pesajes: List<Pesaje>,
+        estancias: List<Estancia>
     ) {
         animales.forEach { guardarAnimal(it) }
         pesajes.forEach { guardarPesaje(it) }
+        // Mismo id: se reescribe la estancia de ingreso, no se crea otra.
+        estancias.forEach { guardarEstancia(it) }
         guardarCompra(compra)
     }
 

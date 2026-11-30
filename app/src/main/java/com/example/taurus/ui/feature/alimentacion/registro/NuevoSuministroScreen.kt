@@ -43,7 +43,7 @@ fun NuevoSuministroScreen(
             opciones = uiState.potreros,
             seleccionada = uiState.potreros.firstOrNull { it.id == datos.idPotrero },
             onSeleccion = { onFormularioCambiado(datos.copy(idPotrero = it.id)) },
-            textoDe = { it.nombre }
+            textoDe = { it.etiqueta }
         )
 
         SelectorFecha(

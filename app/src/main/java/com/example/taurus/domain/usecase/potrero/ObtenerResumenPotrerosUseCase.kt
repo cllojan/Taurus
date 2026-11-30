@@ -38,7 +38,14 @@ class ObtenerResumenPotrerosUseCase(
             pesajeRepository.observarPesajes()
         ) { potreros, fincas, animales, estancias, pesajes ->
             Datos(potreros, fincas, animales, estancias, pesajes)
-        }.combine(obtenerSuministros()) { datos, suministros ->
+        }.combine(
+            // Las entregas viajan emparejadas con la meta de la explotacion:
+            // `combine` llega hasta cinco flujos y los cinco estan ocupados.
+            combine(
+                obtenerSuministros(),
+                explotacionRepository.observarExplotacionActiva()
+            ) { suministros, explotacion -> suministros to explotacion?.pesoMetaKg }
+        ) { datos, (suministros, pesoMeta) ->
             val fincasPorId = datos.fincas.associateBy { it.id }
             val animalesPorId = datos.animales.associateBy { it.id }
             val suministrosPorPotrero = suministros.groupBy { it.suministro.idPotrero }
@@ -52,7 +59,7 @@ class ObtenerResumenPotrerosUseCase(
                 val metricas = animalesPorPotrero[potrero.id]
                     .orEmpty()
                     .mapNotNull { animalesPorId[it] }
-                    .map { calcularMetricas(it, datos.pesajes) }
+                    .map { calcularMetricas(it, datos.pesajes, pesoMetaKg = pesoMeta) }
 
                 val entregas = suministrosPorPotrero[potrero.id].orEmpty()
 

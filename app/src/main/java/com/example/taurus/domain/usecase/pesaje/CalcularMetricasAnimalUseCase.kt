@@ -35,7 +35,17 @@ class CalcularMetricasAnimalUseCase {
         hoy: LocalDate = LocalDate.now(),
         raza: Raza? = null,
         potreroActual: Potrero? = null,
-        animalesEnRetiro: Set<String> = emptySet()
+        animalesEnRetiro: Set<String> = emptySet(),
+        /*
+         * Meta de kilos de la explotacion: una sola para todos los animales.
+         *
+         * Viaja como parametro porque no es un dato del animal. **No tiene
+         * valor por defecto a proposito**: con un `= null` quien llamara sin
+         * pasarla compilaria igual y `listoParaVenta` saldria false para todo
+         * el hato, sin un solo error. Obligarla hace que el compilador encuentre
+         * cada sitio que tiene que resolver la meta.
+         */
+        pesoMetaKg: Double?
     ): AnimalConMetricas {
         val delAnimal = pesajes.vigentesDe(animal.id)
 
@@ -77,7 +87,8 @@ class CalcularMetricasAnimalUseCase {
             gananciaTotalKg = ganancia,
             gdpKgDia = gdp,
             diasEnFinca = diasEntre(animal.fechaIngreso, hasta),
-            enPeriodoRetiro = animal.id in animalesEnRetiro
+            enPeriodoRetiro = animal.id in animalesEnRetiro,
+            pesoMetaKg = pesoMetaKg
         )
     }
 }

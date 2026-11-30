@@ -2,6 +2,7 @@ package com.example.taurus.domain.usecase.compra
 
 import com.example.taurus.core.common.Resultado
 import com.example.taurus.domain.model.EstadoAnimal
+import com.example.taurus.domain.model.Estancia
 import com.example.taurus.domain.model.MetodoPeso
 import com.example.taurus.domain.model.ModalidadPrecio
 import com.example.taurus.domain.model.OrigenAnimal
@@ -48,7 +49,6 @@ class CompraLoteTest {
             idProveedor = "proveedor-1",
             modalidadPrecio = modalidad,
             idPotreroDestino = idPotrero,
-            pesoMetaKg = 450.0,
             montoTotalLote = montoLote,
             precioPorKilo = precioKilo
         )
@@ -73,8 +73,6 @@ class CompraLoteTest {
         assertTrue(lote.animales.all { it.idCompra == lote.idCompra })
         assertTrue(lote.animales.all { it.estado == EstadoAnimal.ACTIVO })
         assertTrue(lote.animales.all { it.origen == OrigenAnimal.COMPRADO })
-        // El peso meta es del lote: se pide una vez.
-        assertTrue(lote.animales.all { it.pesoMetaKg == 450.0 })
         // Y cada una con su estancia abierta en el potrero.
         assertEquals(6, repo.estanciasAhora().size)
         assertTrue(repo.estanciasAhora().all { it.idPotrero == "potrero-1" && it.estaAbierta })
@@ -351,5 +349,137 @@ class CompraLoteTest {
         assertTrue(repo.estanciasAhora().isEmpty())
         // Y no se inventa una estancia a medias.
         assertNull(repo.estanciasAhora().firstOrNull())
+    }
+
+    // --- Reparto del lote entre potreros ---
+    //
+    // Se compran viejos y jovenes en la misma compra: los viejos pasan a
+    // engorde y los jovenes se quedan en desarrollo, y la separacion se hace el
+    // mismo dia. El lote sigue siendo UNA compra -- es lo que dice con quien
+    // llegaron -- aunque queden en dos potreros distintos.
+
+    @Test
+    fun `el lote se puede repartir entre dos potreros en la misma captura`() = runTest {
+        val lote = crearLote(cantidad = 4, idPotrero = "desarrollo-1")
+
+        completar(
+            lote.idCompra,
+            listOf(
+                // Los dos viejos, directo a engorde.
+                CapturaAnimal(lote.animales[0].id, idPotreroDestino = "engorde-a"),
+                CapturaAnimal(lote.animales[1].id, idPotreroDestino = "engorde-a")
+                // Los otros dos no se tocan: se quedan donde entraron.
+            )
+        )
+
+        val porAnimal = repo.estanciasAhora().associateBy { it.idAnimal }
+        assertEquals("engorde-a", porAnimal[lote.animales[0].id]?.idPotrero)
+        assertEquals("engorde-a", porAnimal[lote.animales[1].id]?.idPotrero)
+        assertEquals("desarrollo-1", porAnimal[lote.animales[2].id]?.idPotrero)
+        assertEquals("desarrollo-1", porAnimal[lote.animales[3].id]?.idPotrero)
+    }
+
+    @Test
+    fun `repartir el lote corrige la estancia, no abre una segunda`() = runTest {
+        val lote = crearLote(cantidad = 3, idPotrero = "desarrollo-1")
+        val entrada = repo.estanciasAhora().first { it.idAnimal == lote.animales[0].id }
+
+        completar(
+            lote.idCompra,
+            listOf(CapturaAnimal(lote.animales[0].id, idPotreroDestino = "engorde-a"))
+        )
+
+        // Tres animales, tres estancias: el animal nunca estuvo en el potrero
+        // comun, asi que no corresponde inventarle un paso por ahi. Una
+        // estancia de mas ensuciaria el reparto del costo del alimento, que
+        // mira quien estaba en cada potrero cada dia.
+        assertEquals(3, repo.estanciasAhora().size)
+
+        val corregida = repo.estanciasAhora().first { it.idAnimal == lote.animales[0].id }
+        assertEquals(entrada.id, corregida.id)
+        assertEquals("engorde-a", corregida.idPotrero)
+        // La fecha de entrada no se mueve: sigue siendo el dia de la compra.
+        assertEquals(entrada.fechaEntrada, corregida.fechaEntrada)
+        assertTrue(corregida.estaAbierta)
+    }
+
+    @Test
+    fun `el destino se puede capturar junto con el peso y el precio`() = runTest {
+        val lote = crearLote(cantidad = 2, idPotrero = "desarrollo-1")
+
+        completar(
+            lote.idCompra,
+            listOf(
+                CapturaAnimal(
+                    lote.animales[0].id,
+                    pesoIngresoKg = 410.0,
+                    precioCompra = 2_050.0,
+                    idPotreroDestino = "engorde-a"
+                ),
+                CapturaAnimal(lote.animales[1].id, pesoIngresoKg = 260.0, precioCompra = 1_300.0)
+            )
+        )
+
+        val vista = CompraConAnimales(
+            compra = repo.comprasAhora().first(),
+            animales = repo.animalesAhora()
+        )
+        assertEquals(2, vista.conPeso)
+        assertEquals(2, vista.conPrecio)
+
+        val porAnimal = repo.estanciasAhora().associateBy { it.idAnimal }
+        assertEquals("engorde-a", porAnimal[lote.animales[0].id]?.idPotrero)
+        assertEquals("desarrollo-1", porAnimal[lote.animales[1].id]?.idPotrero)
+    }
+
+    @Test
+    fun `un lote sin potrero recibe su estancia al elegirle destino`() = runTest {
+        // El lote se puede registrar sin potrero -- es un estado valido -- y
+        // entonces el animal no tiene ninguna estancia. Elegirle potrero en el
+        // paso 2 no es corregir: es ubicarlo por primera vez.
+        val lote = crearLote(cantidad = 2, idPotrero = null)
+        assertTrue(repo.estanciasAhora().isEmpty())
+
+        completar(
+            lote.idCompra,
+            listOf(CapturaAnimal(lote.animales[0].id, idPotreroDestino = "engorde-a"))
+        )
+
+        val creadas = repo.estanciasAhora()
+        assertEquals(1, creadas.size)
+        assertEquals(lote.animales[0].id, creadas.first().idAnimal)
+        assertEquals("engorde-a", creadas.first().idPotrero)
+        // Entra el dia que entro el animal, no el dia de la captura.
+        assertEquals(lote.animales[0].fechaIngreso, creadas.first().fechaEntrada)
+        assertTrue(creadas.first().estaAbierta)
+    }
+
+    @Test
+    fun `un animal ya trasladado no se reescribe desde la captura`() = runTest {
+        val lote = crearLote(cantidad = 2, idPotrero = "desarrollo-1")
+        val animal = lote.animales[0]
+
+        // El animal ya rota de potrero: se cierra su estancia y se abre otra.
+        val entrada = repo.estanciasAhora().first { it.idAnimal == animal.id }
+        repo.guardarEstancia(entrada.copy(fechaSalida = hoy.plusDays(30)))
+        repo.guardarEstancia(
+            Estancia(
+                idAnimal = animal.id,
+                idPotrero = "desarrollo-2",
+                fechaEntrada = hoy.plusDays(30)
+            )
+        )
+
+        completar(lote.idCompra, listOf(CapturaAnimal(animal.id, idPotreroDestino = "engorde-a")))
+
+        // La pantalla de compra deja de ser el sitio para decidir donde esta un
+        // animal que ya se movio: eso es un traslado y tiene su pantalla.
+        // Reescribir la entrada aqui borraria el paso por desarrollo-1.
+        val suyas = repo.estanciasAhora().filter { it.idAnimal == animal.id }
+        assertEquals(2, suyas.size)
+        assertEquals(
+            listOf("desarrollo-1", "desarrollo-2"),
+            suyas.sortedBy { it.fechaEntrada }.map { it.idPotrero }
+        )
     }
 }

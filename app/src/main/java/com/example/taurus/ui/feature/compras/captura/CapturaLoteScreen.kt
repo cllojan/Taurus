@@ -6,6 +6,7 @@ import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
@@ -20,11 +21,14 @@ import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.example.taurus.domain.model.Animal
+import com.example.taurus.domain.model.PotreroConFinca
+import com.example.taurus.domain.model.UnidadPeso
 import com.example.taurus.ui.components.BotonTactico
 import com.example.taurus.ui.components.ChipFiltro
 import com.example.taurus.ui.components.EstiloBoton
@@ -32,6 +36,7 @@ import com.example.taurus.ui.components.IndicadorCarga
 import com.example.taurus.ui.components.TecladoNumerico
 import com.example.taurus.ui.theme.ColoresOperativos
 import com.example.taurus.ui.theme.Dimensiones
+import com.example.taurus.ui.theme.FormaTarjeta
 
 /**
  * Paso 2 de la compra: captura rapida de pesos y precios del lote.
@@ -50,6 +55,7 @@ fun CapturaLoteScreen(
     onBorrar: () -> Unit,
     onSiguiente: () -> Unit,
     onMismoValorParaTodos: (Boolean) -> Unit,
+    onPotreroElegido: (String) -> Unit,
     onGuardar: () -> Unit,
     modifier: Modifier = Modifier
 ) {
@@ -68,7 +74,8 @@ fun CapturaLoteScreen(
             proveedor = lote.nombreProveedor,
             animales = lote.total,
             pesoTotal = lote.pesoTotalKg,
-            monto = lote.montoCapturado
+            monto = lote.montoCapturado,
+            unidad = uiState.unidad
         )
 
         // Dos pasadas: todos los pesos y luego todos los precios. La de precios
@@ -94,6 +101,14 @@ fun CapturaLoteScreen(
                     modifier = Modifier.weight(1f)
                 )
             }
+            // Tercera pasada: a que potrero entra cada uno. Se compran viejos y
+            // jovenes juntos y se separan el mismo dia.
+            ChipFiltro(
+                texto = ColumnaCaptura.DESTINO.etiqueta,
+                seleccionado = uiState.columna == ColumnaCaptura.DESTINO,
+                onClick = { onColumnaCambiada(ColumnaCaptura.DESTINO) },
+                modifier = Modifier.weight(1f)
+            )
         }
 
         if (!uiState.precioSeCaptura) {
@@ -141,8 +156,10 @@ fun CapturaLoteScreen(
             items(uiState.animales, key = { it.id }) { animal ->
                 FilaCaptura(
                     animal = animal,
-                    valor = uiState.valorDe(animal.id),
-                    unidad = uiState.columna.unidad,
+                    valor = uiState.etiquetaDe(animal.id),
+                    unidad = uiState.unidadDeLaColumna,
+                    // El nombre de un potrero no cabe en el tamano de un peso.
+                    valorGrande = uiState.columna != ColumnaCaptura.DESTINO,
                     activa = uiState.idActivo == animal.id,
                     onClick = { onFilaSeleccionada(animal.id) }
                 )
@@ -159,12 +176,68 @@ fun CapturaLoteScreen(
                 .padding(horizontal = Dimensiones.margen, vertical = Dimensiones.espacioXS)
         )
 
-        TecladoNumerico(
-            onDigito = onDigito,
-            onBorrar = onBorrar,
-            onTeclaAccion = onSiguiente,
-            textoAccion = "Siguiente"
-        )
+        if (uiState.columna == ColumnaCaptura.DESTINO) {
+            SelectorPotrero(
+                potreros = uiState.potreros,
+                onPotreroElegido = onPotreroElegido
+            )
+        } else {
+            TecladoNumerico(
+                onDigito = onDigito,
+                onBorrar = onBorrar,
+                onTeclaAccion = onSiguiente,
+                textoAccion = "Siguiente"
+            )
+        }
+    }
+}
+
+/**
+ * Los potreros, en el lugar del teclado numerico.
+ *
+ * Mismo gesto que capturar un peso: se toca la fila y se toca el valor. Cada
+ * toque asigna el potrero y salta al animal siguiente, asi que separar un lote
+ * de diez es tocar potrero diez veces y no abrir diez desplegables.
+ *
+ * Con "Mismo valor para todos" puesto, un solo toque manda el lote completo a
+ * un potrero: es el camino para el caso normal, en que todos van al mismo
+ * sitio.
+ */
+@Composable
+private fun SelectorPotrero(
+    potreros: List<PotreroConFinca>,
+    onPotreroElegido: (String) -> Unit
+) {
+    Column(
+        modifier = Modifier
+            .fillMaxWidth()
+            .background(ColoresOperativos.lienzoApoyo)
+            .padding(Dimensiones.espacioXS),
+        verticalArrangement = Arrangement.spacedBy(Dimensiones.espacioXS)
+    ) {
+        // Agrupados por finca, porque la finca es la etapa: elegir un potrero de
+        // Engorde en vez de uno de Desarrollo es pasar el animal a engorde.
+        potreros.groupBy { it.nombreFinca }.forEach { (finca, deLaFinca) ->
+            Text(
+                text = finca.uppercase(),
+                style = MaterialTheme.typography.labelSmall,
+                color = ColoresOperativos.tinta
+            )
+            deLaFinca.chunked(2).forEach { pareja ->
+                Row(horizontalArrangement = Arrangement.spacedBy(Dimensiones.espacioXS)) {
+                    pareja.forEach { potrero ->
+                        BotonTactico(
+                            texto = potrero.nombre,
+                            onClick = { onPotreroElegido(potrero.id) },
+                            estilo = EstiloBoton.SECUNDARIO,
+                            modifier = Modifier.weight(1f)
+                        )
+                    }
+                    // Relleno para que un potrero solo no ocupe el ancho entero.
+                    if (pareja.size == 1) Spacer(Modifier.weight(1f))
+                }
+            }
+        }
     }
 }
 
@@ -174,7 +247,8 @@ private fun FranjaLote(
     proveedor: String,
     animales: Int,
     pesoTotal: Double,
-    monto: Double
+    monto: Double,
+    unidad: UnidadPeso
 ) {
     Column(
         modifier = Modifier
@@ -190,7 +264,7 @@ private fun FranjaLote(
         Text(
             text = buildString {
                 append("$animales animales")
-                if (pesoTotal > 0) append(" · ${pesoTotal.toInt()} kg")
+                if (pesoTotal > 0) append(" · " + unidad.formatear(pesoTotal, decimales = 0))
                 if (monto > 0) append(" · $${"%.2f".format(monto)}")
             },
             style = MaterialTheme.typography.titleMedium,
@@ -213,19 +287,21 @@ private fun FilaCaptura(
     valor: String,
     unidad: String,
     activa: Boolean,
-    onClick: () -> Unit
+    onClick: () -> Unit,
+    valorGrande: Boolean = true
 ) {
-    val colorBorde = if (activa) ColoresOperativos.ok else ColoresOperativos.bordeSuave
-    val grosor = if (activa) Dimensiones.bordeFoco else Dimensiones.borde
-
+    // La fila activa se marca con el contenedor primario, no con un recuadro
+    // verde: bajo sol el relleno se ve de lejos y el borde de 2dp no.
     Row(
         modifier = Modifier
             .fillMaxWidth()
             .heightIn(min = Dimensiones.filaAlto)
-            .border(grosor, colorBorde)
-            .background(if (activa) ColoresOperativos.lienzoApoyo else ColoresOperativos.lienzo)
+            .clip(FormaTarjeta)
+            .background(
+                if (activa) ColoresOperativos.okContenedor else ColoresOperativos.lienzoApoyo
+            )
             .clickable(onClick = onClick)
-            .padding(horizontal = Dimensiones.espacioSM),
+            .padding(horizontal = Dimensiones.rellenoTarjeta),
         verticalAlignment = Alignment.CenterVertically
     ) {
         Text(
@@ -237,7 +313,7 @@ private fun FilaCaptura(
         )
         Text(
             text = valor.ifBlank { "—" },
-            fontSize = 22.sp,
+            fontSize = if (valorGrande) 22.sp else 16.sp,
             fontWeight = FontWeight.Bold,
             color = if (valor.isBlank()) ColoresOperativos.bordeFuerte else ColoresOperativos.tinta
         )

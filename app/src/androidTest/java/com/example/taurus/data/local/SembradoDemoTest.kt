@@ -46,6 +46,17 @@ class SembradoDemoTest {
 
     private val hoy = LocalDate.of(2026, 11, 5)
 
+    /**
+     * Peso meta de la explotacion: una sola para todo el hato.
+     *
+     * Se lee de la base en vez de escribirla como constante en la prueba, para
+     * que ademas quede comprobado que el sembrado la guardo. Si el peso meta
+     * volviera a ser columna de `animal`, esta lectura fallaria.
+     */
+    private suspend fun metaDeLaExplotacion(): Double =
+        explotaciones.observarExplotacionActiva().first()?.pesoMetaKg
+            ?: error("el sembrado debe dejar el peso meta de la explotacion")
+
     @Before
     fun abrirBase() {
         val context = ApplicationProvider.getApplicationContext<android.content.Context>()
@@ -154,7 +165,12 @@ class SembradoDemoTest {
 
         assertEquals(2, suyos.size)
 
-        val metricas = CalcularMetricasAnimalUseCase()(primero, suyos, hoy)
+        val metricas = CalcularMetricasAnimalUseCase()(
+            primero,
+            suyos,
+            hoy,
+            pesoMetaKg = metaDeLaExplotacion()
+        )
 
         // Entro con 280 kg y el ultimo pesaje, 15 dias atras, dio 405.
         assertEquals(280.0, metricas.pesoBaseKg, 0.001)
@@ -192,12 +208,14 @@ class SembradoDemoTest {
         val todosLosPesajes = pesajes.observarPesajes().first()
         val calcular = CalcularMetricasAnimalUseCase()
 
-        val metricas = lista.map { calcular(it, todosLosPesajes, hoy) }
+        val meta = metaDeLaExplotacion()
+
+        val metricas = lista.map { calcular(it, todosLosPesajes, hoy, pesoMetaKg = meta) }
         val listo = metricas.first { it.listoParaVenta }
 
         assertEquals("TA-002", listo.animal.codigoInterno)
         // Alcanzo la meta, luego no le quedan dias por recorrer.
-        assertTrue(listo.pesoActualKg >= listo.animal.pesoMetaKg!!)
+        assertTrue(listo.pesoActualKg >= meta)
         assertEquals(null, listo.diasParaMeta)
         // Y no por eso deja de estar en la finca.
         assertTrue(listo.animal.sigueEnFinca)
@@ -213,11 +231,13 @@ class SembradoDemoTest {
         val todosLosPesajes = pesajes.observarPesajes().first()
         val calcular = CalcularMetricasAnimalUseCase()
 
+        val meta = metaDeLaExplotacion()
+
         val enCeba = lista
-            .map { calcular(it, todosLosPesajes, hoy) }
+            .map { calcular(it, todosLosPesajes, hoy, pesoMetaKg = meta) }
             .first { !it.listoParaVenta && it.gdpKgDia > 0.0 }
 
-        assertTrue("debe faltarle peso", enCeba.pesoActualKg < enCeba.animal.pesoMetaKg!!)
+        assertTrue("debe faltarle peso", enCeba.pesoActualKg < meta)
         assertTrue("debe proyectar dias", (enCeba.diasParaMeta ?: 0L) > 0L)
     }
 }

@@ -43,15 +43,15 @@ fun PantallaFormulario(
                 .fillMaxWidth()
                 .verticalScroll(rememberScrollState())
                 .padding(Dimensiones.margen),
-            verticalArrangement = Arrangement.spacedBy(Dimensiones.espacioMD),
+            verticalArrangement = Arrangement.spacedBy(Dimensiones.espacioLG),
             content = campos
         )
         BarraAccionPie {
             BotonTactico(
                 texto = textoAccion,
                 onClick = onAccion,
+                modifier = Modifier.fillMaxWidth(),
                 icono = Icons.Filled.Check,
-                destacado = true,
                 habilitado = habilitado
             )
         }

@@ -2,7 +2,7 @@
   "formatVersion": 1,
   "database": {
     "version": 4,
-    "identityHash": "d1ae9e178c3bd425f2b68e7cb4f57f7e",
+    "identityHash": "c27cb483e9f0e641b6496e5a6446677b",
     "entities": [
       {
         "tableName": "explotacion",
@@ -1874,7 +1874,7 @@
       },
       {
         "tableName": "estancia",
-        "createSql": "CREATE TABLE IF NOT EXISTS `${TABLE_NAME}` (`id_estancia` TEXT NOT NULL, `id_animal` TEXT NOT NULL, `id_potrero` TEXT NOT NULL, `id_personal` TEXT, `fecha_entrada` INTEGER NOT NULL, `fecha_salida` INTEGER, `motivo` TEXT, `anulado` INTEGER NOT NULL, `creado_por` TEXT, `creado_en` INTEGER NOT NULL, `actualizado_en` INTEGER NOT NULL, PRIMARY KEY(`id_estancia`), FOREIGN KEY(`id_animal`) REFERENCES `animal`(`id_animal`) ON UPDATE NO ACTION ON DELETE CASCADE , FOREIGN KEY(`id_potrero`) REFERENCES `potrero`(`id_potrero`) ON UPDATE NO ACTION ON DELETE RESTRICT , FOREIGN KEY(`id_personal`) REFERENCES `personal`(`id_personal`) ON UPDATE NO ACTION ON DELETE RESTRICT , FOREIGN KEY(`creado_por`) REFERENCES `personal`(`id_personal`) ON UPDATE NO ACTION ON DELETE RESTRICT )",
+        "createSql": "CREATE TABLE IF NOT EXISTS `${TABLE_NAME}` (`id_estancia` TEXT NOT NULL, `id_animal` TEXT NOT NULL, `id_potrero` TEXT NOT NULL, `id_personal` TEXT, `fecha_entrada` INTEGER NOT NULL, `fecha_salida` INTEGER, `motivo` TEXT, `id_movimiento_grupo` TEXT, `anulado` INTEGER NOT NULL, `creado_por` TEXT, `creado_en` INTEGER NOT NULL, `actualizado_en` INTEGER NOT NULL, PRIMARY KEY(`id_estancia`), FOREIGN KEY(`id_animal`) REFERENCES `animal`(`id_animal`) ON UPDATE NO ACTION ON DELETE CASCADE , FOREIGN KEY(`id_potrero`) REFERENCES `potrero`(`id_potrero`) ON UPDATE NO ACTION ON DELETE RESTRICT , FOREIGN KEY(`id_personal`) REFERENCES `personal`(`id_personal`) ON UPDATE NO ACTION ON DELETE RESTRICT , FOREIGN KEY(`creado_por`) REFERENCES `personal`(`id_personal`) ON UPDATE NO ACTION ON DELETE RESTRICT )",
         "fields": [
           {
             "fieldPath": "idEstancia",
@@ -1913,6 +1913,11 @@
           {
             "fieldPath": "motivo",
             "columnName": "motivo",
+            "affinity": "TEXT"
+          },
+          {
+            "fieldPath": "idMovimientoGrupo",
+            "columnName": "id_movimiento_grupo",
             "affinity": "TEXT"
           },
           {
@@ -4017,7 +4022,7 @@
     ],
     "setupQueries": [
       "CREATE TABLE IF NOT EXISTS room_master_table (id INTEGER PRIMARY KEY,identity_hash TEXT)",
-      "INSERT OR REPLACE INTO room_master_table (id,identity_hash) VALUES(42, 'd1ae9e178c3bd425f2b68e7cb4f57f7e')"
+      "INSERT OR REPLACE INTO room_master_table (id,identity_hash) VALUES(42, 'c27cb483e9f0e641b6496e5a6446677b')"
     ]
   }
 }

@@ -126,7 +126,16 @@ fun CasillaTaurus(
                 if (marcada && !bloqueada) ColoresOperativos.ok else Color.Transparent,
                 forma
             )
-            .border(Dimensiones.borde, if (marcada && !bloqueada) ColoresOperativos.ok else borde, forma),
+            // Marcada: contenedor primario. Sin marcar: contenedor neutro.
+            // El estado se ve por el relleno, no por un recuadro de color.
+            .background(
+                if (marcada && !bloqueada) {
+                    ColoresOperativos.okContenedor
+                } else {
+                    ColoresOperativos.lienzoApoyo
+                },
+                forma
+            ),
         contentAlignment = Alignment.Center
     ) {
         if (marcada && !bloqueada) {

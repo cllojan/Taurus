@@ -1,10 +1,16 @@
 package com.example.taurus.ui.navigation
 
 import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.filled.Build
+import androidx.compose.material.icons.filled.Create
 import androidx.compose.material.icons.filled.DateRange
+import androidx.compose.material.icons.filled.Delete
 import androidx.compose.material.icons.filled.Favorite
 import androidx.compose.material.icons.filled.Person
+import androidx.compose.material.icons.filled.Place
 import androidx.compose.material.icons.filled.ShoppingCart
+import androidx.compose.material.icons.filled.Settings
+import androidx.compose.material.icons.filled.Star
 import androidx.compose.material3.SnackbarHostState
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
@@ -26,20 +32,36 @@ import com.example.taurus.ui.feature.animales.alta.NuevoAnimalScreen
 import com.example.taurus.ui.feature.animales.alta.NuevoAnimalViewModel
 import com.example.taurus.ui.feature.animales.detalle.DetalleAnimalScreen
 import com.example.taurus.ui.feature.animales.detalle.DetalleAnimalViewModel
+import com.example.taurus.ui.feature.animales.editar.EditarAnimalScreen
+import com.example.taurus.ui.feature.animales.editar.EditarAnimalViewModel
 import com.example.taurus.ui.feature.animales.lista.AnimalesScreen
 import com.example.taurus.ui.feature.animales.lista.AnimalesViewModel
 import com.example.taurus.ui.feature.compras.alta.NuevaCompraScreen
 import com.example.taurus.ui.feature.compras.alta.NuevaCompraViewModel
 import com.example.taurus.ui.feature.compras.captura.CapturaLoteScreen
 import com.example.taurus.ui.feature.compras.captura.CapturaLoteViewModel
+import com.example.taurus.ui.feature.compras.lista.ComprasScreen
+import com.example.taurus.ui.feature.compras.lista.ComprasViewModel
+import com.example.taurus.ui.feature.bajas.RegistroBajaScreen
+import com.example.taurus.ui.feature.bajas.RegistroBajaViewModel
+import com.example.taurus.ui.feature.costos.CostosScreen
+import com.example.taurus.ui.feature.costos.CostosViewModel
 import com.example.taurus.ui.feature.dashboard.DashboardScreen
+import com.example.taurus.ui.feature.eventos.RegistroEventoScreen
+import com.example.taurus.ui.feature.eventos.RegistroEventoViewModel
 import com.example.taurus.ui.feature.dashboard.DashboardViewModel
 import com.example.taurus.ui.feature.insumos.InsumosScreen
 import com.example.taurus.ui.feature.insumos.InsumosViewModel
 import com.example.taurus.ui.feature.insumos.alta.NuevoInsumoScreen
 import com.example.taurus.ui.feature.insumos.alta.NuevoInsumoViewModel
+import com.example.taurus.ui.feature.insumos.compra.CompraInsumoScreen
+import com.example.taurus.ui.feature.insumos.compra.CompraInsumoViewModel
 import com.example.taurus.ui.feature.mas.MasScreen
+import com.example.taurus.ui.feature.movimientos.MoverAnimalesScreen
+import com.example.taurus.ui.feature.movimientos.MoverAnimalesViewModel
 import com.example.taurus.ui.feature.mas.OpcionMas
+import com.example.taurus.ui.feature.configuracion.ConfiguracionScreen
+import com.example.taurus.ui.feature.configuracion.ConfiguracionViewModel
 import com.example.taurus.ui.feature.potreros.PotrerosScreen
 import com.example.taurus.ui.feature.potreros.PotrerosViewModel
 import com.example.taurus.ui.feature.potreros.alta.NuevoPotreroScreen
@@ -48,10 +70,17 @@ import com.example.taurus.ui.feature.pesajes.PesajesScreen
 import com.example.taurus.ui.feature.pesajes.PesajesViewModel
 import com.example.taurus.ui.feature.pesajes.registro.RegistroPesajeScreen
 import com.example.taurus.ui.feature.pesajes.registro.RegistroPesajeViewModel
+import com.example.taurus.ui.feature.rentabilidad.RentabilidadScreen
+import com.example.taurus.ui.feature.rentabilidad.RentabilidadViewModel
 import com.example.taurus.ui.feature.sanidad.SanidadScreen
 import com.example.taurus.ui.feature.sanidad.SanidadViewModel
+import com.example.taurus.ui.feature.sanidad.registro.RegistroTratamientoScreen
+import com.example.taurus.ui.feature.sanidad.registro.RegistroTratamientoViewModel
 import com.example.taurus.ui.feature.terceros.alta.NuevoProveedorScreen
+import com.example.taurus.ui.feature.terceros.alta.NuevoClienteViewModel
 import com.example.taurus.ui.feature.terceros.alta.NuevoProveedorViewModel
+import com.example.taurus.ui.feature.ventas.NuevaVentaScreen
+import com.example.taurus.ui.feature.ventas.NuevaVentaViewModel
 
 /**
  * Grafo de navegacion. Aqui se crean los ViewModels con el AppContainer y se
@@ -109,7 +138,29 @@ fun TaurusNavHost(
 
             MostrarMensaje(uiState.mensaje, snackbarHostState) { viewModel.consumirMensaje() }
 
-            DetalleAnimalScreen(uiState = uiState)
+            DetalleAnimalScreen(
+                uiState = uiState,
+                onEditar = { navController.navigate(Rutas.editarAnimal(idAnimal)) }
+            )
+        }
+
+        composable(
+            route = Rutas.EDITAR_ANIMAL,
+            arguments = listOf(navArgument(Rutas.ARG_ANIMAL_ID) { type = NavType.StringType })
+        ) { entry ->
+            val idAnimal = entry.arguments?.getString(Rutas.ARG_ANIMAL_ID).orEmpty()
+            val viewModel: EditarAnimalViewModel =
+                viewModel(factory = EditarAnimalViewModel.fabrica(container, idAnimal))
+            val uiState by viewModel.uiState.collectAsStateWithLifecycle()
+
+            MostrarMensaje(uiState.mensaje, snackbarHostState) { viewModel.consumirMensaje() }
+
+            EditarAnimalScreen(
+                uiState = uiState,
+                onFormularioCambiado = viewModel::onFormularioCambiado,
+                onGuardar = viewModel::guardar,
+                onGuardado = { navController.popBackStack() }
+            )
         }
 
         composable(Rutas.POTREROS) {
@@ -236,6 +287,190 @@ fun TaurusNavHost(
             )
         }
 
+        composable(Rutas.NUEVO_CLIENTE) {
+            val viewModel: NuevoClienteViewModel =
+                viewModel(factory = NuevoClienteViewModel.fabrica(container))
+            val uiState by viewModel.uiState.collectAsStateWithLifecycle()
+
+            MostrarMensaje(uiState.mensaje, snackbarHostState) { viewModel.consumirMensaje() }
+
+            // Misma forma que el proveedor: en el esquema son tablas gemelas.
+            NuevoProveedorScreen(
+                uiState = uiState,
+                onFormularioCambiado = viewModel::onFormularioCambiado,
+                onGuardar = viewModel::guardar,
+                onGuardado = { navController.popBackStack() },
+                tercero = "cliente",
+                marcadorNombre = "Comerciante Pedro Zambrano",
+                marcadorTipo = "comerciante, camal..."
+            )
+        }
+
+        composable(Rutas.REGISTRO_BAJA) {
+            val viewModel: RegistroBajaViewModel =
+                viewModel(factory = RegistroBajaViewModel.fabrica(container))
+            val uiState by viewModel.uiState.collectAsStateWithLifecycle()
+
+            MostrarMensaje(uiState.mensaje, snackbarHostState) { viewModel.consumirMensaje() }
+
+            RegistroBajaScreen(
+                uiState = uiState,
+                onAnimalSeleccionado = viewModel::onAnimalSeleccionado,
+                onMotivoCambiado = viewModel::onMotivoCambiado,
+                onCausaCambiada = viewModel::onCausaCambiada,
+                onPesoCambiado = viewModel::onPesoCambiado,
+                onObservacionesCambiadas = viewModel::onObservacionesCambiadas,
+                onGuardar = viewModel::guardar,
+                onGuardado = { navController.popBackStack() }
+            )
+        }
+
+        composable(Rutas.REGISTRO_EVENTO) {
+            val viewModel: RegistroEventoViewModel =
+                viewModel(factory = RegistroEventoViewModel.fabrica(container))
+            val uiState by viewModel.uiState.collectAsStateWithLifecycle()
+
+            MostrarMensaje(uiState.mensaje, snackbarHostState) { viewModel.consumirMensaje() }
+
+            RegistroEventoScreen(
+                uiState = uiState,
+                onAnimalSeleccionado = viewModel::onAnimalSeleccionado,
+                onTipoCambiado = viewModel::onTipoCambiado,
+                onObservacionesCambiadas = viewModel::onObservacionesCambiadas,
+                onGuardar = viewModel::guardar,
+                onGuardado = { navController.popBackStack() }
+            )
+        }
+
+        composable(Rutas.COMPRA_INSUMO) {
+            val viewModel: CompraInsumoViewModel =
+                viewModel(factory = CompraInsumoViewModel.fabrica(container))
+            val uiState by viewModel.uiState.collectAsStateWithLifecycle()
+
+            MostrarMensaje(uiState.mensaje, snackbarHostState) { viewModel.consumirMensaje() }
+
+            CompraInsumoScreen(
+                uiState = uiState,
+                onProveedorCambiado = viewModel::onProveedorCambiado,
+                onFacturaCambiada = viewModel::onFacturaCambiada,
+                onLineaCambiada = viewModel::onLineaCambiada,
+                onAgregarLinea = viewModel::onAgregarLinea,
+                onQuitarLinea = viewModel::onQuitarLinea,
+                onGuardar = viewModel::guardar,
+                onGuardado = { navController.popBackStack() }
+            )
+        }
+
+        composable(Rutas.CONFIGURACION) {
+            val viewModel: ConfiguracionViewModel =
+                viewModel(factory = ConfiguracionViewModel.fabrica(container))
+            val uiState by viewModel.uiState.collectAsStateWithLifecycle()
+
+            MostrarMensaje(uiState.mensaje, snackbarHostState) { viewModel.consumirMensaje() }
+
+            ConfiguracionScreen(
+                uiState = uiState,
+                onUnidadCambiada = viewModel::onUnidadCambiada,
+                onTextoCambiado = viewModel::onTextoCambiado,
+                onGuardarMeta = viewModel::guardarMeta
+            )
+        }
+
+        composable(Rutas.RENTABILIDAD) {
+            val viewModel: RentabilidadViewModel =
+                viewModel(factory = RentabilidadViewModel.fabrica(container))
+            val uiState by viewModel.uiState.collectAsStateWithLifecycle()
+
+            RentabilidadScreen(
+                uiState = uiState,
+                onVistaCambiada = viewModel::onVistaCambiada,
+                onAnimalSeleccionado = { navController.navigate(Rutas.detalleAnimal(it)) }
+            )
+        }
+
+        composable(Rutas.COSTOS) {
+            val viewModel: CostosViewModel = viewModel(factory = CostosViewModel.fabrica(container))
+            val uiState by viewModel.uiState.collectAsStateWithLifecycle()
+
+            MostrarMensaje(uiState.mensaje, snackbarHostState) { viewModel.consumirMensaje() }
+
+            CostosScreen(
+                uiState = uiState,
+                onCategoriaCambiada = viewModel::onCategoriaCambiada,
+                onFincaCambiada = viewModel::onFincaCambiada,
+                onMontoCambiado = viewModel::onMontoCambiado,
+                onDescripcionCambiada = viewModel::onDescripcionCambiada,
+                onGuardar = viewModel::guardar
+            )
+        }
+
+        composable(Rutas.REGISTRO_TRATAMIENTO) {
+            val viewModel: RegistroTratamientoViewModel =
+                viewModel(factory = RegistroTratamientoViewModel.fabrica(container))
+            val uiState by viewModel.uiState.collectAsStateWithLifecycle()
+
+            MostrarMensaje(uiState.mensaje, snackbarHostState) { viewModel.consumirMensaje() }
+
+            RegistroTratamientoScreen(
+                uiState = uiState,
+                onAnimalSeleccionado = viewModel::onAnimalSeleccionado,
+                onEnfermedadCambiada = viewModel::onEnfermedadCambiada,
+                onMotivoCambiado = viewModel::onMotivoCambiado,
+                onSintomasCambiados = viewModel::onSintomasCambiados,
+                onProductoCambiado = viewModel::onProductoCambiado,
+                onAgregarProducto = viewModel::onAgregarProducto,
+                onQuitarProducto = viewModel::onQuitarProducto,
+                onGuardar = viewModel::guardar,
+                onGuardado = { navController.popBackStack() }
+            )
+        }
+
+        composable(Rutas.NUEVA_VENTA) {
+            val viewModel: NuevaVentaViewModel =
+                viewModel(factory = NuevaVentaViewModel.fabrica(container))
+            val uiState by viewModel.uiState.collectAsStateWithLifecycle()
+
+            MostrarMensaje(uiState.mensaje, snackbarHostState) { viewModel.consumirMensaje() }
+
+            NuevaVentaScreen(
+                uiState = uiState,
+                onClienteCambiado = viewModel::onClienteCambiado,
+                onModalidadCambiada = viewModel::onModalidadCambiada,
+                onPrecioKiloCambiado = viewModel::onPrecioKiloCambiado,
+                onMontoLoteCambiado = viewModel::onMontoLoteCambiado,
+                onMetodoPesoCambiado = viewModel::onMetodoPesoCambiado,
+                onObservacionesCambiadas = viewModel::onObservacionesCambiadas,
+                onMarcar = viewModel::onMarcar,
+                onPesoCambiado = viewModel::onPesoCambiado,
+                onPrecioAnimalCambiado = viewModel::onPrecioAnimalCambiado,
+                onGuardar = viewModel::guardar,
+                onNuevoCliente = { navController.navigate(Rutas.NUEVO_CLIENTE) },
+                onGuardado = { navController.popBackStack() }
+            )
+        }
+
+        composable(Rutas.MOVER_ANIMALES) {
+            val viewModel: MoverAnimalesViewModel =
+                viewModel(factory = MoverAnimalesViewModel.fabrica(container))
+            val uiState by viewModel.uiState.collectAsStateWithLifecycle()
+
+            MostrarMensaje(uiState.mensaje, snackbarHostState) { viewModel.consumirMensaje() }
+
+            // No cierra al mover: una rotacion suele seguir con otro grupo.
+            LaunchedEffect(uiState.movido) {
+                if (uiState.movido) viewModel.consumirMovido()
+            }
+
+            MoverAnimalesScreen(
+                uiState = uiState,
+                onOrigenCambiado = viewModel::onOrigenCambiado,
+                onDestinoCambiado = viewModel::onDestinoCambiado,
+                onMarcar = viewModel::onMarcar,
+                onMarcarTodos = viewModel::onMarcarTodos,
+                onMover = viewModel::mover
+            )
+        }
+
         composable(Rutas.NUEVO_PROVEEDOR) {
             val viewModel: NuevoProveedorViewModel =
                 viewModel(factory = NuevoProveedorViewModel.fabrica(container))
@@ -252,6 +487,20 @@ fun TaurusNavHost(
         }
 
         // --- Compra de animales por lote ---
+
+        composable(Rutas.COMPRAS) {
+            val viewModel: ComprasViewModel =
+                viewModel(factory = ComprasViewModel.fabrica(container))
+            val uiState by viewModel.uiState.collectAsStateWithLifecycle()
+
+            MostrarMensaje(uiState.mensaje, snackbarHostState) { viewModel.consumirMensaje() }
+
+            ComprasScreen(
+                uiState = uiState,
+                onCompraSeleccionada = { navController.navigate(Rutas.capturaLote(it)) },
+                onNuevaCompra = { navController.navigate(Rutas.NUEVA_COMPRA) }
+            )
+        }
 
         composable(Rutas.NUEVA_COMPRA) {
             val viewModel: NuevaCompraViewModel =
@@ -301,6 +550,7 @@ fun TaurusNavHost(
                 onBorrar = viewModel::onBorrar,
                 onSiguiente = viewModel::onSiguiente,
                 onMismoValorParaTodos = viewModel::onMismoValorParaTodos,
+                onPotreroElegido = viewModel::onPotreroElegido,
                 onGuardar = viewModel::guardar
             )
         }
@@ -330,10 +580,64 @@ fun TaurusNavHost(
  */
 private fun opcionesDeMas(): List<OpcionMas> = listOf(
     OpcionMas(
-        titulo = "Nueva compra",
-        descripcion = "Registrar un lote de animales comprado",
+        titulo = "Comprar insumos",
+        descripcion = "Reponer bodega y sumar al inventario",
         icono = Icons.Default.ShoppingCart,
-        ruta = Rutas.NUEVA_COMPRA
+        ruta = Rutas.COMPRA_INSUMO
+    ),
+    OpcionMas(
+        titulo = "Evento de manejo",
+        descripcion = "Marcaje, revision, cambio de arete",
+        icono = Icons.Default.Create,
+        ruta = Rutas.REGISTRO_EVENTO
+    ),
+    OpcionMas(
+        titulo = "Dar de baja",
+        descripcion = "Muerte, robo o descarte de un animal",
+        icono = Icons.Default.Delete,
+        ruta = Rutas.REGISTRO_BAJA
+    ),
+    OpcionMas(
+        titulo = "Configuración",
+        descripcion = "Peso meta y unidad de peso",
+        icono = Icons.Default.Settings,
+        ruta = Rutas.CONFIGURACION
+    ),
+    OpcionMas(
+        titulo = "Costos y rentabilidad",
+        descripcion = "Cuánto lleva puesto cada animal y qué dejó lo vendido",
+        icono = Icons.Default.Star,
+        ruta = Rutas.RENTABILIDAD
+    ),
+    OpcionMas(
+        titulo = "Gastos generales",
+        descripcion = "Jornales, mantenimiento y transporte",
+        icono = Icons.Default.Build,
+        ruta = Rutas.COSTOS
+    ),
+    OpcionMas(
+        titulo = "Nueva venta",
+        descripcion = "Vender un grupo de animales a un cliente",
+        icono = Icons.Default.ShoppingCart,
+        ruta = Rutas.NUEVA_VENTA
+    ),
+    OpcionMas(
+        titulo = "Clientes",
+        descripcion = "A quien se le venden los animales",
+        icono = Icons.Default.Person,
+        ruta = Rutas.NUEVO_CLIENTE
+    ),
+    OpcionMas(
+        titulo = "Mover animales",
+        descripcion = "Rotar un grupo completo de potrero",
+        icono = Icons.Default.Place,
+        ruta = Rutas.MOVER_ANIMALES
+    ),
+    OpcionMas(
+        titulo = "Compras",
+        descripcion = "Lotes comprados y los que faltan capturar",
+        icono = Icons.Default.ShoppingCart,
+        ruta = Rutas.COMPRAS
     ),
     OpcionMas(
         titulo = "Proveedores",

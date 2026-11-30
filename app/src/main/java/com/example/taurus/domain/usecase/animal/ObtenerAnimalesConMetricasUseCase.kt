@@ -42,7 +42,15 @@ class ObtenerAnimalesConMetricasUseCase(
             explotacionRepository.observarPotreros()
         ) { animales, pesajes, razas, estancias, potreros ->
             Datos(animales, pesajes, razas, estancias, potreros)
-        }.combine(sanidadRepository.observarAnimalesEnRetiro(hoy)) { datos, enRetiro ->
+        // La meta de kilos vive en `explotacion`: una sola para todos los
+        // animales. Viaja emparejada con otro flujo porque `combine` solo
+        // tiene sobrecargas tipadas hasta cinco.
+        }.combine(
+            combine(
+                sanidadRepository.observarAnimalesEnRetiro(hoy),
+                explotacionRepository.observarExplotacionActiva()
+            ) { enRetiro, explotacion -> enRetiro to explotacion?.pesoMetaKg }
+        ) { datos, (enRetiro, pesoMeta) ->
             val razasPorId = datos.razas.associateBy { it.id }
             val potrerosPorId = datos.potreros.associateBy { it.id }
             // Estancia abierta de cada animal: donde esta ahora mismo.
@@ -60,7 +68,8 @@ class ObtenerAnimalesConMetricasUseCase(
                         hoy = hoy,
                         raza = animal.idRaza?.let { razasPorId[it] },
                         potreroActual = potreroPorAnimal[animal.id]?.let { potrerosPorId[it] },
-                        animalesEnRetiro = idsEnRetiro
+                        animalesEnRetiro = idsEnRetiro,
+                        pesoMetaKg = pesoMeta
                     )
                 }
         }

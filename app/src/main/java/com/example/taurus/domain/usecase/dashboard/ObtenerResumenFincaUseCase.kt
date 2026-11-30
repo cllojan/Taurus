@@ -3,6 +3,7 @@ package com.example.taurus.domain.usecase.dashboard
 import com.example.taurus.domain.model.EstadoAnimal
 import com.example.taurus.domain.model.ResumenFinca
 import com.example.taurus.domain.repository.AnimalRepository
+import com.example.taurus.domain.repository.ExplotacionRepository
 import com.example.taurus.domain.repository.InventarioRepository
 import com.example.taurus.domain.repository.PesajeRepository
 import com.example.taurus.domain.repository.SanidadRepository
@@ -19,6 +20,7 @@ import java.time.LocalDate
  */
 class ObtenerResumenFincaUseCase(
     private val animalRepository: AnimalRepository,
+    private val explotacionRepository: ExplotacionRepository,
     private val pesajeRepository: PesajeRepository,
     private val sanidadRepository: SanidadRepository,
     private val inventarioRepository: InventarioRepository,
@@ -31,13 +33,24 @@ class ObtenerResumenFincaUseCase(
             animalRepository.observarAnimales(),
             pesajeRepository.observarPesajes(),
             animalRepository.observarEstancias(),
-            sanidadRepository.observarAnimalesEnRetiro(hoy),
+            // El retiro viaja emparejado con la meta de la explotacion:
+            // `combine` llega hasta cinco flujos y los cinco estan ocupados.
+            combine(
+                sanidadRepository.observarAnimalesEnRetiro(hoy),
+                explotacionRepository.observarExplotacionActiva()
+            ) { enRetiro, explotacion -> enRetiro to explotacion?.pesoMetaKg },
             inventarioRepository.observarCostoSuministrosDesde(inicioMes)
-        ) { animales, pesajes, estancias, enRetiro, costoSuministros ->
+        ) { animales, pesajes, estancias, (enRetiro, pesoMeta), costoSuministros ->
             val enFinca = animales.filter { it.sigueEnFinca }
             val idsEnRetiro = enRetiro.toSet()
             val metricas = enFinca.map {
-                calcularMetricas(it, pesajes, hoy, animalesEnRetiro = idsEnRetiro)
+                calcularMetricas(
+                    animal = it,
+                    pesajes = pesajes,
+                    hoy = hoy,
+                    animalesEnRetiro = idsEnRetiro,
+                    pesoMetaKg = pesoMeta
+                )
             }
 
             // Un potrero cuenta como ocupado si tiene al menos una estancia abierta.

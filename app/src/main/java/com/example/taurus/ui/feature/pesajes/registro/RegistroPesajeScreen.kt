@@ -66,6 +66,7 @@ fun RegistroPesajeScreen(
 
             VisorBalanza(
                 valor = uiState.peso,
+                unidad = uiState.unidad.abreviatura,
                 referencia = uiState.referencia
             )
 

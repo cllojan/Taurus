@@ -36,6 +36,7 @@ import com.example.taurus.ui.theme.ColoresOperativos
 import com.example.taurus.ui.theme.Dimensiones
 import com.example.taurus.ui.theme.TaurusTheme
 import com.example.taurus.ui.theme.TipografiaTaurus
+import com.example.taurus.ui.theme.FormaCampo
 import java.time.LocalDate
 
 /**
@@ -71,15 +72,19 @@ fun <T> SelectorTaurus(
                 modifier = Modifier
                     .fillMaxWidth()
                     .height(Dimensiones.campoAlto)
-                    .clip(MaterialTheme.shapes.small)
-                    .background(ColoresOperativos.lienzo)
-                    .border(
-                        Dimensiones.borde,
-                        ColoresOperativos.bordeFuerte,
-                        MaterialTheme.shapes.small
+                    .clip(FormaCampo)
+                    .background(ColoresOperativos.lienzoApoyo)
+                    // Borde solo cuando esta abierto, igual que un campo
+                    // enfocado. Cerrado se distingue por su relleno.
+                    .then(
+                        if (abierto) {
+                            Modifier.border(Dimensiones.bordeFoco, ColoresOperativos.ok, FormaCampo)
+                        } else {
+                            Modifier
+                        }
                     )
                     .clickable(enabled = habilitado && !vacio) { abierto = true }
-                    .padding(horizontal = Dimensiones.espacioSM),
+                    .padding(horizontal = Dimensiones.espacioLG),
                 verticalAlignment = Alignment.CenterVertically
             ) {
                 Text(
@@ -153,10 +158,9 @@ fun SelectorFecha(
             modifier = Modifier
                 .fillMaxWidth()
                 .height(Dimensiones.campoAlto)
-                .clip(MaterialTheme.shapes.small)
-                .background(ColoresOperativos.lienzo)
-                .border(Dimensiones.borde, ColoresOperativos.bordeFuerte, MaterialTheme.shapes.small)
-                .padding(horizontal = Dimensiones.espacioSM),
+                .clip(FormaCampo)
+                .background(ColoresOperativos.lienzoApoyo)
+                .padding(horizontal = Dimensiones.espacioLG),
             verticalAlignment = Alignment.CenterVertically,
             horizontalArrangement = Arrangement.spacedBy(Dimensiones.espacioXS)
         ) {

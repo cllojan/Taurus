@@ -30,6 +30,7 @@ import com.example.taurus.ui.components.NivelEstado
 import com.example.taurus.ui.components.PantallaVacia
 import com.example.taurus.ui.theme.ColoresOperativos
 import com.example.taurus.ui.theme.Dimensiones
+import com.example.taurus.ui.theme.FormaTarjeta
 import com.example.taurus.ui.theme.TipografiaTaurus
 
 /**
@@ -109,7 +110,7 @@ private fun FilaInsumo(item: InsumoConStock) {
             .fillMaxWidth()
             .clip(forma)
             .background(ColoresOperativos.lienzo)
-            .border(Dimensiones.borde, ColoresOperativos.bordeSuave, forma)
+            .background(ColoresOperativos.lienzoApoyo, forma)
             .padding(Dimensiones.espacioSM)
     ) {
         Row(verticalAlignment = Alignment.CenterVertically) {

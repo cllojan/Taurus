@@ -56,6 +56,14 @@ class VocabularioEsquemaTest {
 
     /** `CREATE TYPE modalidad_precio AS ENUM ('por_animal','por_kilo','precio_lote')`. */
     @Test
+    fun `unidad_peso`() {
+        // Hoy solo kilogramos. Si se agrega una unidad al catalogo de la app
+        // hay que agregarla tambien al tipo de PostgreSQL, y esta prueba es la
+        // que lo recuerda: falla hasta que las dos listas coincidan.
+        assertEquals(listOf("kg"), UnidadPeso.entries.map { it.valor })
+    }
+
+    @Test
     fun `modalidad_precio`() {
         assertEquals(
             listOf("por_animal", "por_kilo", "precio_lote"),

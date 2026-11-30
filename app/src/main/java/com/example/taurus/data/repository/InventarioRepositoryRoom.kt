@@ -44,6 +44,9 @@ class InventarioRepositoryRoom(
     override fun observarComprasInsumo(): Flow<List<CompraInsumo>> =
         sesion.lista(dao::observarComprasInsumo) { it.aDominio() }
 
+    override fun observarDetallesCompraInsumo(): Flow<List<CompraInsumoDetalle>> =
+        sesion.lista(dao::observarDetallesCompraInsumo) { it.aDominio() }
+
     override fun observarSuministros(): Flow<List<Suministro>> =
         sesion.lista(dao::observarSuministros) { it.aDominio() }
 

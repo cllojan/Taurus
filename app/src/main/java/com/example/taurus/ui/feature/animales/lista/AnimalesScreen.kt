@@ -19,11 +19,21 @@ import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.dp
-import com.example.taurus.core.util.kg
-import com.example.taurus.core.util.kgPorDia
+import androidx.compose.foundation.background
+import androidx.compose.foundation.layout.heightIn
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.draw.clip
 import com.example.taurus.domain.model.AnimalConMetricas
 import com.example.taurus.ui.components.PantallaVacia
 import com.example.taurus.ui.components.IndicadorCarga
+import com.example.taurus.ui.theme.LocalUnidadPeso
+import com.example.taurus.ui.components.AvatarAnimal
+import com.example.taurus.ui.components.EtiquetaEstado
+import com.example.taurus.ui.components.NivelEstado
+import com.example.taurus.ui.theme.Dimensiones
+import com.example.taurus.ui.theme.FormaTarjeta
+import com.example.taurus.ui.theme.TipografiaTaurus
+import com.example.taurus.ui.theme.ColoresOperativos
 
 @Composable
 fun AnimalesScreen(
@@ -85,29 +95,59 @@ fun AnimalesScreen(
 
 @Composable
 private fun TarjetaAnimal(item: AnimalConMetricas, onClick: () -> Unit) {
-    Card(
+    // Kilogramos o arrobas, segun lo elegido en configuracion. Los pesos
+    // llegan siempre en kilogramos y se escriben en la unidad de la finca.
+    val unidad = LocalUnidadPeso.current
+
+    // Fila de 80dp: foto circular, dos lineas a la izquierda y el dato
+    // numerico a la derecha. Sin separadores -- el espacio alcanza -- y sin
+    // recuadro: se distingue por el relleno del contenedor.
+    Row(
         modifier = Modifier
             .fillMaxWidth()
+            .heightIn(min = Dimensiones.filaAlto)
+            .clip(FormaTarjeta)
+            .background(ColoresOperativos.lienzoApoyo)
             .clickable(onClick = onClick)
+            .padding(horizontal = Dimensiones.rellenoTarjeta),
+        verticalAlignment = Alignment.CenterVertically,
+        horizontalArrangement = Arrangement.spacedBy(Dimensiones.espacioLG)
     ) {
-        Column(modifier = Modifier.padding(16.dp)) {
+        AvatarAnimal(apodo = item.animal.etiquetaVisible, fondo = ColoresOperativos.lienzoAlto)
+
+        Column(modifier = Modifier.weight(1f)) {
             Row(
-                modifier = Modifier.fillMaxWidth(),
-                horizontalArrangement = Arrangement.SpaceBetween
+                verticalAlignment = Alignment.CenterVertically,
+                horizontalArrangement = Arrangement.spacedBy(Dimensiones.espacioSM)
             ) {
-                Text(text = item.animal.etiquetaVisible, style = MaterialTheme.typography.titleSmall)
-                Text(text = item.pesoActualKg.kg(), style = MaterialTheme.typography.titleSmall)
+                Text(
+                    text = item.animal.etiquetaVisible,
+                    style = TipografiaTaurus.identificador,
+                    color = ColoresOperativos.tinta
+                )
+                // El retiro condiciona la venta: va junto al nombre, no
+                // escondido en la tercera linea.
+                if (item.enPeriodoRetiro) {
+                    EtiquetaEstado("En retiro", NivelEstado.ADVERTENCIA)
+                }
             }
             Text(
-                text = "${item.nombreRaza} - ${item.animal.sexo.etiqueta} - ${item.animal.estado.etiqueta}",
+                text = "${item.animal.codigoInterno} · ${item.nombreRaza}",
                 style = MaterialTheme.typography.bodySmall,
-                color = MaterialTheme.colorScheme.onSurfaceVariant
+                color = ColoresOperativos.tintaSuave
+            )
+        }
+
+        Column(horizontalAlignment = Alignment.End) {
+            Text(
+                text = unidad.formatear(item.pesoActualKg),
+                style = MaterialTheme.typography.titleMedium,
+                color = ColoresOperativos.tinta
             )
             Text(
-                text = "GDP ${item.gdpKgDia.kgPorDia()} - ${item.diasEnFinca} dias en finca " +
-                    "- ${item.nombrePotrero}",
+                text = item.nombrePotrero,
                 style = MaterialTheme.typography.bodySmall,
-                modifier = Modifier.padding(top = 4.dp)
+                color = ColoresOperativos.tintaSuave
             )
         }
     }

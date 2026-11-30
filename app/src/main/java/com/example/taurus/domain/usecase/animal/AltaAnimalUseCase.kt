@@ -27,11 +27,6 @@ data class DatosAltaAnimal(
     val origen: OrigenAnimal = OrigenAnimal.COMPRADO,
     val fechaIngreso: LocalDate = LocalDate.now(),
     val pesoIngresoKg: Double? = null,
-    /**
-     * Peso al que se piensa vender. De el se derivan "listo para venta" y los
-     * dias que faltan: sin meta, el animal nunca aparece como listo.
-     */
-    val pesoMetaKg: Double? = null,
     val idPotrero: String? = null,
     val precioCompra: Double? = null,
     /**
@@ -91,7 +86,6 @@ class AltaAnimalUseCase(
             origen = datos.origen,
             fechaIngreso = datos.fechaIngreso,
             pesoIngreso = datos.pesoIngresoKg,
-            pesoMetaKg = datos.pesoMetaKg,
             precioCompra = datos.precioCompra,
             estado = EstadoAnimal.ACTIVO
         )

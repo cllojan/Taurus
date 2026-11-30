@@ -7,6 +7,8 @@ import androidx.lifecycle.viewmodel.initializer
 import androidx.lifecycle.viewmodel.viewModelFactory
 import com.example.taurus.core.common.Resultado
 import com.example.taurus.di.AppContainer
+import com.example.taurus.domain.usecase.explotacion.ObtenerUnidadPesoUseCase
+import com.example.taurus.domain.model.UnidadPeso
 import com.example.taurus.domain.model.Animal
 import com.example.taurus.domain.model.MetodoPeso
 import com.example.taurus.domain.model.Pesaje
@@ -23,6 +25,11 @@ import kotlinx.coroutines.launch
 import java.time.LocalDate
 
 data class RegistroPesajeUiState(
+    /**
+     * Unidad en que se teclea el peso. Lo guardado son kilogramos: si la finca
+     * dice arrobas, lo escrito se convierte antes de guardar.
+     */
+    val unidad: UnidadPeso = UnidadPeso.KILOGRAMO,
     val animales: List<Animal> = emptyList(),
     val idAnimal: String? = null,
     val peso: String = "",
@@ -42,7 +49,8 @@ data class RegistroPesajeUiState(
     /** Lo que se leia la ultima vez, para detectar un cero de mas al teclear. */
     val referencia: String?
         get() = pesoAnterior?.let { anterior ->
-            "Anterior: " + anterior + " kg" + (fechaPesoAnterior?.let { " el " + it } ?: "")
+            "Anterior: " + unidad.formatear(anterior) +
+                (fechaPesoAnterior?.let { " el " + it } ?: "")
         }
 }
 
@@ -54,7 +62,8 @@ data class RegistroPesajeUiState(
 class RegistroPesajeViewModel(
     private val registrarPesaje: RegistrarPesajeUseCase,
     private val obtenerPesoActual: ObtenerPesoActualUseCase,
-    animalRepository: AnimalRepository
+    animalRepository: AnimalRepository,
+    obtenerUnidadPeso: ObtenerUnidadPesoUseCase
 ) : ViewModel() {
 
     private val seleccion = MutableStateFlow(SeleccionPesaje())
@@ -73,10 +82,11 @@ class RegistroPesajeViewModel(
     val uiState: StateFlow<RegistroPesajeUiState> =
         combine(
             animalRepository.observarAnimales(),
+            obtenerUnidadPeso(),
             seleccion,
             guardando,
             mensaje
-        ) { animales, datos, enCurso, aviso ->
+        ) { animales, unidadPeso, datos, enCurso, aviso ->
             RegistroPesajeUiState(
                 animales = animales.filter { it.sigueEnFinca },
                 idAnimal = datos.idAnimal,
@@ -85,6 +95,7 @@ class RegistroPesajeViewModel(
                 fecha = datos.fecha,
                 pesoAnterior = datos.pesoAnterior,
                 fechaPesoAnterior = datos.fechaPesoAnterior,
+                unidad = unidadPeso,
                 guardando = enCurso,
                 mensaje = aviso
             )
@@ -128,7 +139,8 @@ class RegistroPesajeViewModel(
 
     fun guardar() {
         val datos = seleccion.value
-        val peso = datos.peso.toDoubleOrNull()
+        // Lo tecleado esta en la unidad de la finca; en `pesaje` van kilogramos.
+        val peso = uiState.value.unidad.texto(datos.peso)
         val idAnimal = datos.idAnimal
         if (idAnimal == null || peso == null || guardando.value) return
 
@@ -144,7 +156,11 @@ class RegistroPesajeViewModel(
             )
             guardando.value = false
             mensaje.value = when (resultado) {
-                is Resultado.Exito -> "Pesaje guardado: " + peso + " kg"
+                // `peso` ya esta en kilogramos; se escribe con la unidad de
+                // la finca. Antes se concatenaba el texto TECLEADO con " kg",
+                // asi que tecleando en otra unidad el aviso mentia.
+                is Resultado.Exito ->
+                    "Pesaje guardado: " + uiState.value.unidad.formatear(peso)
                 is Resultado.Error -> resultado.mensaje
             }
             if (resultado is Resultado.Exito) {
@@ -169,7 +185,8 @@ class RegistroPesajeViewModel(
                 RegistroPesajeViewModel(
                     registrarPesaje = container.registrarPesaje,
                     obtenerPesoActual = container.obtenerPesoActual,
-                    animalRepository = container.animalRepository
+                    animalRepository = container.animalRepository,
+                    obtenerUnidadPeso = container.obtenerUnidadPeso
                 )
             }
         }

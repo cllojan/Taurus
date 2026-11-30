@@ -28,6 +28,9 @@ import com.example.taurus.domain.usecase.alimentacion.RegistrarSuministroUseCase
 import com.example.taurus.domain.usecase.animal.AltaAnimalUseCase
 import com.example.taurus.domain.usecase.animal.EliminarAnimalUseCase
 import com.example.taurus.domain.usecase.animal.GuardarAnimalUseCase
+import com.example.taurus.domain.usecase.animal.MoverAnimalesUseCase
+import com.example.taurus.domain.usecase.animal.RegistrarBajaUseCase
+import com.example.taurus.domain.usecase.animal.RegistrarEventoUseCase
 import com.example.taurus.domain.usecase.animal.ObtenerAnimalesConMetricasUseCase
 import com.example.taurus.domain.usecase.animal.ObtenerDetalleAnimalUseCase
 import com.example.taurus.domain.usecase.compra.CompletarCapturaLoteUseCase
@@ -35,20 +38,32 @@ import com.example.taurus.domain.usecase.compra.GenerarCodigoAnimalUseCase
 import com.example.taurus.domain.usecase.compra.ObtenerCompraConAnimalesUseCase
 import com.example.taurus.domain.usecase.compra.ObtenerComprasUseCase
 import com.example.taurus.domain.usecase.compra.RegistrarCompraLoteUseCase
+import com.example.taurus.domain.usecase.costo.CalcularCostoAnimalUseCase
+import com.example.taurus.domain.usecase.costo.ObtenerConsumoInsumosUseCase
+import com.example.taurus.domain.usecase.costo.ObtenerCostosAnimalUseCase
+import com.example.taurus.domain.usecase.costo.ObtenerCostosUseCase
+import com.example.taurus.domain.usecase.costo.ObtenerRentabilidadUseCase
+import com.example.taurus.domain.usecase.costo.RegistrarCostoUseCase
 import com.example.taurus.domain.usecase.dashboard.ObtenerResumenFincaUseCase
+import com.example.taurus.domain.usecase.explotacion.GuardarPesoMetaUseCase
+import com.example.taurus.domain.usecase.explotacion.GuardarUnidadPesoUseCase
+import com.example.taurus.domain.usecase.explotacion.ObtenerUnidadPesoUseCase
 import com.example.taurus.domain.usecase.tercero.GuardarClienteUseCase
 import com.example.taurus.domain.usecase.tercero.GuardarProveedorUseCase
 import com.example.taurus.domain.usecase.tercero.ObtenerTercerosUseCase
 import com.example.taurus.domain.usecase.inventario.AltaInsumoUseCase
 import com.example.taurus.domain.usecase.inventario.ObtenerInsumosConStockUseCase
+import com.example.taurus.domain.usecase.inventario.RegistrarCompraInsumoUseCase
 import com.example.taurus.domain.usecase.pesaje.CalcularMetricasAnimalUseCase
 import com.example.taurus.domain.usecase.pesaje.ObtenerPesajesUseCase
 import com.example.taurus.domain.usecase.pesaje.ObtenerPesoActualUseCase
 import com.example.taurus.domain.usecase.pesaje.RegistrarPesajeUseCase
 import com.example.taurus.domain.usecase.potrero.GuardarPotreroUseCase
+import com.example.taurus.domain.usecase.potrero.ObtenerPotrerosUseCase
 import com.example.taurus.domain.usecase.potrero.ObtenerResumenPotrerosUseCase
 import com.example.taurus.domain.usecase.sanidad.ObtenerTratamientosUseCase
 import com.example.taurus.domain.usecase.sanidad.RegistrarTratamientoUseCase
+import com.example.taurus.domain.usecase.venta.CalcularCuentaVentaUseCase
 import com.example.taurus.domain.usecase.venta.RegistrarVentaUseCase
 
 /**
@@ -74,6 +89,9 @@ interface AppContainer {
 
     val calcularMetricasAnimal: CalcularMetricasAnimalUseCase
     val obtenerResumenFinca: ObtenerResumenFincaUseCase
+    val guardarPesoMeta: GuardarPesoMetaUseCase
+    val guardarUnidadPeso: GuardarUnidadPesoUseCase
+    val obtenerUnidadPeso: ObtenerUnidadPesoUseCase
     val obtenerAnimalesConMetricas: ObtenerAnimalesConMetricasUseCase
     val obtenerDetalleAnimal: ObtenerDetalleAnimalUseCase
     val guardarAnimal: GuardarAnimalUseCase
@@ -91,6 +109,20 @@ interface AppContainer {
     val guardarProveedor: GuardarProveedorUseCase
     val guardarCliente: GuardarClienteUseCase
     val eliminarAnimal: EliminarAnimalUseCase
+    val moverAnimales: MoverAnimalesUseCase
+    val registrarBaja: RegistrarBajaUseCase
+    val registrarEvento: RegistrarEventoUseCase
+
+    // Gastos generales
+    val registrarCosto: RegistrarCostoUseCase
+    val obtenerCostos: ObtenerCostosUseCase
+
+    // Costos por animal y rentabilidad
+    val calcularCostoAnimal: CalcularCostoAnimalUseCase
+    val obtenerCostosAnimal: ObtenerCostosAnimalUseCase
+    val obtenerRentabilidad: ObtenerRentabilidadUseCase
+    val obtenerConsumoInsumos: ObtenerConsumoInsumosUseCase
+    val obtenerPotreros: ObtenerPotrerosUseCase
     val obtenerResumenPotreros: ObtenerResumenPotrerosUseCase
     val guardarPotrero: GuardarPotreroUseCase
     val obtenerPesajes: ObtenerPesajesUseCase
@@ -101,7 +133,9 @@ interface AppContainer {
     val obtenerSuministros: ObtenerSuministrosUseCase
     val obtenerInsumosConStock: ObtenerInsumosConStockUseCase
     val altaInsumo: AltaInsumoUseCase
+    val registrarCompraInsumo: RegistrarCompraInsumoUseCase
     val registrarSuministro: RegistrarSuministroUseCase
+    val calcularCuentaVenta: CalcularCuentaVentaUseCase
     val registrarVenta: RegistrarVentaUseCase
 }
 
@@ -153,10 +187,18 @@ class AppContainerPorDefecto(
     // --- Casos de uso ---
 
     override val calcularMetricasAnimal by lazy { CalcularMetricasAnimalUseCase() }
+    override val guardarPesoMeta by lazy { GuardarPesoMetaUseCase(explotacionRepository) }
+    override val guardarUnidadPeso by lazy {
+        GuardarUnidadPesoUseCase(explotacionRepository)
+    }
+    override val obtenerUnidadPeso by lazy {
+        ObtenerUnidadPesoUseCase(explotacionRepository)
+    }
 
     override val obtenerResumenFinca by lazy {
         ObtenerResumenFincaUseCase(
             animalRepository = animalRepository,
+            explotacionRepository = explotacionRepository,
             pesajeRepository = pesajeRepository,
             sanidadRepository = sanidadRepository,
             inventarioRepository = inventarioRepository,
@@ -178,6 +220,7 @@ class AppContainerPorDefecto(
     override val obtenerDetalleAnimal by lazy {
         ObtenerDetalleAnimalUseCase(
             animalRepository = animalRepository,
+            obtenerPotreros = obtenerPotreros,
             pesajeRepository = pesajeRepository,
             sanidadRepository = sanidadRepository,
             catalogoRepository = catalogoRepository,
@@ -205,7 +248,7 @@ class AppContainerPorDefecto(
     }
     override val completarCapturaLote by lazy { CompletarCapturaLoteUseCase(animalRepository) }
     override val obtenerCompraConAnimales by lazy {
-        ObtenerCompraConAnimalesUseCase(animalRepository, terceroRepository)
+        ObtenerCompraConAnimalesUseCase(animalRepository, terceroRepository, obtenerPotreros)
     }
     override val obtenerCompras by lazy {
         ObtenerComprasUseCase(animalRepository, terceroRepository)
@@ -221,6 +264,45 @@ class AppContainerPorDefecto(
         GuardarClienteUseCase(terceroRepository, animalRepository)
     }
     override val eliminarAnimal by lazy { EliminarAnimalUseCase(animalRepository) }
+    override val moverAnimales by lazy { MoverAnimalesUseCase(animalRepository) }
+    override val registrarBaja by lazy { RegistrarBajaUseCase(animalRepository) }
+    override val registrarEvento by lazy { RegistrarEventoUseCase(animalRepository) }
+
+    // --- Gastos generales ---
+
+    override val registrarCosto by lazy {
+        RegistrarCostoUseCase(comercialRepository, animalRepository)
+    }
+    override val obtenerCostos by lazy {
+        ObtenerCostosUseCase(comercialRepository, catalogoRepository, explotacionRepository)
+    }
+
+    // --- Costos por animal y rentabilidad ---
+
+    override val calcularCostoAnimal by lazy { CalcularCostoAnimalUseCase() }
+
+    override val obtenerCostosAnimal by lazy {
+        ObtenerCostosAnimalUseCase(
+            animalRepository = animalRepository,
+            inventarioRepository = inventarioRepository,
+            sanidadRepository = sanidadRepository,
+            calcular = calcularCostoAnimal
+        )
+    }
+
+    override val obtenerRentabilidad by lazy {
+        ObtenerRentabilidadUseCase(
+            animalRepository = animalRepository,
+            comercialRepository = comercialRepository,
+            pesajeRepository = pesajeRepository,
+            obtenerCostosAnimal = obtenerCostosAnimal,
+            obtenerPesoActual = obtenerPesoActual
+        )
+    }
+
+    override val obtenerConsumoInsumos by lazy {
+        ObtenerConsumoInsumosUseCase(inventarioRepository, explotacionRepository)
+    }
 
     override val obtenerSuministros by lazy {
         ObtenerSuministrosUseCase(inventarioRepository, explotacionRepository)
@@ -230,7 +312,11 @@ class AppContainerPorDefecto(
         ObtenerInsumosConStockUseCase(inventarioRepository, catalogoRepository)
     }
     override val altaInsumo by lazy { AltaInsumoUseCase(inventarioRepository, sesion) }
+    override val registrarCompraInsumo by lazy {
+        RegistrarCompraInsumoUseCase(inventarioRepository, animalRepository)
+    }
     override val guardarPotrero by lazy { GuardarPotreroUseCase(explotacionRepository) }
+    override val obtenerPotreros by lazy { ObtenerPotrerosUseCase(explotacionRepository) }
 
     override val obtenerResumenPotreros by lazy {
         ObtenerResumenPotrerosUseCase(
@@ -261,5 +347,8 @@ class AppContainerPorDefecto(
     }
 
     override val registrarSuministro by lazy { RegistrarSuministroUseCase(inventarioRepository) }
-    override val registrarVenta by lazy { RegistrarVentaUseCase(comercialRepository, animalRepository) }
+    override val calcularCuentaVenta by lazy { CalcularCuentaVentaUseCase() }
+    override val registrarVenta by lazy {
+        RegistrarVentaUseCase(comercialRepository, animalRepository, calcularCuentaVenta)
+    }
 }

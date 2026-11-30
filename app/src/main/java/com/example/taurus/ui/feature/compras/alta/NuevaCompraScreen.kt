@@ -27,6 +27,8 @@ import com.example.taurus.ui.components.PantallaFormulario
 import com.example.taurus.ui.components.SelectorTaurus
 import com.example.taurus.ui.theme.ColoresOperativos
 import com.example.taurus.ui.theme.Dimensiones
+import com.example.taurus.ui.theme.FormaCapsula
+import com.example.taurus.ui.theme.FormaTarjeta
 
 /**
  * Paso 1 de la compra: los datos que comparten todos los animales del lote.
@@ -77,7 +79,7 @@ fun NuevaCompraScreen(
             opciones = uiState.potreros,
             seleccionada = uiState.potreros.firstOrNull { it.id == form.idPotreroDestino },
             onSeleccion = { onFormularioCambiado(form.copy(idPotreroDestino = it.id)) },
-            textoDe = { it.nombre }
+            textoDe = { it.etiqueta }
         )
 
         SelectorTaurus(
@@ -134,13 +136,6 @@ fun NuevaCompraScreen(
         }
 
         CampoTaurus(
-            valor = form.pesoMetaKg,
-            onValorChange = { onFormularioCambiado(form.copy(pesoMetaKg = it)) },
-            rotulo = "Peso meta (kg)",
-            numerico = true,
-            soporte = "Con el que se decide vender. Se puede ajustar por animal despues"
-        )
-        CampoTaurus(
             valor = form.edadEstimadaMeses,
             onValorChange = { onFormularioCambiado(form.copy(edadEstimadaMeses = it)) },
             rotulo = "Edad estimada al ingreso (meses)",
@@ -175,7 +170,7 @@ private fun ContadorAnimales(
     Surface(
         modifier = modifier.fillMaxWidth(),
         color = ColoresOperativos.lienzoApoyo,
-        shape = RoundedCornerShape(8.dp)
+        shape = FormaTarjeta
     ) {
         Column(
             modifier = Modifier.padding(Dimensiones.espacioMD),
@@ -216,7 +211,7 @@ private fun ContadorAnimales(
 private fun BotonContador(texto: String, onClick: () -> Unit) {
     OutlinedButton(
         onClick = onClick,
-        shape = RoundedCornerShape(4.dp),
+        shape = FormaCapsula,
         modifier = Modifier.size(Dimensiones.botonAltoDestacado)
     ) {
         Text(text = texto, fontSize = 28.sp, fontWeight = FontWeight.Bold)

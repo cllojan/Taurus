@@ -41,6 +41,7 @@ import androidx.compose.foundation.clickable
 import androidx.compose.foundation.shape.RoundedCornerShape
 import com.example.taurus.ui.theme.ColoresOperativos
 import com.example.taurus.ui.theme.Dimensiones
+import com.example.taurus.ui.theme.FormaCampo
 import com.example.taurus.ui.theme.TaurusTheme
 import com.example.taurus.ui.theme.TipografiaTaurus
 
@@ -71,36 +72,45 @@ fun CampoTaurus(
 ) {
     val interacciones = remember { MutableInteractionSource() }
     val enfocado by interacciones.collectIsFocusedAsState()
-    val colorBorde = if (enfocado) ColoresOperativos.ok else ColoresOperativos.bordeFuerte
-    val grosorBorde = if (enfocado) Dimensiones.bordeFoco else Dimensiones.borde
 
     Column(modifier = modifier.fillMaxWidth()) {
+        // El rotulo ya no va en mayuscula sostenida: en este sistema lo
+        // secundario se distingue por el color, no por gritar.
         Text(
-            text = rotulo.uppercase(),
+            text = rotulo,
             style = TipografiaTaurus.rotuloDato,
-            color = ColoresOperativos.tinta,
-            modifier = Modifier.padding(bottom = Dimensiones.espacioXS)
+            color = ColoresOperativos.tintaSuave,
+            modifier = Modifier.padding(bottom = Dimensiones.espacioSM)
         )
         Row(
             modifier = Modifier
                 .fillMaxWidth()
                 .height(Dimensiones.campoAlto)
-                .clip(MaterialTheme.shapes.small)
-                .background(ColoresOperativos.lienzo)
-                .border(grosorBorde, colorBorde, MaterialTheme.shapes.small),
+                .clip(FormaCampo)
+                // Campo RELLENO, no recuadrado: el borde aparece solo al
+                // enfocar. Un recuadro permanente alrededor de cada campo es
+                // de lo que mas envejece un formulario.
+                .background(ColoresOperativos.lienzoApoyo)
+                .then(
+                    if (enfocado) {
+                        Modifier.border(Dimensiones.bordeFoco, ColoresOperativos.ok, FormaCampo)
+                    } else {
+                        Modifier
+                    }
+                ),
             verticalAlignment = Alignment.CenterVertically
         ) {
             Box(
                 modifier = Modifier
                     .weight(1f)
-                    .padding(horizontal = Dimensiones.espacioSM),
+                    .padding(horizontal = Dimensiones.espacioLG),
                 contentAlignment = Alignment.CenterStart
             ) {
                 if (valor.isEmpty() && marcador.isNotEmpty()) {
                     Text(
                         text = marcador,
                         style = TipografiaTaurus.entrada,
-                        color = ColoresOperativos.bordeFuerte
+                        color = ColoresOperativos.tintaSuave
                     )
                 }
                 BasicTextField(
@@ -124,9 +134,9 @@ fun CampoTaurus(
         if (soporte != null) {
             Text(
                 text = soporte,
-                style = MaterialTheme.typography.labelSmall,
-                color = ColoresOperativos.tinta,
-                modifier = Modifier.padding(top = Dimensiones.espacioXS)
+                style = MaterialTheme.typography.bodySmall,
+                color = ColoresOperativos.tintaSuave,
+                modifier = Modifier.padding(top = Dimensiones.espacioSM)
             )
         }
     }
@@ -210,10 +220,9 @@ fun BarraBusquedaTaurus(
             modifier = Modifier
                 .weight(1f)
                 .height(Dimensiones.campoAlto)
-                .clip(MaterialTheme.shapes.small)
-                .background(ColoresOperativos.lienzo)
-                .border(Dimensiones.borde, ColoresOperativos.bordeFuerte, MaterialTheme.shapes.small)
-                .padding(horizontal = Dimensiones.espacioSM),
+                .clip(FormaCampo)
+                .background(ColoresOperativos.lienzoApoyo)
+                .padding(horizontal = Dimensiones.espacioLG),
             verticalAlignment = Alignment.CenterVertically,
             horizontalArrangement = Arrangement.spacedBy(Dimensiones.espacioXS)
         ) {
@@ -246,9 +255,8 @@ fun BarraBusquedaTaurus(
             Box(
                 modifier = Modifier
                     .size(Dimensiones.campoAlto)
-                    .clip(RoundedCornerShape(4.dp))
-                    .background(ColoresOperativos.lienzoApoyo)
-                    .border(Dimensiones.borde, ColoresOperativos.bordeFuerte, RoundedCornerShape(4.dp))
+                    .clip(FormaCampo)
+                    .background(ColoresOperativos.okContenedor)
                     .clickable(onClick = onEscanear)
                     .semantics { contentDescription = "Escanear arete" },
                 contentAlignment = Alignment.Center

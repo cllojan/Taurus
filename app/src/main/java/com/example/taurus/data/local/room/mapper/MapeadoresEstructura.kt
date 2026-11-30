@@ -14,6 +14,7 @@ import com.example.taurus.domain.model.Potrero
 import com.example.taurus.domain.model.Rol
 import com.example.taurus.domain.model.TipoFinca
 import com.example.taurus.domain.model.TipoPersonal
+import com.example.taurus.domain.model.UnidadPeso
 import com.example.taurus.domain.model.Usuario
 
 // Seccion 1: ESTRUCTURA Y SEGURIDAD.
@@ -24,6 +25,10 @@ fun ExplotacionEntity.aDominio(): Explotacion = Explotacion(
     propietario = propietario,
     ruc = ruc,
     ubicacion = ubicacion,
+    pesoMetaKg = pesoMetaKg,
+    // Un literal desconocido cae a kilogramos en vez de reventar: la unidad es
+    // una preferencia de presentacion, no un dato del que dependa un calculo.
+    unidadPeso = UnidadPeso.desde(unidadPeso) ?: UnidadPeso.KILOGRAMO,
     auditoria = auditoria.aDominio()
 )
 
@@ -33,6 +38,8 @@ fun Explotacion.aEntidad(): ExplotacionEntity = ExplotacionEntity(
     propietario = propietario,
     ruc = ruc,
     ubicacion = ubicacion,
+    pesoMetaKg = pesoMetaKg,
+    unidadPeso = unidadPeso.valor,
     auditoria = auditoria.aEntidad()
 )
 

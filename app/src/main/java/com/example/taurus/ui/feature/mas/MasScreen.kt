@@ -31,6 +31,7 @@ import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import com.example.taurus.ui.theme.ColoresOperativos
 import com.example.taurus.ui.theme.Dimensiones
+import com.example.taurus.ui.theme.FormaTarjeta
 import com.example.taurus.ui.theme.TaurusTheme
 
 /** Una entrada del menu "Mas". */
@@ -72,8 +73,7 @@ private fun FilaOpcion(opcion: OpcionMas, onClick: () -> Unit) {
             .fillMaxWidth()
             .defaultMinSize(minHeight = Dimensiones.filaAlto)
             .clip(forma)
-            .background(ColoresOperativos.lienzo)
-            .border(Dimensiones.borde, ColoresOperativos.bordeSuave, forma)
+            .background(ColoresOperativos.lienzoApoyo)
             .clickable(onClick = onClick)
             .padding(Dimensiones.espacioSM),
         verticalAlignment = Alignment.CenterVertically,

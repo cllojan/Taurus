@@ -6,138 +6,142 @@ import androidx.compose.material3.Shapes
 import androidx.compose.material3.darkColorScheme
 import androidx.compose.material3.lightColorScheme
 import androidx.compose.runtime.Composable
-import androidx.compose.ui.unit.dp
+import androidx.compose.ui.graphics.RectangleShape
+import androidx.compose.foundation.shape.RoundedCornerShape
 
 /**
- * Tema de la app, generado a partir del design system "Taurus Field OS"
- * (proyecto de Stitch "App UI Interface Generator").
+ * Tema de la app, a partir del sistema de diseño de `design/design.md`.
  *
- * Decision deliberada: no se usa color dinamico (Material You). El verde, el
- * ambar y el rojo son codigos operativos que el usuario interpreta a un metro
- * de distancia; si el sistema los repinta segun el fondo de pantalla del
- * telefono, se pierde la lectura de estado sanitario.
+ * Decision deliberada: **no se usa color dinamico** (Material You). El verde,
+ * el ambar y el rojo son codigos operativos que se interpretan a un metro de
+ * distancia; si el sistema los repinta segun el fondo de pantalla del telefono,
+ * se pierde la lectura de estado.
+ *
+ * El ambar y el rojo ocupan los papeles de `secondary` y `tertiary` de Material
+ * porque es donde los componentes de la libreria los buscan. No son "colores de
+ * marca": son advertencia y bloqueo.
  */
 
 private val EsquemaClaro = lightColorScheme(
-    primary = VerdePrimario,
-    onPrimary = SobreVerdePrimario,
+    primary = Verde,
+    onPrimary = SobreVerde,
     primaryContainer = VerdeContenedor,
     onPrimaryContainer = SobreVerdeContenedor,
-    inversePrimary = VerdeInverso,
-    secondary = AmbarSecundario,
-    onSecondary = SobreAmbarSecundario,
+    inversePrimary = VerdeOscuro,
+
+    secondary = Ambar,
+    onSecondary = SobreVerde,
     secondaryContainer = AmbarContenedor,
     onSecondaryContainer = SobreAmbarContenedor,
-    tertiary = RojoTerciario,
-    onTertiary = SobreRojoTerciario,
+
+    tertiary = Rojo,
+    onTertiary = SobreVerde,
     tertiaryContainer = RojoContenedor,
     onTertiaryContainer = SobreRojoContenedor,
-    error = ErrorClaro,
-    onError = SobreErrorClaro,
-    errorContainer = ErrorContenedorClaro,
-    onErrorContainer = SobreErrorContenedorClaro,
-    background = Superficie,
-    onBackground = SobreSuperficie,
-    surface = Superficie,
-    onSurface = SobreSuperficie,
-    surfaceVariant = SuperficieVariante,
-    onSurfaceVariant = SobreSuperficieVariante,
-    surfaceTint = TinteSuperficie,
-    inverseSurface = SuperficieInversa,
-    inverseOnSurface = SobreSuperficieInversa,
-    outline = Contorno,
-    outlineVariant = ContornoVariante,
-    surfaceBright = SuperficieBrillante,
-    surfaceDim = SuperficieTenue,
-    surfaceContainerLowest = SuperficieMinima,
-    surfaceContainerLow = SuperficieBaja,
-    surfaceContainer = SuperficieMedia,
-    surfaceContainerHigh = SuperficieAlta,
-    surfaceContainerHighest = SuperficieMaxima,
-    primaryFixed = VerdeFijo,
-    primaryFixedDim = VerdeFijoTenue,
-    onPrimaryFixed = SobreVerdeFijo,
-    onPrimaryFixedVariant = SobreVerdeFijoVariante,
-    secondaryFixed = AmbarFijo,
-    secondaryFixedDim = AmbarFijoTenue,
-    onSecondaryFixed = SobreAmbarFijo,
-    onSecondaryFixedVariant = SobreAmbarFijoVariante,
-    tertiaryFixed = RojoFijo,
-    tertiaryFixedDim = RojoFijoTenue,
-    onTertiaryFixed = SobreRojoFijo,
-    onTertiaryFixedVariant = SobreRojoFijoVariante
+
+    error = Rojo,
+    onError = SobreVerde,
+    errorContainer = RojoContenedor,
+    onErrorContainer = SobreRojoContenedor,
+
+    background = Fondo,
+    onBackground = Tinta,
+    surface = Fondo,
+    onSurface = Tinta,
+    surfaceVariant = Contenedor,
+    onSurfaceVariant = TintaSuave,
+    surfaceContainerLowest = Fondo,
+    surfaceContainerLow = Contenedor,
+    surfaceContainer = Contenedor,
+    surfaceContainerHigh = ContenedorAlto,
+    surfaceContainerHighest = ContenedorAlto,
+    surfaceBright = Fondo,
+    surfaceDim = Contenedor,
+
+    outline = BordeCampo,
+    outlineVariant = Contenedor,
+    inverseSurface = Tinta,
+    inverseOnSurface = Fondo
 )
 
 private val EsquemaOscuro = darkColorScheme(
-    primary = VerdePrimarioOscuro,
-    onPrimary = SobreVerdePrimarioOscuro,
+    primary = VerdeOscuro,
+    onPrimary = SobreVerdeOscuro,
     primaryContainer = VerdeContenedorOscuro,
     onPrimaryContainer = SobreVerdeContenedorOscuro,
-    inversePrimary = VerdePrimario,
-    secondary = AmbarSecundarioOscuro,
-    onSecondary = SobreAmbarSecundarioOscuro,
+    inversePrimary = Verde,
+
+    secondary = AmbarOscuro,
+    onSecondary = SobreVerdeOscuro,
     secondaryContainer = AmbarContenedorOscuro,
     onSecondaryContainer = SobreAmbarContenedorOscuro,
-    tertiary = RojoTerciarioOscuro,
-    onTertiary = SobreRojoTerciarioOscuro,
+
+    tertiary = RojoOscuro,
+    onTertiary = SobreVerdeOscuro,
     tertiaryContainer = RojoContenedorOscuro,
     onTertiaryContainer = SobreRojoContenedorOscuro,
-    error = ErrorOscuro,
-    onError = SobreErrorOscuro,
-    errorContainer = ErrorContenedorOscuro,
-    onErrorContainer = SobreErrorContenedorOscuro,
-    background = SuperficieOscura,
-    onBackground = SobreSuperficieOscura,
-    surface = SuperficieOscura,
-    onSurface = SobreSuperficieOscura,
-    surfaceVariant = SuperficieAltaOscura,
-    onSurfaceVariant = SobreSuperficieVarianteOscura,
-    surfaceTint = VerdeFijoTenue,
-    inverseSurface = Superficie,
-    inverseOnSurface = SobreSuperficie,
-    outline = ContornoOscuro,
-    outlineVariant = ContornoVarianteOscuro,
-    surfaceBright = SuperficieMaximaOscura,
-    surfaceDim = SuperficieMinimaOscura,
-    surfaceContainerLowest = SuperficieMinimaOscura,
-    surfaceContainerLow = SuperficieBajaOscura,
-    surfaceContainer = SuperficieMediaOscura,
-    surfaceContainerHigh = SuperficieAltaOscura,
-    surfaceContainerHighest = SuperficieMaximaOscura,
-    primaryFixed = VerdeFijo,
-    primaryFixedDim = VerdeFijoTenue,
-    onPrimaryFixed = SobreVerdeFijo,
-    onPrimaryFixedVariant = SobreVerdeFijoVariante,
-    secondaryFixed = AmbarFijo,
-    secondaryFixedDim = AmbarFijoTenue,
-    onSecondaryFixed = SobreAmbarFijo,
-    onSecondaryFixedVariant = SobreAmbarFijoVariante,
-    tertiaryFixed = RojoFijo,
-    tertiaryFixedDim = RojoFijoTenue,
-    onTertiaryFixed = SobreRojoFijo,
-    onTertiaryFixedVariant = SobreRojoFijoVariante
+
+    error = RojoOscuro,
+    onError = SobreVerdeOscuro,
+    errorContainer = RojoContenedorOscuro,
+    onErrorContainer = SobreRojoContenedorOscuro,
+
+    background = FondoOscuro,
+    onBackground = TintaOscuro,
+    surface = FondoOscuro,
+    onSurface = TintaOscuro,
+    surfaceVariant = ContenedorOscuro,
+    onSurfaceVariant = TintaSuaveOscuro,
+    surfaceContainerLowest = FondoOscuro,
+    surfaceContainerLow = ContenedorOscuro,
+    surfaceContainer = ContenedorOscuro,
+    surfaceContainerHigh = ContenedorAltoOscuro,
+    surfaceContainerHighest = ContenedorAltoOscuro,
+    surfaceBright = ContenedorOscuro,
+    surfaceDim = FondoOscuro,
+
+    outline = BordeCampoOscuro,
+    outlineVariant = ContenedorOscuro,
+    inverseSurface = TintaOscuro,
+    inverseOnSurface = FondoOscuro
 )
 
 /**
- * Geometria ortogonal y contenida: radios de 2dp a 12dp. El design system
- * descarta la pastilla completa (rounded-full) para no perder area util de
- * contacto en las esquinas del boton.
+ * Formas del sistema.
+ *
+ * Radios grandes: es lo que mas decide si la app parece nueva o vieja. El
+ * tema anterior usaba 4dp y 8dp, que el sistema de diseño prohibe por nombre.
  */
 private val FormasTaurus = Shapes(
-    extraSmall = androidx.compose.foundation.shape.RoundedCornerShape(2.dp),
-    small = androidx.compose.foundation.shape.RoundedCornerShape(4.dp),
-    medium = androidx.compose.foundation.shape.RoundedCornerShape(6.dp),
-    large = androidx.compose.foundation.shape.RoundedCornerShape(8.dp),
-    extraLarge = androidx.compose.foundation.shape.RoundedCornerShape(12.dp)
+    extraSmall = RoundedCornerShape(Dimensiones.radioCampo),
+    small = RoundedCornerShape(Dimensiones.radioCampo),
+    medium = RoundedCornerShape(Dimensiones.radioTecla),
+    large = RoundedCornerShape(Dimensiones.radioTarjeta),
+    extraLarge = RoundedCornerShape(Dimensiones.radioHoja)
 )
+
+/** Capsula completa: botones y chips. */
+val FormaCapsula = RoundedCornerShape(Dimensiones.radioCapsula)
+
+/** Tarjeta: radio grande, sin borde y sin sombra. */
+val FormaTarjeta = RoundedCornerShape(Dimensiones.radioTarjeta)
+
+/** Campo de texto. */
+val FormaCampo = RoundedCornerShape(Dimensiones.radioCampo)
+
+/** Tecla del teclado numerico. */
+val FormaTecla = RoundedCornerShape(Dimensiones.radioTecla)
+
+/** Sin esquinas: solo para franjas que ocupan el ancho completo. */
+val FormaFranja = RectangleShape
 
 @Composable
 fun TaurusTheme(
-    darkTheme: Boolean = isSystemInDarkTheme(),
+    oscuro: Boolean = isSystemInDarkTheme(),
     content: @Composable () -> Unit
 ) {
     MaterialTheme(
-        colorScheme = if (darkTheme) EsquemaOscuro else EsquemaClaro,
+        colorScheme = if (oscuro) EsquemaOscuro else EsquemaClaro,
         typography = Typography,
         shapes = FormasTaurus,
         content = content

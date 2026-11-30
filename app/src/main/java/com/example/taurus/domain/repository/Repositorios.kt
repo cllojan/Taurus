@@ -143,11 +143,22 @@ interface AnimalRepository {
         pesajes: List<Pesaje>
     ): String
 
-    /** Reemplaza los datos de varios animales y recalcula la cabecera de su compra. */
+    /**
+     * Reemplaza los datos de varios animales y recalcula la cabecera de su
+     * compra.
+     *
+     * [estancias] permite corregir el potrero de entrada de algunos animales
+     * del lote: cuando se compran viejos y jovenes juntos, los viejos pasan a
+     * engorde y los jovenes a desarrollo, y la separacion se hace el mismo dia
+     * de la compra. No es un traslado -- el animal nunca estuvo en el otro
+     * potrero --, asi que se corrige la estancia de ingreso en vez de cerrarla
+     * y abrir otra.
+     */
     suspend fun actualizarAnimalesDeCompra(
         compra: Compra,
         animales: List<Animal>,
-        pesajes: List<Pesaje>
+        pesajes: List<Pesaje>,
+        estancias: List<Estancia> = emptyList()
     )
 
     /** Ultimo codigo interno emitido con ese prefijo en la explotacion activa. */
@@ -202,6 +213,7 @@ interface InventarioRepository {
     fun observarMovimientosDeInsumo(idInsumo: String): Flow<List<MovimientoInventario>>
     fun observarStock(idInsumo: String): Flow<Double>
     fun observarComprasInsumo(): Flow<List<CompraInsumo>>
+    fun observarDetallesCompraInsumo(): Flow<List<CompraInsumoDetalle>>
     fun observarSuministros(): Flow<List<Suministro>>
     fun observarSuministrosDePotrero(idPotrero: String): Flow<List<Suministro>>
     fun observarCostoSuministrosDesde(desde: LocalDate): Flow<Double>

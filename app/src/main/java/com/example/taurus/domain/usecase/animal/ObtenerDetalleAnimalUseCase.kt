@@ -3,6 +3,7 @@ package com.example.taurus.domain.usecase.animal
 import com.example.taurus.domain.model.AnimalConMetricas
 import com.example.taurus.domain.model.Estancia
 import com.example.taurus.domain.model.EventoAnimal
+import com.example.taurus.domain.model.PasoPorEtapa
 import com.example.taurus.domain.model.Pesaje
 import com.example.taurus.domain.model.Tratamiento
 import com.example.taurus.domain.repository.AnimalRepository
@@ -11,6 +12,7 @@ import com.example.taurus.domain.repository.ExplotacionRepository
 import com.example.taurus.domain.repository.PesajeRepository
 import com.example.taurus.domain.repository.SanidadRepository
 import com.example.taurus.domain.usecase.pesaje.CalcularMetricasAnimalUseCase
+import com.example.taurus.domain.usecase.potrero.ObtenerPotrerosUseCase
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.combine
@@ -29,7 +31,16 @@ data class DetalleAnimal(
     val pesajes: List<Pesaje>,
     val tratamientos: List<Tratamiento>,
     val eventos: List<EventoAnimal>,
-    val estancias: List<Estancia>
+    val estancias: List<Estancia>,
+    /**
+     * Por que etapas paso: Desarrollo, Engorde, y cuanto en cada una.
+     *
+     * Se deriva de las estancias, porque la etapa es la finca del potrero. Es
+     * lo que descubre un animal que estuvo en la etapa equivocada: un torete
+     * que paso toda su vida en engorde se ve de un golpe, sin ir estancia por
+     * estancia mirando a que finca pertenecia cada potrero.
+     */
+    val etapas: List<PasoPorEtapa> = emptyList()
 ) {
     /** Tratamientos cuyo periodo de retiro en carne sigue vigente. */
     fun tratamientosEnRetiro(hoy: LocalDate = LocalDate.now()): List<Tratamiento> =
@@ -42,6 +53,7 @@ class ObtenerDetalleAnimalUseCase(
     private val sanidadRepository: SanidadRepository,
     private val catalogoRepository: CatalogoRepository,
     private val explotacionRepository: ExplotacionRepository,
+    private val obtenerPotreros: ObtenerPotrerosUseCase,
     private val calcularMetricas: CalcularMetricasAnimalUseCase
 ) {
     @OptIn(ExperimentalCoroutinesApi::class)
@@ -56,12 +68,19 @@ class ObtenerDetalleAnimalUseCase(
                 pesajeRepository.observarPesajesDeAnimal(idAnimal),
                 sanidadRepository.observarTratamientosDeAnimal(idAnimal),
                 animalRepository.observarEstanciasDeAnimal(idAnimal),
-                explotacionRepository.observarPotreros(),
+                // Los potreros viajan emparejados con la meta de la
+                // explotacion: `combine` llega hasta cinco flujos y los cinco
+                // estan ocupados.
+                combine(
+                    obtenerPotreros(),
+                    explotacionRepository.observarExplotacionActiva()
+                ) { potreros, explotacion -> potreros to explotacion?.pesoMetaKg },
                 catalogoRepository.observarRazas()
-            ) { pesajes, tratamientos, estancias, potreros, razas ->
+            ) { pesajes, tratamientos, estancias, (potreros, pesoMeta), razas ->
                 val potreroActual = estancias
                     .firstOrNull { it.estaAbierta }
                     ?.let { abierta -> potreros.firstOrNull { it.id == abierta.idPotrero } }
+                    ?.potrero
 
                 DetalleAnimal(
                     metricas = calcularMetricas(
@@ -77,12 +96,14 @@ class ObtenerDetalleAnimalUseCase(
                             setOf(animal.id)
                         } else {
                             emptySet()
-                        }
+                        },
+                        pesoMetaKg = pesoMeta
                     ),
                     pesajes = pesajes.sortedByDescending { it.fecha },
                     tratamientos = tratamientos.sortedByDescending { it.fecha },
                     eventos = emptyList(),
-                    estancias = estancias.sortedByDescending { it.fechaEntrada }
+                    estancias = estancias.sortedByDescending { it.fechaEntrada },
+                    etapas = historialDeEtapas(estancias, potreros, hoy)
                 )
             }
 

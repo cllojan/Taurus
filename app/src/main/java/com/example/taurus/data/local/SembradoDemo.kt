@@ -87,7 +87,11 @@ class SembradoDemo(
             nombre = "Hacienda Taurus",
             propietario = "Carlos Campoverde",
             ruc = "0912345678001",
-            ubicacion = "Balzar, Guayas"
+            ubicacion = "Balzar, Guayas",
+            // Una sola meta para toda la operacion. Es lo que hace que un
+            // animal salga como "listo para venta": no se marca, se deriva de
+            // compararla con el peso actual.
+            pesoMetaKg = 440.0
         ).also { estructura.guardarExplotacion(it.aEntidad()) }.id
 
         // Se activa ya: los repositorios que se usan mas abajo (insumos,
@@ -321,15 +325,11 @@ class SembradoDemo(
             creadoPor = idAdministrador
         ).also { animales.guardarCompra(it.aEntidad()) }.id
 
-        // El peso meta es lo que hace que un animal salga como "listo para
-        // venta": no se marca, se deriva de compararlo con el peso actual. A
-        // TA-002 se le pone una meta que su ultimo pesaje ya supera, para que
-        // el tablero arranque con ese caso visible.
         val fichas = listOf(
-            Ficha("TA-001", "0750001", null, idBrahman, Sexo.MACHO, 20, 120, 280.0, 1_400.0, 460.0),
-            Ficha("TA-002", "0750002", null, idBrahman, Sexo.MACHO, 22, 120, 295.0, 1_480.0, 440.0),
-            Ficha("TA-003", "0750003", "Moro", idNelore, Sexo.MACHO, 18, 60, 310.0, 1_550.0, 460.0),
-            Ficha("TA-004", "0750004", null, idNelore, Sexo.HEMBRA, 17, 60, 265.0, 1_300.0, 420.0)
+            Ficha("TA-001", "0750001", null, idBrahman, Sexo.MACHO, 20, 120, 280.0, 1_400.0),
+            Ficha("TA-002", "0750002", null, idBrahman, Sexo.MACHO, 22, 120, 295.0, 1_480.0),
+            Ficha("TA-003", "0750003", "Moro", idNelore, Sexo.MACHO, 18, 60, 310.0, 1_550.0),
+            Ficha("TA-004", "0750004", null, idNelore, Sexo.HEMBRA, 17, 60, 265.0, 1_300.0)
         )
 
         val idsAnimales = fichas.map { ficha ->
@@ -346,7 +346,6 @@ class SembradoDemo(
                 fechaIngreso = hoy.minusDays(ficha.diasEnFinca),
                 pesoIngreso = ficha.pesoIngreso,
                 precioCompra = ficha.precioCompra,
-                pesoMetaKg = ficha.pesoMetaKg,
                 estado = EstadoAnimal.ACTIVO,
                 creadoPor = idAdministrador
             ).also { animales.guardarAnimal(it.aEntidad()) }.id
@@ -454,7 +453,6 @@ class SembradoDemo(
         val diasEnFinca: Long,
         val pesoIngreso: Double,
         val precioCompra: Double,
-        val pesoMetaKg: Double
     )
 
     private data class Entrega(

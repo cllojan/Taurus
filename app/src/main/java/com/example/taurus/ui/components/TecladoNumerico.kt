@@ -24,6 +24,7 @@ import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import com.example.taurus.ui.theme.ColoresOperativos
 import com.example.taurus.ui.theme.Dimensiones
+import com.example.taurus.ui.theme.FormaTecla
 import com.example.taurus.ui.theme.TaurusTheme
 import com.example.taurus.ui.theme.TipografiaTaurus
 
@@ -34,16 +35,23 @@ import com.example.taurus.ui.theme.TipografiaTaurus
 @Composable
 fun VisorBalanza(
     valor: String,
+    /**
+     * Lo que se escribe junto al numero: "kg" o "@".
+     *
+     * Sin valor por defecto a proposito. Con `= "kg"` una pantalla nueva podria
+     * mostrar kilos aunque la finca trabaje en arrobas, y compilaria sin
+     * protestar: el visor diria "30 kg" de un animal de 30 arrobas.
+     */
+    unidad: String,
     modifier: Modifier = Modifier,
-    unidad: String = "kg",
     referencia: String? = null
 ) {
     Column(
         modifier = modifier
             .fillMaxWidth()
-            .background(ColoresOperativos.lienzo)
-            .border(Dimensiones.borde, ColoresOperativos.bordeFuerte, MaterialTheme.shapes.large)
-            .padding(Dimensiones.espacioMD),
+            // Sin recuadro: el numero se lee de lejos por su tamaño, no porque
+            // tenga una caja alrededor.
+            .padding(vertical = Dimensiones.espacioXL),
         horizontalAlignment = Alignment.CenterHorizontally
     ) {
         Row(verticalAlignment = Alignment.Bottom) {
@@ -93,18 +101,18 @@ fun TecladoNumerico(
     Column(
         modifier = modifier
             .fillMaxWidth()
-            .background(ColoresOperativos.lienzoApoyo)
-            .padding(Dimensiones.espacioXS),
-        verticalArrangement = Arrangement.spacedBy(Dimensiones.espacioXS)
+            .background(ColoresOperativos.lienzo)
+            .padding(horizontal = Dimensiones.margen, vertical = Dimensiones.espacioSM),
+        verticalArrangement = Arrangement.spacedBy(Dimensiones.espacioSM)
     ) {
         listOf("123", "456", "789").forEach { fila ->
-            Row(horizontalArrangement = Arrangement.spacedBy(Dimensiones.espacioXS)) {
+            Row(horizontalArrangement = Arrangement.spacedBy(Dimensiones.espacioSM)) {
                 fila.forEach { digito ->
                     Tecla(texto = digito.toString(), onClick = { onDigito(digito) })
                 }
             }
         }
-        Row(horizontalArrangement = Arrangement.spacedBy(Dimensiones.espacioXS)) {
+        Row(horizontalArrangement = Arrangement.spacedBy(Dimensiones.espacioSM)) {
             if (conDecimal) {
                 Tecla(texto = ".", onClick = { onDigito('.') })
             } else {
@@ -115,14 +123,15 @@ fun TecladoNumerico(
                 texto = "←",
                 onClick = onBorrar,
                 descripcion = "Borrar último dígito",
-                fondo = ColoresOperativos.lienzoApoyo
+                fondo = ColoresOperativos.lienzoAlto
             )
         }
         if (onTeclaAccion != null) {
             BotonTactico(
                 texto = textoAccion,
                 onClick = onTeclaAccion,
-                destacado = true
+                modifier = androidx.compose.ui.Modifier.fillMaxWidth(),
+                estilo = EstiloBoton.SECUNDARIO
             )
         }
     }
@@ -134,21 +143,22 @@ private fun RowScope.Tecla(
     onClick: () -> Unit,
     descripcion: String? = null,
     habilitada: Boolean = true,
-    fondo: Color = ColoresOperativos.lienzo
+    fondo: Color = ColoresOperativos.lienzoApoyo
 ) {
     Box(
         modifier = Modifier
             .weight(1f)
-            .height(Dimensiones.botonAltoDestacado)
-            .background(fondo, MaterialTheme.shapes.small)
-            .border(Dimensiones.borde, ColoresOperativos.bordeFuerte, MaterialTheme.shapes.small)
+            .height(Dimensiones.teclaAlto)
+            // Sin borde: las teclas se separan por el espacio entre ellas y se
+            // distinguen del fondo por su relleno.
+            .background(fondo, FormaTecla)
             .clickable(enabled = habilitada, onClick = onClick)
             .semantics { if (descripcion != null) contentDescription = descripcion },
         contentAlignment = Alignment.Center
     ) {
         Text(
             text = texto,
-            style = MaterialTheme.typography.headlineLarge,
+            style = TipografiaTaurus.tecla,
             color = ColoresOperativos.tinta
         )
     }
@@ -161,6 +171,7 @@ private fun VistaTeclado() {
         Column(verticalArrangement = Arrangement.spacedBy(Dimensiones.espacioSM)) {
             VisorBalanza(
                 valor = "312",
+                unidad = "kg",
                 modifier = Modifier.padding(horizontal = Dimensiones.margen),
                 referencia = "Anterior: 298 kg el 15 oct"
             )

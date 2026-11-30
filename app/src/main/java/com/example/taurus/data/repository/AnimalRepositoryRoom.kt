@@ -107,11 +107,17 @@ class AnimalRepositoryRoom(
     override suspend fun actualizarAnimalesDeCompra(
         compra: Compra,
         animales: List<Animal>,
-        pesajes: List<Pesaje>
+        pesajes: List<Pesaje>,
+        estancias: List<Estancia>
     ) {
         db.withTransaction {
             animales.forEach {
                 dao.guardarAnimal(it.copy(auditoria = it.auditoria.tocar()).aEntidad())
+            }
+            // Mismo id: se reescribe la estancia de ingreso con su potrero
+            // corregido, no se crea una segunda.
+            estancias.forEach {
+                dao.guardarEstancia(it.copy(auditoria = it.auditoria.tocar()).aEntidad())
             }
             // `@Upsert` sobre la clave candidata (id_animal, fecha): corregir el
             // peso de ingreso del mismo dia reemplaza el pesaje, no lo duplica.

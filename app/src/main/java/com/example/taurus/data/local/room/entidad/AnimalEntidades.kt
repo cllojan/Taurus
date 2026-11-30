@@ -135,7 +135,6 @@ data class AnimalEntity(
     @ColumnInfo(name = "origen") val origen: String?,
     @ColumnInfo(name = "fecha_ingreso") val fechaIngreso: LocalDate,
     @ColumnInfo(name = "peso_ingreso") val pesoIngreso: Double?,
-    @ColumnInfo(name = "peso_meta_kg") val pesoMetaKg: Double?,
     @ColumnInfo(name = "precio_compra") val precioCompra: Double?,
     @ColumnInfo(name = "estado") val estado: String,
     @ColumnInfo(name = "fecha_salida") val fechaSalida: LocalDate?,
@@ -188,6 +187,7 @@ data class EstanciaEntity(
     @ColumnInfo(name = "fecha_entrada") val fechaEntrada: LocalDate,
     @ColumnInfo(name = "fecha_salida") val fechaSalida: LocalDate?,
     @ColumnInfo(name = "motivo") val motivo: String?,
+    @ColumnInfo(name = "id_movimiento_grupo") val idMovimientoGrupo: String?,
     @ColumnInfo(name = "anulado") val anulado: Boolean,
     @ColumnInfo(name = "creado_por") val creadoPor: String?,
     @Embedded val auditoria: AuditoriaEmbebida

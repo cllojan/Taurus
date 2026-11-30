@@ -5,11 +5,16 @@ import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
-import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.defaultMinSize
 import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.foundation.layout.size
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.filled.CheckCircle
+import androidx.compose.material.icons.filled.Info
+import androidx.compose.material.icons.filled.Warning
+import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -20,15 +25,17 @@ import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import com.example.taurus.ui.theme.ColoresOperativos
 import com.example.taurus.ui.theme.Dimensiones
+import com.example.taurus.ui.theme.FormaCapsula
+import com.example.taurus.ui.theme.FormaTarjeta
 import com.example.taurus.ui.theme.TaurusTheme
 
 /**
- * Codigo de estado operativo. Es el unico semaforo de la app y se usa igual
- * en sanidad, en inventario y en sincronizacion para que el usuario no tenga
- * que aprender dos lenguajes de color.
+ * Los tres estados que el color puede significar. No hay un cuarto: el sistema
+ * de diseño prohibe inventar un acento por pantalla.
  */
 enum class NivelEstado { OK, ADVERTENCIA, PELIGRO }
 
+/** Color fuerte del nivel: para iconos y texto sobre el fondo de la pantalla. */
 val NivelEstado.color: Color
     get() = when (this) {
         NivelEstado.OK -> ColoresOperativos.ok
@@ -36,13 +43,36 @@ val NivelEstado.color: Color
         NivelEstado.PELIGRO -> ColoresOperativos.peligro
     }
 
-/** Tinta legible sobre el color del nivel (ambar pide texto oscuro). */
+/** Relleno suave del nivel: el fondo de la etiqueta. */
+val NivelEstado.contenedor: Color
+    get() = when (this) {
+        NivelEstado.OK -> ColoresOperativos.okContenedor
+        NivelEstado.ADVERTENCIA -> ColoresOperativos.advertenciaContenedor
+        NivelEstado.PELIGRO -> ColoresOperativos.peligroContenedor
+    }
+
+/** Tinta legible sobre [contenedor]. Verificada a 7:1. */
 val NivelEstado.tinta: Color
-    get() = if (this == NivelEstado.ADVERTENCIA) ColoresOperativos.tinta else Color.White
+    get() = when (this) {
+        NivelEstado.OK -> ColoresOperativos.sobreOkContenedor
+        NivelEstado.ADVERTENCIA -> ColoresOperativos.sobreAdvertenciaContenedor
+        NivelEstado.PELIGRO -> ColoresOperativos.sobrePeligroContenedor
+    }
+
+private val NivelEstado.icono
+    get() = when (this) {
+        NivelEstado.OK -> Icons.Filled.CheckCircle
+        NivelEstado.ADVERTENCIA -> Icons.Filled.Info
+        NivelEstado.PELIGRO -> Icons.Filled.Warning
+    }
 
 /**
- * Etiqueta de estado: rectangulo de esquina corta, texto en mayusculas.
- * Para marcar "EN RETIRO", "BAJO MÍNIMO", "LISTO PARA VENTA".
+ * Etiqueta de estado: capsula de 28dp con icono.
+ *
+ * Relleno del contenedor del color que corresponde y texto del tono oscuro de
+ * ese color — "En retiro hasta 8 dic" en ambar. Ya no va en mayuscula
+ * sostenida ni sobre relleno solido: una etiqueta gritada compite con el dato
+ * al que acompaña, que es lo contrario de lo que debe hacer.
  */
 @Composable
 fun EtiquetaEstado(
@@ -53,29 +83,33 @@ fun EtiquetaEstado(
 ) {
     Row(
         modifier = modifier
-            .background(nivel.color, RoundedCornerShape(4.dp))
-            .padding(horizontal = Dimensiones.espacioXS, vertical = 6.dp),
+            .defaultMinSize(minHeight = Dimensiones.etiquetaAlto)
+            .background(nivel.contenedor, FormaCapsula)
+            .padding(horizontal = Dimensiones.espacioMD, vertical = Dimensiones.espacioXS),
         horizontalArrangement = Arrangement.spacedBy(Dimensiones.espacioXS),
         verticalAlignment = Alignment.CenterVertically
     ) {
+        Icon(
+            imageVector = nivel.icono,
+            contentDescription = null,
+            tint = nivel.tinta,
+            modifier = Modifier.size(14.dp)
+        )
         Text(
-            text = texto.uppercase(),
-            style = MaterialTheme.typography.labelSmall,
+            text = if (detalle != null) "$texto · $detalle" else texto,
+            style = MaterialTheme.typography.labelMedium,
             color = nivel.tinta
         )
-        if (detalle != null) {
-            Text(
-                text = detalle,
-                style = MaterialTheme.typography.labelSmall,
-                color = nivel.tinta
-            )
-        }
     }
 }
 
 /**
- * Franja de ancho completo al pie de una tarjeta, para la condicion que
- * bloquea la venta del animal ("EN RETIRO SANITARIO — Hasta 28 mar").
+ * Franja de condicion: el aviso de ancho completo dentro de una ficha.
+ *
+ * Mismo lenguaje que [EtiquetaEstado] pero ocupando la linea entera, para lo
+ * que condiciona al animal y hay que leer si o si: "En periodo de retiro ·
+ * hasta el 8 de diciembre". Relleno del contenedor del color, radio grande y
+ * sin borde.
  */
 @Composable
 fun FranjaCondicion(
@@ -87,30 +121,40 @@ fun FranjaCondicion(
     Row(
         modifier = modifier
             .fillMaxWidth()
-            .background(nivel.color)
-            .padding(horizontal = Dimensiones.espacioSM, vertical = Dimensiones.espacioXS),
-        horizontalArrangement = Arrangement.SpaceBetween,
+            .background(nivel.contenedor, FormaTarjeta)
+            .padding(Dimensiones.espacioLG),
+        horizontalArrangement = Arrangement.spacedBy(Dimensiones.espacioMD),
         verticalAlignment = Alignment.CenterVertically
     ) {
-        Text(
-            text = texto.uppercase(),
-            style = MaterialTheme.typography.labelSmall,
-            color = nivel.tinta
+        Icon(
+            imageVector = nivel.icono,
+            contentDescription = null,
+            tint = nivel.tinta,
+            modifier = Modifier.size(20.dp)
         )
-        if (detalle != null) {
+        Column {
             Text(
-                text = detalle,
-                style = MaterialTheme.typography.labelSmall,
+                text = texto,
+                style = MaterialTheme.typography.titleMedium,
                 color = nivel.tinta
             )
+            if (detalle != null) {
+                Text(
+                    text = detalle,
+                    style = MaterialTheme.typography.bodySmall,
+                    color = nivel.tinta
+                )
+            }
         }
     }
 }
 
 /**
- * Barra de nivel de insumo respecto a su minimo.
+ * Barra de nivel de un insumo: cuanto queda contra el minimo.
  *
- * @param proporcion existencia actual sobre el nivel objetivo, de 0f a 1f.
+ * Puntas redondeadas y sin borde, igual que todo lo demas. El color lo decide
+ * el nivel, que ya trae el significado: verde en orden, ambar cerca del
+ * minimo, rojo agotado.
  */
 @Composable
 fun BarraNivel(
@@ -118,38 +162,32 @@ fun BarraNivel(
     nivel: NivelEstado,
     modifier: Modifier = Modifier
 ) {
-    val fraccion = proporcion.coerceIn(0f, 1f)
     Box(
         modifier = modifier
             .fillMaxWidth()
-            .height(10.dp)
-            .background(ColoresOperativos.lienzoApoyo, RoundedCornerShape(2.dp))
+            .height(Dimensiones.espacioSM)
+            .background(ColoresOperativos.lienzoAlto, FormaCapsula)
     ) {
         Box(
             modifier = Modifier
-                .fillMaxWidth(fraccion)
-                .fillMaxHeight()
-                .background(nivel.color, RoundedCornerShape(2.dp))
+                .fillMaxWidth(proporcion.coerceIn(0f, 1f))
+                .height(Dimensiones.espacioSM)
+                .background(nivel.color, FormaCapsula)
         )
     }
 }
 
-@Preview(widthDp = 390, backgroundColor = 0xFFFFFFFF, showBackground = true)
+@Preview(widthDp = 390, backgroundColor = 0xFFFAFAF9, showBackground = true)
 @Composable
-private fun VistaEstados() {
+private fun VistaEtiquetas() {
     TaurusTheme {
-        Column(
+        Row(
             modifier = Modifier.padding(Dimensiones.margen),
-            verticalArrangement = Arrangement.spacedBy(Dimensiones.espacioSM)
+            horizontalArrangement = Arrangement.spacedBy(Dimensiones.espacioSM)
         ) {
-            Row(horizontalArrangement = Arrangement.spacedBy(Dimensiones.espacioXS)) {
-                EtiquetaEstado("Listo para venta", NivelEstado.OK)
-                EtiquetaEstado("En retiro", NivelEstado.ADVERTENCIA)
-                EtiquetaEstado("Bajo mínimo", NivelEstado.PELIGRO)
-            }
-            FranjaCondicion("En retiro sanitario", NivelEstado.ADVERTENCIA, detalle = "Hasta 28 mar")
-            BarraNivel(proporcion = 0.8f, nivel = NivelEstado.OK)
-            BarraNivel(proporcion = 0.15f, nivel = NivelEstado.PELIGRO)
+            EtiquetaEstado("Listo", NivelEstado.OK)
+            EtiquetaEstado("En retiro", NivelEstado.ADVERTENCIA, detalle = "hasta 8 dic")
+            EtiquetaEstado("Sin stock", NivelEstado.PELIGRO)
         }
     }
 }

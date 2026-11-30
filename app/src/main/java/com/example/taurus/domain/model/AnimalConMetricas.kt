@@ -22,6 +22,9 @@ import kotlin.math.ceil
  * @param gdpKgDia ganancia diaria de peso en kg/dia.
  * @param enPeriodoRetiro el animal recibio un tratamiento cuyo periodo de
  *   retiro en carne sigue vigente: no puede venderse.
+ * @param pesoMetaKg meta de kilos de la explotacion, la misma para todos los
+ *   animales. Llega como parametro y no se lee del animal porque no es un dato
+ *   suyo: vive en [Explotacion].
  */
 data class AnimalConMetricas(
     val animal: Animal,
@@ -33,7 +36,8 @@ data class AnimalConMetricas(
     val gananciaTotalKg: Double,
     val gdpKgDia: Double,
     val diasEnFinca: Long,
-    val enPeriodoRetiro: Boolean = false
+    val enPeriodoRetiro: Boolean = false,
+    val pesoMetaKg: Double? = null
 ) {
     val tieneHistorial: Boolean get() = fechaUltimoPesaje != null
 
@@ -52,20 +56,23 @@ data class AnimalConMetricas(
      */
     val listoParaVenta: Boolean
         get() {
-            val meta = animal.pesoMetaKg ?: return false
+            val meta = pesoMetaKg ?: return false
             return animal.sigueEnFinca && pesoActualKg >= meta && !enPeriodoRetiro
         }
 
     /**
      * Dias estimados para alcanzar el peso meta al ritmo actual de engorde.
      *
-     * Null cuando no hay meta, cuando ya la alcanzo o cuando todavia no hay
-     * ganancia medible: sin GDP no hay ritmo que proyectar, e inventar un
-     * numero aqui seria peor que no mostrarlo.
+     * Null cuando no hay meta, cuando ya la alcanzo, cuando todavia no hay
+     * ganancia medible -- sin GDP no hay ritmo que proyectar, e inventar un
+     * numero seria peor que no mostrarlo -- y cuando **el animal ya salio del
+     * hato**: proyectar el engorde de un animal vendido o muerto no significa
+     * nada. Un animal muerto llegaba a decir que le faltaban 577 dias.
      */
     val diasParaMeta: Long?
         get() {
-            val meta = animal.pesoMetaKg ?: return null
+            if (!animal.sigueEnFinca) return null
+            val meta = pesoMetaKg ?: return null
             if (pesoActualKg >= meta || gdpKgDia <= 0.0) return null
             return ceil((meta - pesoActualKg) / gdpKgDia).toLong()
         }

@@ -14,6 +14,8 @@ object Rutas {
     const val PESAJES = "pesajes"
     const val SANIDAD = "sanidad"
     const val ALIMENTACION = "alimentacion"
+    const val RENTABILIDAD = "rentabilidad"
+    const val CONFIGURACION = "configuracion"
 
     // Altas. No cuelgan de la ruta de su seccion ("animales/nuevo" chocaria
     // con "animales/{animalId}", que espera un numero).
@@ -23,10 +25,19 @@ object Rutas {
     const val NUEVO_SUMINISTRO = "nuevo-suministro"
     const val NUEVO_INSUMO = "nuevo-insumo"
     const val NUEVO_PROVEEDOR = "nuevo-proveedor"
+    const val NUEVO_CLIENTE = "nuevo-cliente"
+    const val MOVER_ANIMALES = "mover-animales"
+    const val NUEVA_VENTA = "nueva-venta"
+    const val REGISTRO_TRATAMIENTO = "registrar-tratamiento"
+    const val REGISTRO_BAJA = "registrar-baja"
+    const val COSTOS = "costos"
+    const val COMPRA_INSUMO = "compra-insumo"
+    const val REGISTRO_EVENTO = "registrar-evento"
 
     // Compra de animales por lote: dos pasos. El primero pide los datos
     // comunes y crea las fichas; el segundo captura pesos y precios, y por eso
     // necesita saber de que compra habla.
+    const val COMPRAS = "compras"
     const val NUEVA_COMPRA = "nueva-compra"
     const val ARG_COMPRA_ID = "compraId"
     const val CAPTURA_LOTE = "compras/{$ARG_COMPRA_ID}/captura"
@@ -36,7 +47,10 @@ object Rutas {
     const val ARG_ANIMAL_ID = "animalId"
     const val DETALLE_ANIMAL = "animales/{$ARG_ANIMAL_ID}"
 
+    const val EDITAR_ANIMAL = "animales/{$ARG_ANIMAL_ID}/editar"
+
     fun detalleAnimal(idAnimal: String): String = "animales/$idAnimal"
+    fun editarAnimal(idAnimal: String): String = "animales/$idAnimal/editar"
 }
 
 /**

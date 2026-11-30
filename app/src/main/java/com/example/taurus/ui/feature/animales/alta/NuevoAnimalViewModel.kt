@@ -7,12 +7,14 @@ import androidx.lifecycle.viewmodel.initializer
 import androidx.lifecycle.viewmodel.viewModelFactory
 import com.example.taurus.core.common.Resultado
 import com.example.taurus.di.AppContainer
+import com.example.taurus.domain.usecase.explotacion.ObtenerUnidadPesoUseCase
+import com.example.taurus.domain.model.UnidadPeso
 import com.example.taurus.domain.model.OrigenAnimal
-import com.example.taurus.domain.model.Potrero
+import com.example.taurus.domain.model.PotreroConFinca
 import com.example.taurus.domain.model.Raza
 import com.example.taurus.domain.model.Sexo
 import com.example.taurus.domain.repository.CatalogoRepository
-import com.example.taurus.domain.repository.ExplotacionRepository
+import com.example.taurus.domain.usecase.potrero.ObtenerPotrerosUseCase
 import com.example.taurus.domain.usecase.animal.AltaAnimalUseCase
 import com.example.taurus.domain.usecase.animal.DatosAltaAnimal
 import kotlinx.coroutines.flow.MutableStateFlow
@@ -35,14 +37,18 @@ data class FormularioAnimal(
     val fechaIngreso: LocalDate = LocalDate.now(),
     val peso: String = "",
     /** Peso al que se piensa vender: de el sale "listo para venta". */
-    val pesoMeta: String = "",
     val precio: String = ""
 )
 
 data class NuevoAnimalUiState(
     val formulario: FormularioAnimal = FormularioAnimal(),
     val razas: List<Raza> = emptyList(),
-    val potreros: List<Potrero> = emptyList(),
+    val potreros: List<PotreroConFinca> = emptyList(),
+    /**
+     * Unidad en que se teclea el peso. Lo guardado son kilogramos: si la finca
+     * dice arrobas, lo escrito se convierte antes de guardar.
+     */
+    val unidad: UnidadPeso = UnidadPeso.KILOGRAMO,
     val guardando: Boolean = false,
     val guardado: Boolean = false,
     val mensaje: String? = null
@@ -65,7 +71,8 @@ data class NuevoAnimalUiState(
 class NuevoAnimalViewModel(
     private val altaAnimal: AltaAnimalUseCase,
     catalogoRepository: CatalogoRepository,
-    explotacionRepository: ExplotacionRepository
+    obtenerPotreros: ObtenerPotrerosUseCase,
+    obtenerUnidadPeso: ObtenerUnidadPesoUseCase
 ) : ViewModel() {
 
     private val formulario = MutableStateFlow(FormularioAnimal())
@@ -77,14 +84,18 @@ class NuevoAnimalViewModel(
         combine(
             formulario,
             catalogoRepository.observarRazas(),
-            explotacionRepository.observarPotreros(),
+            obtenerPotreros(),
             guardando,
-            combine(guardado, mensaje) { listo, aviso -> listo to aviso }
-        ) { datos, razas, potreros, enCurso, (listo, aviso) ->
+            // El quinto hueco de `combine` lleva tres cosas: no quedan mas.
+            combine(guardado, mensaje, obtenerUnidadPeso()) { listo, aviso, unidadPeso ->
+                Triple(listo, aviso, unidadPeso)
+            }
+        ) { datos, razas, potreros, enCurso, (listo, aviso, unidadPeso) ->
             NuevoAnimalUiState(
                 formulario = datos,
                 razas = razas.filter { it.activo },
                 potreros = potreros.filter { it.activo },
+                unidad = unidadPeso,
                 guardando = enCurso,
                 guardado = listo,
                 mensaje = aviso
@@ -104,6 +115,9 @@ class NuevoAnimalViewModel(
         viewModelScope.launch {
             guardando.value = true
             val datos = formulario.value
+            // La unidad vive en el estado, no en el formulario: es de la
+            // explotacion y no algo que se teclee en esta pantalla.
+            val unidad = uiState.value.unidad
             val resultado = altaAnimal(
                 DatosAltaAnimal(
                     codigoInterno = datos.codigoInterno,
@@ -113,8 +127,8 @@ class NuevoAnimalViewModel(
                     idRaza = datos.idRaza,
                     origen = datos.origen,
                     fechaIngreso = datos.fechaIngreso,
-                    pesoIngresoKg = datos.peso.replace(',', '.').toDoubleOrNull(),
-                    pesoMetaKg = datos.pesoMeta.replace(',', '.').toDoubleOrNull(),
+                    // Lo tecleado esta en la unidad de la finca; se guarda en kg.
+                    pesoIngresoKg = unidad.texto(datos.peso),
                     idPotrero = datos.idPotrero,
                     precioCompra = datos.precio.replace(',', '.').toDoubleOrNull()
                 )
@@ -141,7 +155,8 @@ class NuevoAnimalViewModel(
                 NuevoAnimalViewModel(
                     altaAnimal = container.altaAnimal,
                     catalogoRepository = container.catalogoRepository,
-                    explotacionRepository = container.explotacionRepository
+                    obtenerPotreros = container.obtenerPotreros,
+                    obtenerUnidadPeso = container.obtenerUnidadPeso
                 )
             }
         }

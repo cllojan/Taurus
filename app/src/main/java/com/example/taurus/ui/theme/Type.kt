@@ -6,61 +6,154 @@ import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.sp
 
-/**
- * Escala tipografica de "Taurus Field OS" (Stitch).
+/*
+ * Escala tipografica del sistema de diseño de Taurus (design/design.md).
  *
- * Dos reglas del manual de campo que explican los valores:
- *  - Piso minimo operativo: nada por debajo de 14sp, y la informacion que se
- *    lee de lejos (peso, arete, lote) nunca baja de 18sp.
- *  - Pesos solidos (500 a 800) para que el glifo no se adelgace con el brillo
- *    del sol ni se pierda en una pantalla polvorienta.
+ * Dos reglas mandan sobre el resto:
  *
- * La familia del design system es Inter. Mientras no se agregue el recurso de
- * fuente, se usa la sans-serif del sistema, que conserva metricas parecidas.
+ *  - **Nada por debajo de 15sp, y el cuerpo nunca por debajo de 17sp.** Se lee
+ *    de pie, bajo sol directo. Texto de 12 o 13sp es de las cosas que hacen
+ *    inservible una app de campo.
+ *  - **Cifras tabulares siempre.** Una columna de pesos tiene que alinearse: si
+ *    el "1" ocupa menos que el "8", los kilos bailan de fila en fila y la lista
+ *    deja de leerse de un vistazo.
+ *
+ * La familia es Inter, o Roboto Flex si no esta. Mientras no se agregue el
+ * recurso de fuente se usa la sans del sistema, que en Android es Roboto: es
+ * justamente la alternativa que el sistema de diseño admite.
  */
 private val FamiliaTaurus = FontFamily.SansSerif
 
+/** Cifras de ancho fijo. Se aplica a todo lo que muestre numeros en columna. */
+private const val CIFRAS_TABULARES = "tnum"
+
 val Typography = Typography(
-    // headline-xl: 32/40 w800 — cifras de tablero y totales de hato
-    displayLarge = TextStyle(fontFamily = FamiliaTaurus, fontSize = 32.sp, lineHeight = 40.sp, fontWeight = FontWeight.ExtraBold),
-    displayMedium = TextStyle(fontFamily = FamiliaTaurus, fontSize = 32.sp, lineHeight = 40.sp, fontWeight = FontWeight.ExtraBold),
-    displaySmall = TextStyle(fontFamily = FamiliaTaurus, fontSize = 32.sp, lineHeight = 40.sp, fontWeight = FontWeight.ExtraBold),
-    // headline-xl-mobile: 28/36 w800
-    headlineLarge = TextStyle(fontFamily = FamiliaTaurus, fontSize = 28.sp, lineHeight = 36.sp, fontWeight = FontWeight.ExtraBold),
-    // headline-lg: 24/32 w700
-    headlineMedium = TextStyle(fontFamily = FamiliaTaurus, fontSize = 24.sp, lineHeight = 32.sp, fontWeight = FontWeight.Bold),
-    // headline-md: 20/28 w700
-    headlineSmall = TextStyle(fontFamily = FamiliaTaurus, fontSize = 20.sp, lineHeight = 28.sp, fontWeight = FontWeight.Bold),
-    titleLarge = TextStyle(fontFamily = FamiliaTaurus, fontSize = 20.sp, lineHeight = 28.sp, fontWeight = FontWeight.Bold),
-    titleMedium = TextStyle(fontFamily = FamiliaTaurus, fontSize = 18.sp, lineHeight = 26.sp, fontWeight = FontWeight.SemiBold),
-    titleSmall = TextStyle(fontFamily = FamiliaTaurus, fontSize = 16.sp, lineHeight = 20.sp, fontWeight = FontWeight.Bold),
-    // body-xl / body-lg / body-md
-    bodyLarge = TextStyle(fontFamily = FamiliaTaurus, fontSize = 18.sp, lineHeight = 26.sp, fontWeight = FontWeight.Medium),
-    bodyMedium = TextStyle(fontFamily = FamiliaTaurus, fontSize = 16.sp, lineHeight = 24.sp, fontWeight = FontWeight.Normal),
-    bodySmall = TextStyle(fontFamily = FamiliaTaurus, fontSize = 16.sp, lineHeight = 24.sp, fontWeight = FontWeight.Normal),
-    // label-lg / label-md / label-sm
-    labelLarge = TextStyle(fontFamily = FamiliaTaurus, fontSize = 16.sp, lineHeight = 20.sp, fontWeight = FontWeight.Bold),
-    labelMedium = TextStyle(fontFamily = FamiliaTaurus, fontSize = 16.sp, lineHeight = 20.sp, fontWeight = FontWeight.SemiBold),
-    labelSmall = TextStyle(fontFamily = FamiliaTaurus, fontSize = 14.sp, lineHeight = 18.sp, fontWeight = FontWeight.Bold)
+    // Numero protagonista: el peso en la balanza, el total de una venta.
+    displayLarge = TextStyle(
+        fontFamily = FamiliaTaurus, fontSize = 44.sp, lineHeight = 52.sp,
+        fontWeight = FontWeight.SemiBold, fontFeatureSettings = CIFRAS_TABULARES
+    ),
+    displayMedium = TextStyle(
+        fontFamily = FamiliaTaurus, fontSize = 44.sp, lineHeight = 52.sp,
+        fontWeight = FontWeight.SemiBold, fontFeatureSettings = CIFRAS_TABULARES
+    ),
+    displaySmall = TextStyle(
+        fontFamily = FamiliaTaurus, fontSize = 32.sp, lineHeight = 40.sp,
+        fontWeight = FontWeight.SemiBold
+    ),
+
+    // Titulo de pantalla, grande; se contrae al desplazar.
+    headlineLarge = TextStyle(
+        fontFamily = FamiliaTaurus, fontSize = 32.sp, lineHeight = 40.sp,
+        fontWeight = FontWeight.SemiBold
+    ),
+    headlineMedium = TextStyle(
+        fontFamily = FamiliaTaurus, fontSize = 24.sp, lineHeight = 32.sp,
+        fontWeight = FontWeight.SemiBold, fontFeatureSettings = CIFRAS_TABULARES
+    ),
+    // Titulo de pantalla contraido.
+    headlineSmall = TextStyle(
+        fontFamily = FamiliaTaurus, fontSize = 20.sp, lineHeight = 28.sp,
+        fontWeight = FontWeight.SemiBold
+    ),
+
+    titleLarge = TextStyle(
+        fontFamily = FamiliaTaurus, fontSize = 20.sp, lineHeight = 28.sp,
+        fontWeight = FontWeight.SemiBold
+    ),
+    // Titulo de tarjeta o fila, y el dato numerico de la derecha.
+    titleMedium = TextStyle(
+        fontFamily = FamiliaTaurus, fontSize = 18.sp, lineHeight = 24.sp,
+        fontWeight = FontWeight.SemiBold, fontFeatureSettings = CIFRAS_TABULARES
+    ),
+    titleSmall = TextStyle(
+        fontFamily = FamiliaTaurus, fontSize = 17.sp, lineHeight = 24.sp,
+        fontWeight = FontWeight.SemiBold, fontFeatureSettings = CIFRAS_TABULARES
+    ),
+
+    // Cuerpo. Interlineado 1.4 en texto corrido.
+    bodyLarge = TextStyle(
+        fontFamily = FamiliaTaurus, fontSize = 17.sp, lineHeight = 24.sp,
+        fontWeight = FontWeight.Normal
+    ),
+    bodyMedium = TextStyle(
+        fontFamily = FamiliaTaurus, fontSize = 17.sp, lineHeight = 24.sp,
+        fontWeight = FontWeight.Normal
+    ),
+    // Secundario. El piso del sistema: por debajo de esto no hay nada.
+    bodySmall = TextStyle(
+        fontFamily = FamiliaTaurus, fontSize = 15.sp, lineHeight = 22.sp,
+        fontWeight = FontWeight.Normal
+    ),
+
+    // Etiqueta de boton.
+    labelLarge = TextStyle(
+        fontFamily = FamiliaTaurus, fontSize = 17.sp, lineHeight = 24.sp,
+        fontWeight = FontWeight.SemiBold
+    ),
+    // Etiqueta de chip o pestaña.
+    labelMedium = TextStyle(
+        fontFamily = FamiliaTaurus, fontSize = 15.sp, lineHeight = 20.sp,
+        fontWeight = FontWeight.Medium
+    ),
+    labelSmall = TextStyle(
+        fontFamily = FamiliaTaurus, fontSize = 15.sp, lineHeight = 20.sp,
+        fontWeight = FontWeight.Medium
+    )
 )
 
 /**
- * Estilos fuera de la escala Material, para los datos que se leen a un metro
- * de distancia mientras el operario maneja la puerta del cepo.
+ * Estilos fuera de la escala de Material.
+ *
+ * Son los del dato protagonista, que es el principio del sistema: **el dato
+ * manda y la interfaz desaparece**.
  */
 object TipografiaTaurus {
-    /** body-xl: entrada de datos en campos de arete y kilogramos. */
-    val entrada = TextStyle(fontFamily = FamiliaTaurus, fontSize = 20.sp, lineHeight = 28.sp, fontWeight = FontWeight.Medium)
+    /** Lectura de balanza a pantalla completa: 44sp, el numero mas grande. */
+    val balanza = TextStyle(
+        fontFamily = FamiliaTaurus, fontSize = 44.sp, lineHeight = 52.sp,
+        fontWeight = FontWeight.SemiBold, fontFeatureSettings = CIFRAS_TABULARES
+    )
 
-    /** Numero de arete o lote dentro de una tarjeta o fila de lista. */
-    val identificador = TextStyle(fontFamily = FamiliaTaurus, fontSize = 24.sp, lineHeight = 32.sp, fontWeight = FontWeight.Bold)
+    /** Cifra de una tarjeta de total. */
+    val cifra = TextStyle(
+        fontFamily = FamiliaTaurus, fontSize = 44.sp, lineHeight = 52.sp,
+        fontWeight = FontWeight.SemiBold, fontFeatureSettings = CIFRAS_TABULARES
+    )
 
-    /** Lectura de balanza a pantalla completa. */
-    val balanza = TextStyle(fontFamily = FamiliaTaurus, fontSize = 56.sp, lineHeight = 64.sp, fontWeight = FontWeight.ExtraBold)
+    /** Identificador dentro de una fila: apodo, codigo, arete. */
+    val identificador = TextStyle(
+        fontFamily = FamiliaTaurus, fontSize = 18.sp, lineHeight = 24.sp,
+        fontWeight = FontWeight.SemiBold
+    )
 
-    /** Rotulo superior de dato en reticula ("PESO ACTUAL", "GANANCIA DIARIA"). */
-    val rotuloDato = TextStyle(fontFamily = FamiliaTaurus, fontSize = 14.sp, lineHeight = 18.sp, fontWeight = FontWeight.Bold)
+    /** Entrada de datos en campos de arete y kilogramos. */
+    val entrada = TextStyle(
+        fontFamily = FamiliaTaurus, fontSize = 17.sp, lineHeight = 24.sp,
+        fontWeight = FontWeight.Normal, fontFeatureSettings = CIFRAS_TABULARES
+    )
 
-    /** Valor de dato en reticula de tarjeta. */
-    val valorDato = TextStyle(fontFamily = FamiliaTaurus, fontSize = 20.sp, lineHeight = 28.sp, fontWeight = FontWeight.Bold)
+    /**
+     * Rotulo de un dato.
+     *
+     * Ya no va en mayusculas ni en negrita: en el sistema nuevo lo secundario
+     * se distingue por el **color**, no por gritar. Un rotulo en mayuscula
+     * sostenida compite con el dato que esta rotulando.
+     */
+    val rotuloDato = TextStyle(
+        fontFamily = FamiliaTaurus, fontSize = 15.sp, lineHeight = 20.sp,
+        fontWeight = FontWeight.Normal
+    )
+
+    /** Valor de dato dentro de una tarjeta. */
+    val valorDato = TextStyle(
+        fontFamily = FamiliaTaurus, fontSize = 18.sp, lineHeight = 24.sp,
+        fontWeight = FontWeight.SemiBold, fontFeatureSettings = CIFRAS_TABULARES
+    )
+
+    /** Tecla del teclado numerico propio. */
+    val tecla = TextStyle(
+        fontFamily = FamiliaTaurus, fontSize = 24.sp, lineHeight = 32.sp,
+        fontWeight = FontWeight.Medium, fontFeatureSettings = CIFRAS_TABULARES
+    )
 }

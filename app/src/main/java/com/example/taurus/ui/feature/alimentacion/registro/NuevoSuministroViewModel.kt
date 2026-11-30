@@ -8,9 +8,9 @@ import androidx.lifecycle.viewmodel.viewModelFactory
 import com.example.taurus.core.common.Resultado
 import com.example.taurus.di.AppContainer
 import com.example.taurus.domain.model.Insumo
-import com.example.taurus.domain.model.Potrero
+import com.example.taurus.domain.model.PotreroConFinca
 import com.example.taurus.domain.model.Suministro
-import com.example.taurus.domain.repository.ExplotacionRepository
+import com.example.taurus.domain.usecase.potrero.ObtenerPotrerosUseCase
 import com.example.taurus.domain.repository.InventarioRepository
 import com.example.taurus.domain.usecase.alimentacion.RegistrarSuministroUseCase
 import kotlinx.coroutines.flow.MutableStateFlow
@@ -32,7 +32,7 @@ data class FormularioSuministro(
 data class NuevoSuministroUiState(
     val formulario: FormularioSuministro = FormularioSuministro(),
     val insumos: List<Insumo> = emptyList(),
-    val potreros: List<Potrero> = emptyList(),
+    val potreros: List<PotreroConFinca> = emptyList(),
     val guardando: Boolean = false,
     val guardado: Boolean = false,
     val mensaje: String? = null
@@ -57,7 +57,7 @@ data class NuevoSuministroUiState(
 class NuevoSuministroViewModel(
     private val registrarSuministro: RegistrarSuministroUseCase,
     inventarioRepository: InventarioRepository,
-    explotacionRepository: ExplotacionRepository
+    obtenerPotreros: ObtenerPotrerosUseCase
 ) : ViewModel() {
 
     private val formulario = MutableStateFlow(FormularioSuministro())
@@ -69,7 +69,7 @@ class NuevoSuministroViewModel(
         combine(
             formulario,
             inventarioRepository.observarInsumos(),
-            explotacionRepository.observarPotreros(),
+            obtenerPotreros(),
             guardando,
             combine(guardado, mensaje) { listo, aviso -> listo to aviso }
         ) { datos, insumos, potreros, enCurso, (listo, aviso) ->
@@ -132,7 +132,7 @@ class NuevoSuministroViewModel(
                 NuevoSuministroViewModel(
                     registrarSuministro = container.registrarSuministro,
                     inventarioRepository = container.inventarioRepository,
-                    explotacionRepository = container.explotacionRepository
+                    obtenerPotreros = container.obtenerPotreros
                 )
             }
         }

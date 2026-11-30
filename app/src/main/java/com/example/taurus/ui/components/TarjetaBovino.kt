@@ -14,6 +14,7 @@ import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.KeyboardArrowRight
@@ -50,6 +51,14 @@ fun FilaAnimal(
     identificacion: String,
     ubicacion: String,
     peso: String,
+    /**
+     * Abreviatura de la unidad: "kg", "@".
+     *
+     * Sin valor por defecto a proposito. Este componente todavia no lo usa
+     * ninguna pantalla, y con `= "kg"` quien lo conecte heredaria kilos
+     * incrustados sin que nada protestara.
+     */
+    unidad: String,
     modifier: Modifier = Modifier,
     ganancia: String? = null,
     nivel: NivelEstado = NivelEstado.OK,
@@ -62,8 +71,9 @@ fun FilaAnimal(
         modifier = modifier
             .fillMaxWidth()
             .clip(forma)
-            .background(ColoresOperativos.lienzo)
-            .border(Dimensiones.borde, ColoresOperativos.bordeSuave, forma)
+            // Sin borde: la tarjeta se distingue por su relleno y el aire que
+            // la rodea, no por una linea gris alrededor.
+            .background(ColoresOperativos.lienzoApoyo)
             .then(if (onClick != null) Modifier.clickable(onClick = onClick) else Modifier)
     ) {
         Row(
@@ -132,7 +142,7 @@ fun FilaAnimal(
                         color = ColoresOperativos.tinta
                     )
                     Text(
-                        text = " kg",
+                        text = " " + unidad,
                         style = MaterialTheme.typography.labelMedium,
                         color = ColoresOperativos.tinta
                     )
@@ -192,8 +202,9 @@ fun TarjetaBovino(
         modifier = modifier
             .fillMaxWidth()
             .clip(forma)
-            .background(ColoresOperativos.lienzo)
-            .border(Dimensiones.borde, ColoresOperativos.bordeSuave, forma)
+            // Sin borde: la tarjeta se distingue por su relleno y el aire que
+            // la rodea, no por una linea gris alrededor.
+            .background(ColoresOperativos.lienzoApoyo)
     ) {
         Row(modifier = Modifier.fillMaxWidth()) {
             Box(
@@ -243,8 +254,8 @@ fun TarjetaBovino(
 }
 
 /**
- * Marca del animal cuando no hay foto descargada: iniciales del apodo sobre
- * un cuadro de 56dp. Evita depender de la red, que en potrero no existe.
+ * Marca del animal cuando no hay foto descargada: iniciales del apodo en un
+ * circulo de 48dp. Evita depender de la red, que en potrero no existe.
  */
 @Composable
 fun AvatarAnimal(
@@ -262,9 +273,10 @@ fun AvatarAnimal(
     Box(
         modifier = modifier
             .size(Dimensiones.avatarLado)
-            .clip(RoundedCornerShape(4.dp))
-            .background(fondo)
-            .border(Dimensiones.bordeFino, ColoresOperativos.bordeSuave, RoundedCornerShape(4.dp)),
+            // Circulo, no cuadro con marco: es como se ve una foto de animal
+            // en la lista, y de ahi crece a la ficha.
+            .clip(CircleShape)
+            .background(fondo),
         contentAlignment = Alignment.Center
     ) {
         Text(
@@ -284,6 +296,7 @@ private fun VistaFilasAnimal() {
             verticalArrangement = Arrangement.spacedBy(Dimensiones.espacioSM)
         ) {
             FilaAnimal(
+                unidad = "kg",
                 apodo = "El Sultán",
                 identificacion = "Arete #204 · DIN-88",
                 ubicacion = "Potrero 4 - Las Palmas",
@@ -292,6 +305,7 @@ private fun VistaFilasAnimal() {
                 onClick = {}
             )
             FilaAnimal(
+                unidad = "kg",
                 apodo = "Centinela",
                 identificacion = "Arete #214 · SIN-12",
                 ubicacion = "Corral de ceba 1",

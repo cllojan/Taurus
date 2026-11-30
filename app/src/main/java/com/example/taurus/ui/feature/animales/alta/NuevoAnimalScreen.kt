@@ -100,7 +100,7 @@ fun NuevoAnimalScreen(
             opciones = uiState.potreros,
             seleccionada = uiState.potreros.firstOrNull { it.id == datos.idPotrero },
             onSeleccion = { onFormularioCambiado(datos.copy(idPotrero = it.id)) },
-            textoDe = { it.nombre },
+            textoDe = { it.etiqueta },
             marcador = "Sin ubicar todavía"
         )
 
@@ -113,20 +113,10 @@ fun NuevoAnimalScreen(
         CampoTaurus(
             valor = datos.peso,
             onValorChange = { onFormularioCambiado(datos.copy(peso = it)) },
-            rotulo = "Peso de ingreso (kg)",
+            rotulo = uiState.unidad.rotuloCon("Peso de ingreso"),
             marcador = "0",
             numerico = true,
             soporte = "Queda como primer pesaje y marca el punto de partida de la ceba"
-        )
-
-        CampoTaurus(
-            valor = datos.pesoMeta,
-            onValorChange = { onFormularioCambiado(datos.copy(pesoMeta = it)) },
-            rotulo = "Peso meta (kg)",
-            marcador = "0",
-            numerico = true,
-            soporte = "Con el que se decide vender. Sin meta, el animal nunca " +
-                "aparece como listo para venta"
         )
 
         CampoTaurus(

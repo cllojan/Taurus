@@ -21,12 +21,17 @@ import androidx.compose.material3.SnackbarHostState
 import androidx.compose.material3.Text
 import androidx.compose.material3.TopAppBar
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.vector.ImageVector
+import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import com.example.taurus.di.LocalAppContainer
+import com.example.taurus.domain.model.UnidadPeso
 import com.example.taurus.ui.theme.ColoresOperativos
+import com.example.taurus.ui.theme.LocalUnidadPeso
 import androidx.navigation.NavDestination.Companion.hierarchy
 import androidx.navigation.NavGraph.Companion.findStartDestination
 import androidx.navigation.NavHostController
@@ -40,6 +45,13 @@ import androidx.navigation.compose.rememberNavController
 @Composable
 fun TaurusApp(navController: NavHostController = rememberNavController()) {
     val snackbarHostState = remember { SnackbarHostState() }
+
+    // Mientras la explotacion activa no se resuelva, kilogramos.
+    val explotacion by LocalAppContainer.current.explotacionRepository
+        .observarExplotacionActiva()
+        .collectAsStateWithLifecycle(initialValue = null)
+    val unidadPeso = explotacion?.unidadPeso ?: UnidadPeso.KILOGRAMO
+
     val backStackEntry by navController.currentBackStackEntryAsState()
     val rutaActual = backStackEntry?.destination?.route
     val esSeccionPrincipal = SeccionPrincipal.entries.any { it.ruta == rutaActual }
@@ -76,11 +88,16 @@ fun TaurusApp(navController: NavHostController = rememberNavController()) {
         },
         snackbarHost = { SnackbarHost(snackbarHostState) }
     ) { padding ->
-        TaurusNavHost(
-            navController = navController,
-            snackbarHostState = snackbarHostState,
-            modifier = Modifier.padding(padding)
-        )
+        // La unidad de peso de la finca, provista una vez para toda la app.
+        // Vive aqui, por encima del grafo, porque es ambiental: ninguna
+        // pantalla decide nada con ella, solo escribe el numero con su unidad.
+        CompositionLocalProvider(LocalUnidadPeso provides unidadPeso) {
+            TaurusNavHost(
+                navController = navController,
+                snackbarHostState = snackbarHostState,
+                modifier = Modifier.padding(padding)
+            )
+        }
     }
 }
 
@@ -118,6 +135,8 @@ private fun altaDe(ruta: String?): AltaDisponible? = when (ruta) {
     Rutas.INSUMOS -> AltaDisponible("Nuevo insumo", Rutas.NUEVO_INSUMO)
     Rutas.PESAJES -> AltaDisponible("Registrar pesaje", Rutas.REGISTRO_PESAJE)
     Rutas.ALIMENTACION -> AltaDisponible("Registrar entrega", Rutas.NUEVO_SUMINISTRO)
+    Rutas.COMPRAS -> AltaDisponible("Nueva compra", Rutas.NUEVA_COMPRA)
+    Rutas.SANIDAD -> AltaDisponible("Registrar tratamiento", Rutas.REGISTRO_TRATAMIENTO)
     else -> null
 }
 
@@ -135,6 +154,16 @@ private fun tituloDe(ruta: String?): String = when (ruta) {
     Rutas.SANIDAD -> "Sanidad"
     Rutas.ALIMENTACION -> "Alimentación"
     Rutas.DETALLE_ANIMAL -> "Ficha del animal"
+    Rutas.EDITAR_ANIMAL -> "Editar ficha"
+    Rutas.COMPRAS -> "Compras"
+    Rutas.MOVER_ANIMALES -> "Mover animales"
+    Rutas.NUEVA_VENTA -> "Nueva venta"
+    Rutas.REGISTRO_TRATAMIENTO -> "Registrar tratamiento"
+    Rutas.REGISTRO_BAJA -> "Dar de baja"
+    Rutas.COSTOS -> "Gastos generales"
+    Rutas.COMPRA_INSUMO -> "Comprar insumos"
+    Rutas.REGISTRO_EVENTO -> "Evento de manejo"
+    Rutas.NUEVO_CLIENTE -> "Nuevo cliente"
     Rutas.NUEVA_COMPRA -> "Nueva compra"
     Rutas.CAPTURA_LOTE -> "Pesos y precios del lote"
     Rutas.NUEVO_PROVEEDOR -> "Nuevo proveedor"

@@ -27,8 +27,6 @@ data class DatosCompraLote(
     val idPotreroDestino: String? = null,
     val idRaza: String? = null,
     val sexo: Sexo = Sexo.MACHO,
-    /** Peso al que se piensa vender. Se aplica a todo el lote y se ajusta luego. */
-    val pesoMetaKg: Double? = null,
     val edadEstimadaMeses: Int? = null,
     /** Solo en [ModalidadPrecio.PRECIO_LOTE]: lo que se pago por el lote completo. */
     val montoTotalLote: Double? = null,
@@ -98,9 +96,6 @@ class RegistrarCompraLoteUseCase(
         ) {
             return Resultado.Error("Indica el precio por kilo acordado")
         }
-        if (datos.pesoMetaKg != null && datos.pesoMetaKg <= 0.0) {
-            return Resultado.Error("El peso meta debe ser mayor a cero")
-        }
 
         return try {
             val idExplotacion = animalRepository.idExplotacionActiva()
@@ -138,7 +133,6 @@ class RegistrarCompraLoteUseCase(
                     fechaIngreso = datos.fecha,
                     // Peso en blanco: se captura en el paso 2.
                     pesoIngreso = null,
-                    pesoMetaKg = datos.pesoMetaKg,
                     precioCompra = precioPorAnimal,
                     estado = EstadoAnimal.ACTIVO
                 )

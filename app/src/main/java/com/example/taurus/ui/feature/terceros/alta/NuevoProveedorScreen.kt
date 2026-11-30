@@ -20,7 +20,11 @@ fun NuevoProveedorScreen(
     onFormularioCambiado: (FormularioTercero) -> Unit,
     onGuardar: () -> Unit,
     onGuardado: () -> Unit,
-    modifier: Modifier = Modifier
+    modifier: Modifier = Modifier,
+    /** "proveedor" o "cliente": la forma es la misma, el rotulo cambia. */
+    tercero: String = "proveedor",
+    marcadorNombre: String = "Ganadero Jose Loor",
+    marcadorTipo: String = "ganadero, casa comercial..."
 ) {
     LaunchedEffect(uiState.guardado) {
         if (uiState.guardado) onGuardado()
@@ -29,7 +33,7 @@ fun NuevoProveedorScreen(
     val formulario = uiState.formulario
 
     PantallaFormulario(
-        textoAccion = "Guardar proveedor",
+        textoAccion = "Guardar $tercero",
         onAccion = onGuardar,
         habilitado = uiState.puedeGuardar,
         modifier = modifier
@@ -38,14 +42,14 @@ fun NuevoProveedorScreen(
             valor = formulario.nombre,
             onValorChange = { onFormularioCambiado(formulario.copy(nombre = it)) },
             rotulo = "Nombre",
-            marcador = "Ganadero Jose Loor",
+            marcador = marcadorNombre,
             soporte = "Lo unico obligatorio"
         )
         CampoTaurus(
             valor = formulario.tipo,
             onValorChange = { onFormularioCambiado(formulario.copy(tipo = it)) },
             rotulo = "Tipo",
-            marcador = "ganadero, casa comercial..."
+            marcador = marcadorTipo
         )
         CampoTaurus(
             valor = formulario.telefono,

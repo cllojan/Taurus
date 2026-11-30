@@ -15,12 +15,12 @@ import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.dp
-import com.example.taurus.core.util.kg
-import com.example.taurus.core.util.kgPorDia
 import com.example.taurus.core.util.moneda
 import com.example.taurus.domain.model.ResumenPotrero
 import com.example.taurus.ui.components.IndicadorCarga
 import com.example.taurus.ui.components.TarjetaMetrica
+import com.example.taurus.ui.theme.LocalUnidadPeso
+import com.example.taurus.ui.components.TarjetaTaurus
 
 /**
  * Tablero de la explotacion. Solo renderiza [DashboardUiState]; no calcula nada.
@@ -30,6 +30,10 @@ fun DashboardScreen(
     uiState: DashboardUiState,
     modifier: Modifier = Modifier
 ) {
+    // Kilogramos o arrobas, segun configuracion. Los pesos llegan siempre
+    // en kilogramos y se escriben en la unidad que eligio la finca.
+    val unidad = LocalUnidadPeso.current
+
     if (uiState.cargando) {
         IndicadorCarga(modifier)
         return
@@ -62,8 +66,8 @@ fun DashboardScreen(
                 )
                 TarjetaMetrica(
                     titulo = "Peso promedio",
-                    valor = resumen.pesoPromedioKg.kg(),
-                    detalle = "Total ${resumen.pesoTotalKg.kg(0)}",
+                    valor = unidad.formatear(resumen.pesoPromedioKg),
+                    detalle = "Total ${unidad.formatear(resumen.pesoTotalKg, decimales = 0)}",
                     modifier = Modifier.weight(1f)
                 )
             }
@@ -73,7 +77,7 @@ fun DashboardScreen(
             Row(horizontalArrangement = Arrangement.spacedBy(12.dp)) {
                 TarjetaMetrica(
                     titulo = "GDP promedio",
-                    valor = resumen.gdpPromedioKgDia.kgPorDia(),
+                    valor = unidad.formatearPorDia(resumen.gdpPromedioKgDia),
                     detalle = "Ganancia diaria del hato",
                     modifier = Modifier.weight(1f)
                 )
@@ -119,27 +123,26 @@ fun DashboardScreen(
 
 @Composable
 private fun TarjetaResumenPotrero(resumen: ResumenPotrero) {
-    Card(modifier = Modifier.fillMaxWidth()) {
-        Column(modifier = Modifier.padding(16.dp)) {
-            Text(text = resumen.potrero.nombre, style = MaterialTheme.typography.titleSmall)
+    val unidad = LocalUnidadPeso.current
+    TarjetaTaurus {
+        Text(text = resumen.potrero.nombre, style = MaterialTheme.typography.titleSmall)
+        Text(
+            text = resumen.finca?.nombre ?: "Sin finca asignada",
+            style = MaterialTheme.typography.bodySmall,
+            color = MaterialTheme.colorScheme.onSurfaceVariant
+        )
+        Text(
+            text = "${resumen.totalAnimales} animales - " +
+                "${unidad.formatear(resumen.pesoPromedioKg)} prom - ${unidad.formatearPorDia(resumen.gdpPromedioKgDia)}",
+            style = MaterialTheme.typography.bodyMedium,
+            modifier = Modifier.padding(top = 8.dp)
+        )
+        if (resumen.sobrecupo > 0) {
             Text(
-                text = resumen.finca?.nombre ?: "Sin finca asignada",
+                text = "Sobrecupo: ${resumen.sobrecupo} animales por encima de la capacidad",
                 style = MaterialTheme.typography.bodySmall,
-                color = MaterialTheme.colorScheme.onSurfaceVariant
+                color = MaterialTheme.colorScheme.error
             )
-            Text(
-                text = "${resumen.totalAnimales} animales - " +
-                    "${resumen.pesoPromedioKg.kg()} prom - ${resumen.gdpPromedioKgDia.kgPorDia()}",
-                style = MaterialTheme.typography.bodyMedium,
-                modifier = Modifier.padding(top = 8.dp)
-            )
-            if (resumen.sobrecupo > 0) {
-                Text(
-                    text = "Sobrecupo: ${resumen.sobrecupo} animales por encima de la capacidad",
-                    style = MaterialTheme.typography.bodySmall,
-                    color = MaterialTheme.colorScheme.error
-                )
-            }
         }
     }
 }

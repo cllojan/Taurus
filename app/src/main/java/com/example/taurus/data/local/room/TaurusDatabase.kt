@@ -94,7 +94,7 @@ import com.example.taurus.data.local.room.entidad.VentaEntity
         VentaAnimalEntity::class,
         CostoEntity::class
     ],
-    version = 4,
+    version = 7,
     exportSchema = true
 )
 @TypeConverters(Conversores::class)
@@ -139,11 +139,29 @@ abstract class TaurusDatabase : RoomDatabase() {
                 //            guardarlo y se perdia entre el paso 1 y el 2 de la
                 //            compra.
                 //
-                // El descarte esta acotado A PROPOSITO a las versiones 1, 2 y 3:
-                // de la 4 en adelante cada cambio de esquema necesita su
+                //  v4 -> v5  Entro estancia.id_movimiento_grupo, la marca que
+                //            dice que N animales se movieron de potrero de una
+                //            vez. Sin ella no se podia saber que iban juntos ni
+                //            deshacer el traslado completo.
+                //
+                // El descarte esta acotado A PROPOSITO a las versiones 1 a 4:
+                // de la 5 en adelante cada cambio de esquema necesita su
                 // migracion escrita, porque de ahi en adelante si hay datos
                 // reales que perder.
-                .fallbackToDestructiveMigrationFrom(false, 1, 2, 3)
+                //
+                //  v5 -> v6  El peso meta dejo de ser columna de `animal` y
+                //            paso a ser una constante de `explotacion`: la
+                //            meta es la misma para todos los animales. Lleva
+                //            migracion escrita ([MIGRACION_5_6]), que hereda
+                //            la meta mas frecuente para no perderla.
+                //
+                //  v6 -> v7  Entro explotacion.unidad_peso: la finca elige si
+                //            dice los pesos en kilogramos o en arrobas. Los
+                //            pesos se siguen guardando en kilogramos, asi que
+                //            la migracion solo agrega la columna con 'kg' por
+                //            defecto y ningun dato cambia de significado.
+                .fallbackToDestructiveMigrationFrom(false, 1, 2, 3, 4)
+                .addMigrations(MIGRACION_5_6, MIGRACION_6_7)
                 .build()
 
         /** Base de datos en memoria, para pruebas. */

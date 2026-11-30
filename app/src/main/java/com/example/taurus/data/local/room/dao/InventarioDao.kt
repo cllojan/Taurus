@@ -45,6 +45,24 @@ interface InventarioDao {
     @Query("SELECT * FROM compra_insumo_detalle WHERE id_compra_insumo = :idCompraInsumo")
     fun observarDetallesDeCompra(idCompraInsumo: String): Flow<List<CompraInsumoDetalleEntity>>
 
+    /**
+     * Todas las lineas de compra de la explotacion, para derivar el costo de
+     * referencia de cada insumo.
+     *
+     * Excluye las facturas anuladas: una compra anulada no debe mover el
+     * promedio con el que se valora lo que se gasto en los animales.
+     */
+    @Query(
+        """
+        SELECT d.* FROM compra_insumo_detalle AS d
+        INNER JOIN compra_insumo AS c ON c.id_compra_insumo = d.id_compra_insumo
+        WHERE c.id_explotacion = :idExplotacion AND c.anulado = 0
+        """
+    )
+    fun observarDetallesCompraInsumo(
+        idExplotacion: String
+    ): Flow<List<CompraInsumoDetalleEntity>>
+
     /** Ultimo costo unitario conocido de un insumo, para valorar salidas. */
     @Query(
         """

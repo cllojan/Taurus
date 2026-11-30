@@ -1,47 +1,59 @@
 package com.example.taurus.ui.components
 
-import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
-import androidx.compose.foundation.layout.ColumnScope
-import androidx.compose.foundation.layout.PaddingValues
-import androidx.compose.foundation.layout.Row
-import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.defaultMinSize
 import androidx.compose.foundation.layout.fillMaxWidth
-import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
-import androidx.compose.foundation.layout.width
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.filled.Check
+import androidx.compose.material.icons.filled.Add
 import androidx.compose.material3.Button
 import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
+import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import com.example.taurus.ui.theme.ColoresOperativos
 import com.example.taurus.ui.theme.Dimensiones
+import com.example.taurus.ui.theme.FormaCapsula
 import com.example.taurus.ui.theme.TaurusTheme
 
-/** Jerarquia de accion del design system de campo. */
-enum class EstiloBoton { PRIMARIO, SECUNDARIO, DESTRUCTIVO }
+/**
+ * Los tres papeles de un boton. **Un solo boton verde solido por pantalla.**
+ */
+enum class EstiloBoton {
+    /** Verde solido. La accion principal, al pie y de ancho completo. */
+    PRIMARIO,
+
+    /** El mismo verde sobre contenedor primario, sin borde. */
+    SECUNDARIO,
+
+    /** Rojo sobre contenedor de bloqueo: dar de baja, anular. */
+    DESTRUCTIVO,
+
+    /** Solo texto verde. Para la accion de tercer nivel. */
+    TEXTO
+}
 
 /**
- * Boton de accion tactica: 56dp de alto como minimo y ancho completo.
+ * Boton de accion: **capsula de 56dp**.
  *
- * El tamano no es estetico. Se pulsa con guante de vaqueria, con la mano
- * sucia y a veces en movimiento, asi que el blanco tactil manda sobre la
- * densidad de informacion.
+ * El alto no es estetico — se pulsa con guante, con la mano sucia y a veces en
+ * movimiento. La forma si: capsula completa, sin borde, sin sombra y sin
+ * relieve. Un boton rectangular de esquina corta con sombra es de las cosas
+ * que delatan una app de hace diez años.
  *
- * @param destacado usa 64dp, la altura de la accion principal anclada al pie.
+ * @param destacado se conserva por compatibilidad; ya no cambia el alto,
+ *   porque en el sistema nuevo todos los botones miden 56dp. Lo que distingue
+ *   a la accion principal es que esta al pie y ocupa el ancho, no que sea mas
+ *   alta que las demas.
  */
 @Composable
 fun BotonTactico(
@@ -50,100 +62,111 @@ fun BotonTactico(
     modifier: Modifier = Modifier,
     estilo: EstiloBoton = EstiloBoton.PRIMARIO,
     icono: ImageVector? = null,
-    destacado: Boolean = false,
-    habilitado: Boolean = true
+    habilitado: Boolean = true,
+    @Suppress("UNUSED_PARAMETER") destacado: Boolean = false
 ) {
-    val colores = when (estilo) {
-        EstiloBoton.PRIMARIO -> ButtonDefaults.buttonColors(
-            containerColor = ColoresOperativos.ok,
-            contentColor = Color.White
-        )
-
-        EstiloBoton.SECUNDARIO -> ButtonDefaults.buttonColors(
-            containerColor = ColoresOperativos.lienzo,
-            contentColor = ColoresOperativos.tinta
-        )
-
-        EstiloBoton.DESTRUCTIVO -> ButtonDefaults.buttonColors(
-            containerColor = ColoresOperativos.peligro,
-            contentColor = Color.White
-        )
+    if (estilo == EstiloBoton.TEXTO) {
+        TextButton(
+            onClick = onClick,
+            enabled = habilitado,
+            modifier = modifier.defaultMinSize(minHeight = Dimensiones.botonAlto)
+        ) {
+            Contenido(texto, icono, MaterialTheme.typography.labelLarge)
+        }
+        return
     }
-    val borde = if (estilo == EstiloBoton.SECUNDARIO) {
-        BorderStroke(Dimensiones.borde, ColoresOperativos.tinta)
-    } else {
-        null
+
+    val fondo = when (estilo) {
+        EstiloBoton.PRIMARIO -> ColoresOperativos.ok
+        EstiloBoton.SECUNDARIO -> ColoresOperativos.okContenedor
+        else -> ColoresOperativos.peligroContenedor
+    }
+    val tinta = when (estilo) {
+        EstiloBoton.PRIMARIO -> ColoresOperativos.lienzo
+        EstiloBoton.SECUNDARIO -> ColoresOperativos.sobreOkContenedor
+        else -> ColoresOperativos.sobrePeligroContenedor
     }
 
     Button(
         onClick = onClick,
-        modifier = modifier
-            .fillMaxWidth()
-            .defaultMinSize(
-                minHeight = if (destacado) Dimensiones.botonAltoDestacado else Dimensiones.botonAlto
-            ),
         enabled = habilitado,
-        shape = MaterialTheme.shapes.large,
-        colors = colores,
-        border = borde,
-        contentPadding = PaddingValues(
-            horizontal = Dimensiones.espacioMD,
-            vertical = Dimensiones.espacioSM
-        )
+        shape = FormaCapsula,
+        colors = ButtonDefaults.buttonColors(
+            containerColor = fondo,
+            contentColor = tinta,
+            disabledContainerColor = ColoresOperativos.lienzoAlto,
+            disabledContentColor = ColoresOperativos.tintaSuave
+        ),
+        // Sin sombra: la jerarquia se arma con el tono de la superficie.
+        elevation = ButtonDefaults.buttonElevation(0.dp, 0.dp, 0.dp, 0.dp, 0.dp),
+        contentPadding = androidx.compose.foundation.layout.PaddingValues(
+            horizontal = Dimensiones.espacioXL
+        ),
+        modifier = modifier.defaultMinSize(minHeight = Dimensiones.botonAlto)
     ) {
-        if (icono != null) {
-            Icon(imageVector = icono, contentDescription = null, modifier = Modifier.size(24.dp))
-            Spacer(Modifier.width(Dimensiones.espacioXS))
-        }
-        Text(text = texto, style = MaterialTheme.typography.labelLarge)
+        Contenido(texto, icono, MaterialTheme.typography.labelLarge)
     }
 }
 
+@Composable
+private fun Contenido(
+    texto: String,
+    icono: ImageVector?,
+    estilo: androidx.compose.ui.text.TextStyle
+) {
+    if (icono != null) {
+        Icon(imageVector = icono, contentDescription = null, modifier = Modifier.size(20.dp))
+        androidx.compose.foundation.layout.Spacer(Modifier.size(Dimensiones.espacioSM))
+    }
+    Text(text = texto, style = estilo)
+}
+
 /**
- * Zona de pulgar: ancla las acciones permanentes al pie de la pantalla.
+ * Barra de la accion principal, anclada al pie.
  *
- * El sistema prescinde de sombras difusas, que se vuelven invisibles a pleno
- * sol, asi que la separacion respecto al contenido se hace con un trazo
- * solido de 2dp.
+ * Sin linea divisoria arriba: el sistema de diseño la prohibe por nombre, y en
+ * su lugar separa por espacio. Va del color del fondo, no de un gris distinto,
+ * para que no parezca una barra de herramientas pegada.
  */
 @Composable
 fun BarraAccionPie(
     modifier: Modifier = Modifier,
-    contenido: @Composable ColumnScope.() -> Unit
+    contenido: @Composable () -> Unit
 ) {
-    Column(modifier = modifier.fillMaxWidth()) {
-        Spacer(
-            Modifier
-                .fillMaxWidth()
-                .height(Dimensiones.borde)
-                .background(ColoresOperativos.bordeFuerte)
-        )
-        Column(
-            modifier = Modifier
-                .fillMaxWidth()
-                .background(ColoresOperativos.lienzo)
-                .padding(Dimensiones.margen),
-            verticalArrangement = Arrangement.spacedBy(Dimensiones.espacioSM),
-            content = contenido
-        )
+    Column(
+        modifier = modifier
+            .fillMaxWidth()
+            .background(ColoresOperativos.lienzo)
+            .padding(
+                start = Dimensiones.margen,
+                end = Dimensiones.margen,
+                top = Dimensiones.espacioMD,
+                bottom = Dimensiones.espacioLG
+            )
+    ) {
+        Column(modifier = Modifier.fillMaxWidth()) { contenido() }
     }
 }
 
-@Preview(widthDp = 390)
+@Preview(widthDp = 390, backgroundColor = 0xFFFAFAF9, showBackground = true)
 @Composable
 private fun VistaBotones() {
     TaurusTheme {
-        BarraAccionPie {
+        Column(
+            modifier = Modifier.padding(Dimensiones.margen),
+            verticalArrangement = Arrangement.spacedBy(Dimensiones.espacioMD)
+        ) {
+            BotonTactico("Guardar y siguiente animal", {}, Modifier.fillMaxWidth())
             BotonTactico(
-                texto = "Guardar y siguiente animal",
-                onClick = {},
-                icono = Icons.Filled.Check,
-                destacado = true
+                "Agregar otro producto", {}, Modifier.fillMaxWidth(),
+                estilo = EstiloBoton.SECUNDARIO, icono = Icons.Filled.Add
             )
-            Row(horizontalArrangement = Arrangement.spacedBy(Dimensiones.espacioSM)) {
-                BotonTactico("Guardar borrador", {}, Modifier.weight(1f), EstiloBoton.SECUNDARIO)
-                BotonTactico("Descartar", {}, Modifier.weight(1f), EstiloBoton.DESTRUCTIVO)
-            }
+            BotonTactico(
+                "Dar de baja", {}, Modifier.fillMaxWidth(),
+                estilo = EstiloBoton.DESTRUCTIVO
+            )
+            BotonTactico("Ver todos", {}, estilo = EstiloBoton.TEXTO)
+            BotonTactico("Guardar", {}, Modifier.fillMaxWidth(), habilitado = false)
         }
     }
 }

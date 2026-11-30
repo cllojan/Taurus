@@ -21,6 +21,7 @@ import com.example.taurus.ui.components.PantallaVacia
 import com.example.taurus.ui.components.FilaDato
 import com.example.taurus.ui.components.IndicadorCarga
 import com.example.taurus.ui.components.TarjetaMetrica
+import com.example.taurus.ui.components.TarjetaTaurus
 
 @Composable
 fun SanidadScreen(
@@ -61,50 +62,48 @@ fun SanidadScreen(
 private fun TarjetaTratamiento(item: TratamientoDetallado) {
     val tratamiento = item.tratamiento
 
-    Card(modifier = Modifier.fillMaxWidth()) {
-        Column(modifier = Modifier.padding(16.dp)) {
+    TarjetaTaurus {
+        Text(
+            text = item.nombreEnfermedad,
+            style = MaterialTheme.typography.titleSmall
+        )
+        Text(
+            text = item.animal?.etiquetaVisible ?: "Animal eliminado",
+            style = MaterialTheme.typography.bodySmall,
+            color = MaterialTheme.colorScheme.onSurfaceVariant
+        )
+
+        FilaDato("Fecha", tratamiento.fecha.formatoCorto())
+        FilaDato("Estado", tratamiento.estado.etiqueta)
+        FilaDato("Sintomas", tratamiento.sintomas ?: "-")
+        FilaDato("Fin de retiro", tratamiento.fechaFinRetiroCarne.formatoCortoOGuion())
+
+        if (item.insumosAplicados.isNotEmpty()) {
             Text(
-                text = item.nombreEnfermedad,
-                style = MaterialTheme.typography.titleSmall
+                text = "Insumos aplicados",
+                style = MaterialTheme.typography.labelMedium,
+                modifier = Modifier.padding(top = 8.dp)
             )
+            item.insumosAplicados.forEach { aplicado ->
+                FilaDato(
+                    aplicado.nombreInsumo,
+                    listOfNotNull(
+                        aplicado.detalle.dosis?.let { dosis ->
+                            "$dosis ${aplicado.detalle.unidad.orEmpty()}".trim()
+                        },
+                        aplicado.detalle.viaAplicacion?.etiqueta
+                    ).joinToString(" - ").ifBlank { "-" }
+                )
+            }
+        }
+
+        if (item.enRetiro()) {
             Text(
-                text = item.animal?.etiquetaVisible ?: "Animal eliminado",
+                text = "En periodo de retiro",
                 style = MaterialTheme.typography.bodySmall,
-                color = MaterialTheme.colorScheme.onSurfaceVariant
+                color = MaterialTheme.colorScheme.error,
+                modifier = Modifier.padding(top = 8.dp)
             )
-
-            FilaDato("Fecha", tratamiento.fecha.formatoCorto())
-            FilaDato("Estado", tratamiento.estado.etiqueta)
-            FilaDato("Sintomas", tratamiento.sintomas ?: "-")
-            FilaDato("Fin de retiro", tratamiento.fechaFinRetiroCarne.formatoCortoOGuion())
-
-            if (item.insumosAplicados.isNotEmpty()) {
-                Text(
-                    text = "Insumos aplicados",
-                    style = MaterialTheme.typography.labelMedium,
-                    modifier = Modifier.padding(top = 8.dp)
-                )
-                item.insumosAplicados.forEach { aplicado ->
-                    FilaDato(
-                        aplicado.nombreInsumo,
-                        listOfNotNull(
-                            aplicado.detalle.dosis?.let { dosis ->
-                                "$dosis ${aplicado.detalle.unidad.orEmpty()}".trim()
-                            },
-                            aplicado.detalle.viaAplicacion?.etiqueta
-                        ).joinToString(" - ").ifBlank { "-" }
-                    )
-                }
-            }
-
-            if (item.enRetiro()) {
-                Text(
-                    text = "En periodo de retiro",
-                    style = MaterialTheme.typography.bodySmall,
-                    color = MaterialTheme.colorScheme.error,
-                    modifier = Modifier.padding(top = 8.dp)
-                )
-            }
         }
     }
 }

@@ -32,6 +32,8 @@ data class ExplotacionEntity(
     @ColumnInfo(name = "propietario") val propietario: String?,
     @ColumnInfo(name = "ruc") val ruc: String?,
     @ColumnInfo(name = "ubicacion") val ubicacion: String?,
+    @ColumnInfo(name = "peso_meta_kg") val pesoMetaKg: Double?,
+    @ColumnInfo(name = "unidad_peso") val unidadPeso: String,
     @Embedded val auditoria: AuditoriaEmbebida
 )
 

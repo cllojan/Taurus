@@ -81,10 +81,6 @@ data class Animal(
     val origen: OrigenAnimal? = null,
     val fechaIngreso: LocalDate,
     val pesoIngreso: Double? = null,
-    /** Peso al que se decide vender. Es el criterio con el que se saca al
-     * animal del hato, y de el se derivan "listo para venta" y los dias que
-     * le faltan; no existe un campo que alguien marque a mano. */
-    val pesoMetaKg: Double? = null,
     val precioCompra: Double? = null,
     val estado: EstadoAnimal = EstadoAnimal.ACTIVO,
     val fechaSalida: LocalDate? = null,
@@ -129,6 +125,12 @@ data class Estancia(
     val fechaEntrada: LocalDate,
     val fechaSalida: LocalDate? = null,
     val motivo: String? = null,
+    /**
+     * Las estancias abiertas en el mismo traslado masivo comparten este id.
+     * Es lo que permite saber que veinte animales se movieron juntos y deshacer
+     * el movimiento completo.
+     */
+    val idMovimientoGrupo: String? = null,
     val anulado: Boolean = false,
     val creadoPor: String? = null,
     val auditoria: Auditoria = Auditoria()

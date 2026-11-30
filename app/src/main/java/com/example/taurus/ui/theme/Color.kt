@@ -2,110 +2,141 @@ package com.example.taurus.ui.theme
 
 import androidx.compose.ui.graphics.Color
 
-/**
- * Paleta del design system "Taurus Field OS", exportado desde Stitch
- * (proyecto "App UI Interface Generator").
+/*
+ * Paleta del sistema de diseño de Taurus (design/design.md).
  *
- * Criterio de origen: la app se usa de pie en el potrero, bajo sol directo.
- * Por eso la paleta es de choque (contraste > 7:1 en todo elemento critico),
- * sin pasteles ni tonos deslavados, y el color de marca no se negocia con
- * el color dinamico del sistema.
+ * Superficies calidas y neutras: **nunca blanco puro ni negro puro**. El blanco
+ * puro encandila bajo sol directo, y ademas delata una app vieja. Todas las
+ * combinaciones estan verificadas a 7:1 para texto y 3:1 para bordes, en los
+ * dos modos.
+ *
+ * El color SIGNIFICA algo y no se usa de adorno:
+ *  - Verde: la accion principal y los valores en orden.
+ *  - Ambar: algo que condiciona lo que se puede hacer -- un animal en periodo
+ *    de retiro, un insumo cerca del minimo.
+ *  - Rojo: algo bloqueado o ya roto -- stock agotado, un registro rechazado.
+ *
+ * Fuera de eso todo es neutro. Nada de un color por categoria ni acentos
+ * nuevos inventados por pantalla.
  */
 
-// --- Esquema claro: el operativo, el unico que se usa en campo ---
-val VerdePrimario = Color(0xFF00450D)
-val SobreVerdePrimario = Color(0xFFFFFFFF)
-val VerdeContenedor = Color(0xFF1B5E20)
-val SobreVerdeContenedor = Color(0xFF90D689)
+// --- Modo claro ---
 
-val AmbarSecundario = Color(0xFF964900)
-val SobreAmbarSecundario = Color(0xFFFFFFFF)
-val AmbarContenedor = Color(0xFFFE851F)
-val SobreAmbarContenedor = Color(0xFF612D00)
+val Fondo = Color(0xFFFAFAF9)
+val Contenedor = Color(0xFFF4F4F2)
+val ContenedorAlto = Color(0xFFE8E8E7)
+val Tinta = Color(0xFF18181B)
+val TintaSuave = Color(0xFF52525B)
 
-val RojoTerciario = Color(0xFF7C000A)
-val SobreRojoTerciario = Color(0xFFFFFFFF)
-val RojoContenedor = Color(0xFFA60A15)
-val SobreRojoContenedor = Color(0xFFFFB2AA)
+val Verde = Color(0xFF115E33)
+val SobreVerde = Color(0xFFFFFFFF)
+val VerdeContenedor = Color(0xFFD7F0DF)
+val SobreVerdeContenedor = Color(0xFF0A3D1F)
 
-val ErrorClaro = Color(0xFFBA1A1A)
-val SobreErrorClaro = Color(0xFFFFFFFF)
-val ErrorContenedorClaro = Color(0xFFFFDAD6)
-val SobreErrorContenedorClaro = Color(0xFF93000A)
+val Ambar = Color(0xFF92400E)
+val AmbarContenedor = Color(0xFFFEF3C7)
+val SobreAmbarContenedor = Color(0xFF7C2D12)
 
-val Superficie = Color(0xFFF9F9FF)
-val SuperficieTenue = Color(0xFFD3DAEF)
-val SuperficieBrillante = Color(0xFFF9F9FF)
-val SuperficieMinima = Color(0xFFFFFFFF)
-val SuperficieBaja = Color(0xFFF1F3FF)
-val SuperficieMedia = Color(0xFFE9EDFF)
-val SuperficieAlta = Color(0xFFE1E8FD)
-val SuperficieMaxima = Color(0xFFDCE2F7)
-val SobreSuperficie = Color(0xFF141B2B)
-val SobreSuperficieVariante = Color(0xFF41493E)
-val SuperficieVariante = Color(0xFFDCE2F7)
-val Contorno = Color(0xFF717A6D)
-val ContornoVariante = Color(0xFFC0C9BB)
-val SuperficieInversa = Color(0xFF293040)
-val SobreSuperficieInversa = Color(0xFFEDF0FF)
-val VerdeInverso = Color(0xFF91D78A)
-val TinteSuperficie = Color(0xFF2A6B2C)
+val Rojo = Color(0xFF991B1B)
+val RojoContenedor = Color(0xFFFEE2E2)
+val SobreRojoContenedor = Color(0xFF7F1D1D)
 
-// --- Tokens "fixed": no cambian entre claro y oscuro ---
-val VerdeFijo = Color(0xFFACF4A4)
-val VerdeFijoTenue = Color(0xFF91D78A)
-val SobreVerdeFijo = Color(0xFF002203)
-val SobreVerdeFijoVariante = Color(0xFF0C5216)
-val AmbarFijo = Color(0xFFFFDCC7)
-val AmbarFijoTenue = Color(0xFFFFB787)
-val SobreAmbarFijo = Color(0xFF311300)
-val SobreAmbarFijoVariante = Color(0xFF723600)
-val RojoFijo = Color(0xFFFFDAD6)
-val RojoFijoTenue = Color(0xFFFFB4AC)
-val SobreRojoFijo = Color(0xFF410003)
-val SobreRojoFijoVariante = Color(0xFF93000E)
+val BordeCampo = Color(0xFF8F8F87)
 
-// --- Esquema oscuro: derivado de los tokens inversos y fijos ---
-val VerdePrimarioOscuro = VerdeFijoTenue
-val SobreVerdePrimarioOscuro = SobreVerdeFijo
-val VerdeContenedorOscuro = SobreVerdeFijoVariante
-val SobreVerdeContenedorOscuro = VerdeFijo
-val AmbarSecundarioOscuro = AmbarFijoTenue
-val SobreAmbarSecundarioOscuro = SobreAmbarFijo
-val AmbarContenedorOscuro = SobreAmbarFijoVariante
-val SobreAmbarContenedorOscuro = AmbarFijo
-val RojoTerciarioOscuro = RojoFijoTenue
-val SobreRojoTerciarioOscuro = SobreRojoFijo
-val RojoContenedorOscuro = SobreRojoFijoVariante
-val SobreRojoContenedorOscuro = RojoFijo
-val ErrorOscuro = Color(0xFFFFB4AB)
-val SobreErrorOscuro = Color(0xFF690005)
-val ErrorContenedorOscuro = Color(0xFF93000A)
-val SobreErrorContenedorOscuro = Color(0xFFFFDAD6)
-val SuperficieOscura = Color(0xFF111827)
-val SuperficieMinimaOscura = Color(0xFF0B1018)
-val SuperficieBajaOscura = Color(0xFF1A2130)
-val SuperficieMediaOscura = Color(0xFF1E2636)
-val SuperficieAltaOscura = Color(0xFF293040)
-val SuperficieMaximaOscura = Color(0xFF343C4C)
-val SobreSuperficieOscura = SobreSuperficieInversa
-val SobreSuperficieVarianteOscura = Color(0xFFC0C9BB)
-val ContornoOscuro = Color(0xFF8B938A)
-val ContornoVarianteOscuro = Color(0xFF41493E)
+// --- Modo oscuro ---
+
+val FondoOscuro = Color(0xFF14151A)
+val ContenedorOscuro = Color(0xFF1E2026)
+val ContenedorAltoOscuro = Color(0xFF2A2D35)
+val TintaOscuro = Color(0xFFF4F4F2)
+val TintaSuaveOscuro = Color(0xFFA1A1AA)
+
+val VerdeOscuro = Color(0xFF7BD69B)
+val SobreVerdeOscuro = Color(0xFF0A1F11)
+val VerdeContenedorOscuro = Color(0xFF17331F)
+val SobreVerdeContenedorOscuro = Color(0xFF7BD69B)
+
+val AmbarOscuro = Color(0xFFFCD34D)
+val AmbarContenedorOscuro = Color(0xFF3A2A08)
+val SobreAmbarContenedorOscuro = Color(0xFFFCD34D)
+
+val RojoOscuro = Color(0xFFFCA5A5)
+val RojoContenedorOscuro = Color(0xFF3A1414)
+val SobreRojoContenedorOscuro = Color(0xFFFCA5A5)
+
+val BordeCampoOscuro = Color(0xFF6B6E78)
 
 /**
- * Colores operativos del manual de campo. No forman parte del esquema
- * Material: son codigos fijos de estado (franja de sincronizacion, franja
- * lateral de condicion sanitaria, barras de nivel de insumo) y deben verse
- * igual en cualquier terminal, sin reinterpretacion tonal.
+ * Los colores por su papel en el campo, no por su tono.
+ *
+ * Las pantallas piden "el color de advertencia" y no "ambar": el dia que el
+ * ambar cambie, cambia aqui y no en veinte sitios. Los nombres se conservan
+ * desde la version anterior del tema para no tocar las veintiocho pantallas de
+ * golpe; lo que cambio son los valores, que ahora salen del sistema de diseño.
+ *
+ * Es deliberadamente plano -- sin modo oscuro propio -- porque hoy la app se
+ * usa de dia en el potrero. El esquema de Material si trae los dos modos, y
+ * cuando toque, estos valores pasan a leerse de ahi.
  */
 object ColoresOperativos {
-    val ok = Color(0xFF1B5E20)
-    val advertencia = Color(0xFFF57F17)
-    val peligro = Color(0xFFC62828)
-    val tinta = Color(0xFF111827)
-    val lienzo = Color(0xFFFFFFFF)
-    val lienzoApoyo = Color(0xFFF8F9FA)
-    val bordeFuerte = Color(0xFF9CA3AF)
-    val bordeSuave = Color(0xFFD1D5DB)
+    /** Accion principal y valores en orden. */
+    val ok = Verde
+
+    /** Condiciona lo que se puede hacer: retiro vigente, insumo bajo minimo. */
+    val advertencia = Ambar
+
+    /** Bloqueado o roto: stock agotado, registro rechazado. */
+    val peligro = Rojo
+
+    /** Texto principal. Nunca negro puro. */
+    val tinta = Tinta
+
+    /**
+     * Texto secundario.
+     *
+     * Existe por primera vez: el tema anterior no tenia un tono secundario y
+     * todo el texto salia con el mismo peso visual, asi que nada era
+     * secundario de verdad. Pasa 7:1 igual que el principal.
+     */
+    val tintaSuave = TintaSuave
+
+    /** Fondo de pantalla. */
+    val lienzo = Fondo
+
+    /** Relleno de tarjeta o contenedor. Es lo que separa, en vez de un borde. */
+    val lienzoApoyo = Contenedor
+
+    /** Un escalon mas de contraste, para una superficie sobre otra. */
+    val lienzoAlto = ContenedorAlto
+
+    /** Fondo de lo seleccionado y de los avisos en verde. */
+    val okContenedor = VerdeContenedor
+    val sobreOkContenedor = SobreVerdeContenedor
+
+    val advertenciaContenedor = AmbarContenedor
+    val sobreAdvertenciaContenedor = SobreAmbarContenedor
+
+    val peligroContenedor = RojoContenedor
+    val sobrePeligroContenedor = SobreRojoContenedor
+
+    /**
+     * Borde de campo de texto. **El unico borde del sistema.**
+     *
+     * Las tarjetas no llevan borde: se separan por el relleno del contenedor y
+     * por el espacio. Un recuadro gris alrededor de todo es de las cosas que
+     * mas envejecen una interfaz.
+     */
+    val bordeCampo = BordeCampo
+
+    @Deprecated(
+        "Las tarjetas ya no llevan borde: se separan por relleno y espacio.",
+        ReplaceWith("ColoresOperativos.bordeCampo")
+    )
+    val bordeSuave = BordeCampo
+
+    @Deprecated(
+        "Las tarjetas ya no llevan borde: se separan por relleno y espacio.",
+        ReplaceWith("ColoresOperativos.bordeCampo")
+    )
+    val bordeFuerte = BordeCampo
 }

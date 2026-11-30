@@ -21,6 +21,7 @@ import com.example.taurus.core.util.redondear
 import com.example.taurus.ui.components.PantallaVacia
 import com.example.taurus.ui.components.IndicadorCarga
 import com.example.taurus.ui.components.TarjetaMetrica
+import com.example.taurus.ui.components.TarjetaTaurus
 
 /**
  * Alimentacion: lo que ha salido del almacen hacia cada potrero.
@@ -63,31 +64,29 @@ fun AlimentacionScreen(
             }
 
             items(uiState.suministros, key = { it.suministro.id }) { item ->
-                Card(modifier = Modifier.fillMaxWidth()) {
-                    Column(modifier = Modifier.padding(16.dp)) {
+                TarjetaTaurus {
+                    Text(
+                        text = item.nombreInsumo,
+                        style = MaterialTheme.typography.titleSmall
+                    )
+                    Text(
+                        text = item.nombrePotrero,
+                        style = MaterialTheme.typography.bodySmall,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant
+                    )
+                    Text(
+                        text = "${item.suministro.fecha.formatoCorto()} - " +
+                            "${item.suministro.cantidad.redondear(1)} ${item.unidad} - " +
+                            item.costo.moneda(),
+                        style = MaterialTheme.typography.bodyMedium,
+                        modifier = Modifier.padding(top = 4.dp)
+                    )
+                    item.suministro.observaciones?.let { nota ->
                         Text(
-                            text = item.nombreInsumo,
-                            style = MaterialTheme.typography.titleSmall
-                        )
-                        Text(
-                            text = item.nombrePotrero,
+                            text = nota,
                             style = MaterialTheme.typography.bodySmall,
                             color = MaterialTheme.colorScheme.onSurfaceVariant
                         )
-                        Text(
-                            text = "${item.suministro.fecha.formatoCorto()} - " +
-                                "${item.suministro.cantidad.redondear(1)} ${item.unidad} - " +
-                                item.costo.moneda(),
-                            style = MaterialTheme.typography.bodyMedium,
-                            modifier = Modifier.padding(top = 4.dp)
-                        )
-                        item.suministro.observaciones?.let { nota ->
-                            Text(
-                                text = nota,
-                                style = MaterialTheme.typography.bodySmall,
-                                color = MaterialTheme.colorScheme.onSurfaceVariant
-                            )
-                        }
                     }
                 }
             }

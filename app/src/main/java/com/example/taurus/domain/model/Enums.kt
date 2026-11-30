@@ -76,6 +76,157 @@ enum class OrigenAnimal(override val valor: String, val etiqueta: String) : Valo
 }
 
 /** `compra.modalidad_precio`, `venta.modalidad_precio` — tipo `modalidad_precio`. */
+/**
+ * Como convierte y como se escribe una unidad de peso.
+ *
+ * Es el MECANISMO, separado del catalogo de unidades que la finca puede elegir
+ * ([UnidadPeso]). La separacion no es decorativa: hoy la app trabaja solo en
+ * kilogramos, cuyo factor es 1, y con un unico factor de 1 la conversion queda
+ * **sin poder probarse** -- multiplicar por uno no demuestra nada. Teniendo la
+ * escala aparte, las pruebas la ejercitan con un factor de verdad, y queda
+ * demostrado que el dia que se agregue una unidad el mecanismo funciona.
+ *
+ * Sin esto, la extensibilidad seria una promesa sin respaldo: el codigo estaria
+ * listo y nadie sabria si sirve hasta el dia que hiciera falta.
+ */
+data class EscalaPeso(
+    /** Como se escribe junto al numero: "kg", "@". */
+    val abreviatura: String,
+    /** Cuantos kilogramos vale una unidad de esta medida. */
+    val enKilogramos: Double,
+    /** Decimales con que se muestra un peso en esta unidad. */
+    val decimales: Int,
+    /**
+     * Decimales con que se muestra una ganancia diaria.
+     *
+     * Van aparte porque una ganancia es mucho mas chica que un peso y el mismo
+     * redondeo la borra: 0,8 kg/dia en una unidad de 11 kg son 0,07, y con dos
+     * decimales el dato se pierde. Cada unidad nueva tiene que elegir el suyo
+     * mirando la magnitud, y eso es criterio, no aritmetica.
+     */
+    val decimalesPorDia: Int
+) {
+    init {
+        require(enKilogramos > 0.0) { "Una unidad de peso vale mas que cero kilogramos" }
+        require(abreviatura.isNotBlank()) { "Una unidad de peso necesita abreviatura" }
+    }
+
+    /** De kilogramos a esta unidad: lo que se muestra. */
+    fun desdeKilogramos(kg: Double): Double = kg / enKilogramos
+
+    /** De esta unidad a kilogramos: lo que se guarda. */
+    fun aKilogramos(valor: Double): Double = valor * enKilogramos
+
+    /**
+     * Un peso guardado en kg, escrito en esta unidad: "340.5 kg", "30.03 @".
+     *
+     * Con `decimales = 0` sale entero, sin el ".0" de arrastre.
+     */
+    fun formatear(pesoKg: Double, decimales: Int = this.decimales): String {
+        val valor = redondear(desdeKilogramos(pesoKg), decimales)
+        val texto = if (decimales == 0) valor.toLong().toString() else valor.toString()
+        return "$texto $abreviatura"
+    }
+
+    /** Una ganancia diaria guardada en kg/dia, escrita en esta unidad. */
+    fun formatearPorDia(kgPorDia: Double): String =
+        "${redondear(desdeKilogramos(kgPorDia), decimalesPorDia)} $abreviatura/dia"
+
+    /** Como rotular un campo que pide un peso: "Peso de ingreso (kg)". */
+    fun rotuloCon(texto: String): String = "$texto ($abreviatura)"
+
+    /**
+     * Lo tecleado por el usuario, llevado a kilogramos para guardar.
+     *
+     * Null -- y no cero -- cuando no es un numero: un cero guardaria un animal
+     * de cero kilos sin avisar.
+     */
+    fun texto(entrada: String): Double? =
+        entrada.replace(',', '.').toDoubleOrNull()?.let { aKilogramos(it) }
+
+    /** Un peso guardado en kg, como texto editable en esta unidad y sin unidad. */
+    fun aTexto(pesoKg: Double, decimales: Int = this.decimales): String =
+        redondear(desdeKilogramos(pesoKg), decimales).let { valor ->
+            if (valor == valor.toLong().toDouble()) valor.toLong().toString() else valor.toString()
+        }
+
+    private companion object {
+        fun redondear(valor: Double, decimales: Int): Double {
+            var factor = 1.0
+            repeat(decimales) { factor *= 10 }
+            return kotlin.math.round(valor * factor) / factor
+        }
+    }
+}
+
+/**
+ * `explotacion.unidad_peso` — tipo `unidad_peso`.
+ *
+ * Catalogo de unidades en que la finca puede decir los pesos. **No cambia como
+ * se guardan**: en la base todo peso esta en kilogramos, siempre, porque el
+ * esquema lo define asi y porque una base que mezcla unidades miente en cuanto
+ * alguien cambia la preferencia. La unidad solo decide como se muestra y como
+ * se interpreta lo que se teclea.
+ *
+ * ## Como agregar una unidad
+ *
+ * **Una linea aqui, y un valor en el tipo `unidad_peso` de PostgreSQL.** Nada
+ * mas: las veintiuna presentaciones y las seis entradas de peso de la app la
+ * siguen solas, porque todas pasan por aqui, y el selector de configuracion
+ * aparece por si mismo en cuanto exista mas de una. En Room no hace falta
+ * migracion: la columna es texto.
+ *
+ * Por ejemplo, la arroba de 25 libras que se usa en Ecuador:
+ *
+ * ```
+ * ARROBA("arroba", "Arrobas", EscalaPeso("@", 11.3398, 2, 3)),
+ * ```
+ *
+ * Lo unico que pide pensar es [EscalaPeso.decimalesPorDia], porque depende de
+ * la magnitud de la unidad y no se deduce del factor.
+ *
+ * ## Lo que no se resuelve agregando una unidad
+ *
+ * El precio sigue siendo **por kilo** en toda la app (`venta_animal.precio_kg`,
+ * `compra.precio_acordado_kg`, la modalidad `por_kilo`). Si alguna vez se
+ * negocia por otra unidad, mostrar el peso en esa unidad y el precio por kilo
+ * pone dos numeros juntos que invitan a multiplicarse mal. Esa parte es trabajo
+ * aparte y hay que hacerla el mismo dia.
+ */
+enum class UnidadPeso(
+    override val valor: String,
+    val etiqueta: String,
+    val escala: EscalaPeso
+) : ValorPersistido {
+
+    KILOGRAMO("kg", "Kilogramos", EscalaPeso("kg", 1.0, 1, 2));
+
+    val abreviatura: String get() = escala.abreviatura
+
+    // Delegaciones: existen para que las pantallas hablen con la unidad y no
+    // tengan que conocer la escala. Al agregar una unidad no se toca nada de
+    // esto.
+    fun desdeKilogramos(kg: Double): Double = escala.desdeKilogramos(kg)
+
+    fun aKilogramos(valor: Double): Double = escala.aKilogramos(valor)
+
+    fun formatear(pesoKg: Double, decimales: Int = escala.decimales): String =
+        escala.formatear(pesoKg, decimales)
+
+    fun formatearPorDia(kgPorDia: Double): String = escala.formatearPorDia(kgPorDia)
+
+    fun rotuloCon(texto: String): String = escala.rotuloCon(texto)
+
+    fun texto(entrada: String): Double? = escala.texto(entrada)
+
+    fun aTexto(pesoKg: Double, decimales: Int = escala.decimales): String =
+        escala.aTexto(pesoKg, decimales)
+
+    companion object {
+        fun desde(valor: String?): UnidadPeso? = entries.firstOrNull { it.valor == valor }
+    }
+}
+
 enum class ModalidadPrecio(override val valor: String, val etiqueta: String) : ValorPersistido {
     POR_ANIMAL("por_animal", "Por animal"),
     POR_KILO("por_kilo", "Por kilo"),
