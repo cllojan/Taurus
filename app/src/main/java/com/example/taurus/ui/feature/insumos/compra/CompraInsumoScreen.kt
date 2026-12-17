@@ -60,14 +60,13 @@ fun CompraInsumoScreen(
             Column(
                 modifier = Modifier
                     .fillMaxWidth()
-                    .background(ColoresOperativos.advertencia)
+                    .background(ColoresOperativos.advertenciaContenedor)
                     .padding(Dimensiones.espacioSM)
             ) {
                 Text(
-                    text = "BAJO MINIMO",
-                    style = MaterialTheme.typography.labelSmall,
-                    fontWeight = FontWeight.Bold,
-                    color = ColoresOperativos.tinta
+                    text = "Bajo mínimo",
+                    style = MaterialTheme.typography.titleLarge,
+                    color = ColoresOperativos.sobreAdvertenciaContenedor
                 )
                 uiState.bajoMinimo.forEach { item ->
                     Text(
@@ -94,8 +93,8 @@ fun CompraInsumoScreen(
         )
 
         Text(
-            text = "PRODUCTOS",
-            style = MaterialTheme.typography.labelSmall,
+            text = "Productos",
+            style = MaterialTheme.typography.titleLarge,
             color = ColoresOperativos.tinta,
             modifier = Modifier.padding(top = Dimensiones.espacioSM)
         )

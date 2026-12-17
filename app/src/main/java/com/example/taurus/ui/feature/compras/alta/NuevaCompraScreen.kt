@@ -29,6 +29,7 @@ import com.example.taurus.ui.theme.ColoresOperativos
 import com.example.taurus.ui.theme.Dimensiones
 import com.example.taurus.ui.theme.FormaCapsula
 import com.example.taurus.ui.theme.FormaTarjeta
+import com.example.taurus.ui.theme.TipografiaTaurus
 
 /**
  * Paso 1 de la compra: los datos que comparten todos los animales del lote.
@@ -221,9 +222,9 @@ private fun BotonContador(texto: String, onClick: () -> Unit) {
 @Composable
 private fun EtiquetaGrupo(texto: String) {
     Text(
-        text = texto.uppercase(),
-        style = MaterialTheme.typography.labelSmall,
-        color = ColoresOperativos.tinta,
+        text = texto,
+        style = TipografiaTaurus.rotuloDato,
+        color = ColoresOperativos.tintaSuave,
         modifier = Modifier.padding(top = Dimensiones.espacioXS)
     )
 }

@@ -61,8 +61,8 @@ fun RegistroBajaScreen(
         )
 
         Text(
-            text = "MOTIVO",
-            style = MaterialTheme.typography.labelSmall,
+            text = "Motivo de la baja",
+            style = MaterialTheme.typography.titleLarge,
             color = ColoresOperativos.tinta,
             modifier = Modifier.padding(top = Dimensiones.espacioXS)
         )

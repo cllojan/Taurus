@@ -95,8 +95,8 @@ fun RegistroTratamientoScreen(
         )
 
         Text(
-            text = "PRODUCTOS APLICADOS",
-            style = MaterialTheme.typography.labelSmall,
+            text = "Productos aplicados",
+            style = MaterialTheme.typography.titleLarge,
             color = ColoresOperativos.tinta,
             modifier = Modifier.padding(top = Dimensiones.espacioSM)
         )

@@ -25,6 +25,7 @@ import com.example.taurus.ui.components.FilaDato
 import com.example.taurus.ui.components.IndicadorCarga
 import com.example.taurus.ui.components.NivelEstado
 import com.example.taurus.ui.components.PantallaVacia
+import com.example.taurus.ui.components.FranjaCondicion
 import com.example.taurus.ui.theme.ColoresOperativos
 import com.example.taurus.ui.theme.Dimensiones
 import com.example.taurus.ui.theme.FormaTarjeta
@@ -84,18 +85,17 @@ fun ComprasScreen(
 
 @Composable
 private fun FranjaPendientes(cantidad: Int) {
-    Text(
-        text = if (cantidad == 1) {
-            "1 LOTE SIN TERMINAR DE CAPTURAR"
+    // Relleno del contenedor ambar y su tinta, no ambar solido con texto casi
+    // negro encima: eso no llegaba al contraste minimo, y encima iba en
+    // mayuscula sostenida, que el sistema de diseño prohibe.
+    FranjaCondicion(
+        texto = if (cantidad == 1) {
+            "1 lote sin terminar de capturar"
         } else {
-            "$cantidad LOTES SIN TERMINAR DE CAPTURAR"
+            "$cantidad lotes sin terminar de capturar"
         },
-        style = MaterialTheme.typography.labelSmall,
-        color = ColoresOperativos.tinta,
-        modifier = Modifier
-            .fillMaxWidth()
-            .background(ColoresOperativos.advertencia)
-            .padding(Dimensiones.espacioSM)
+        nivel = NivelEstado.ADVERTENCIA,
+        detalle = "Les faltan los pesos y los precios de cada animal"
     )
 }
 

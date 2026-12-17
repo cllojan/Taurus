@@ -61,7 +61,7 @@ fun TarjetaMetrica(
     }
 }
 
-@Preview(widthDp = 390, backgroundColor = 0xFFFAFAF9, showBackground = true)
+@Preview(widthDp = 390, backgroundColor = 0xFFFAF9F6, showBackground = true)
 @Composable
 private fun VistaTarjetasMetrica() {
     TaurusTheme {

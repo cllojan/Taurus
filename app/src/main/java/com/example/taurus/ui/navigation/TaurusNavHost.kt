@@ -1,16 +1,5 @@
 package com.example.taurus.ui.navigation
 
-import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.filled.Build
-import androidx.compose.material.icons.filled.Create
-import androidx.compose.material.icons.filled.DateRange
-import androidx.compose.material.icons.filled.Delete
-import androidx.compose.material.icons.filled.Favorite
-import androidx.compose.material.icons.filled.Person
-import androidx.compose.material.icons.filled.Place
-import androidx.compose.material.icons.filled.ShoppingCart
-import androidx.compose.material.icons.filled.Settings
-import androidx.compose.material.icons.filled.Star
 import androidx.compose.material3.SnackbarHostState
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
@@ -34,6 +23,8 @@ import com.example.taurus.ui.feature.animales.detalle.DetalleAnimalScreen
 import com.example.taurus.ui.feature.animales.detalle.DetalleAnimalViewModel
 import com.example.taurus.ui.feature.animales.editar.EditarAnimalScreen
 import com.example.taurus.ui.feature.animales.editar.EditarAnimalViewModel
+import com.example.taurus.ui.components.AccesoBento
+import com.example.taurus.ui.theme.IconosTaurus
 import com.example.taurus.ui.feature.animales.lista.AnimalesScreen
 import com.example.taurus.ui.feature.animales.lista.AnimalesViewModel
 import com.example.taurus.ui.feature.compras.alta.NuevaCompraScreen
@@ -104,7 +95,35 @@ fun TaurusNavHost(
                 factory = DashboardViewModel.fabrica(container)
             )
             val uiState by viewModel.uiState.collectAsStateWithLifecycle()
-            DashboardScreen(uiState = uiState)
+
+            // Los seis accesos de la rejilla bento. Se arman aqui y no dentro
+            // de la pantalla porque navegar es cosa del grafo: el tablero no
+            // sabe que rutas existen, solo pinta lo que se le pasa.
+            DashboardScreen(
+                uiState = uiState,
+                accesos = listOf(
+                    AccesoBento("Animales", IconosTaurus.animales) {
+                        navController.navigate(Rutas.ANIMALES)
+                    },
+                    AccesoBento("Pesaje", IconosTaurus.pesaje) {
+                        navController.navigate(Rutas.REGISTRO_PESAJE)
+                    },
+                    AccesoBento("Mover", IconosTaurus.mover) {
+                        navController.navigate(Rutas.MOVER_ANIMALES)
+                    },
+                    AccesoBento("Sanidad", IconosTaurus.sanidad) {
+                        navController.navigate(Rutas.REGISTRO_TRATAMIENTO)
+                    },
+                    AccesoBento("Insumos", IconosTaurus.insumos) {
+                        navController.navigate(Rutas.INSUMOS)
+                    },
+                    AccesoBento("Compra y venta", IconosTaurus.dinero) {
+                        navController.navigate(Rutas.COMPRAS)
+                    }
+                ),
+                onEnRetiro = { navController.navigate(Rutas.SANIDAD) },
+                onInsumosBajoMinimo = { navController.navigate(Rutas.INSUMOS) }
+            )
         }
 
         composable(Rutas.ANIMALES) {
@@ -582,85 +601,85 @@ private fun opcionesDeMas(): List<OpcionMas> = listOf(
     OpcionMas(
         titulo = "Comprar insumos",
         descripcion = "Reponer bodega y sumar al inventario",
-        icono = Icons.Default.ShoppingCart,
+        icono = IconosTaurus.insumos,
         ruta = Rutas.COMPRA_INSUMO
     ),
     OpcionMas(
         titulo = "Evento de manejo",
         descripcion = "Marcaje, revision, cambio de arete",
-        icono = Icons.Default.Create,
+        icono = IconosTaurus.editar,
         ruta = Rutas.REGISTRO_EVENTO
     ),
     OpcionMas(
         titulo = "Dar de baja",
         descripcion = "Muerte, robo o descarte de un animal",
-        icono = Icons.Default.Delete,
+        icono = IconosTaurus.eliminar,
         ruta = Rutas.REGISTRO_BAJA
     ),
     OpcionMas(
         titulo = "Configuración",
         descripcion = "Peso meta y unidad de peso",
-        icono = Icons.Default.Settings,
+        icono = IconosTaurus.ajustes,
         ruta = Rutas.CONFIGURACION
     ),
     OpcionMas(
         titulo = "Costos y rentabilidad",
         descripcion = "Cuánto lleva puesto cada animal y qué dejó lo vendido",
-        icono = Icons.Default.Star,
+        icono = IconosTaurus.alza,
         ruta = Rutas.RENTABILIDAD
     ),
     OpcionMas(
         titulo = "Gastos generales",
         descripcion = "Jornales, mantenimiento y transporte",
-        icono = Icons.Default.Build,
+        icono = IconosTaurus.dinero,
         ruta = Rutas.COSTOS
     ),
     OpcionMas(
         titulo = "Nueva venta",
         descripcion = "Vender un grupo de animales a un cliente",
-        icono = Icons.Default.ShoppingCart,
+        icono = IconosTaurus.venta,
         ruta = Rutas.NUEVA_VENTA
     ),
     OpcionMas(
         titulo = "Clientes",
         descripcion = "A quien se le venden los animales",
-        icono = Icons.Default.Person,
+        icono = IconosTaurus.gente,
         ruta = Rutas.NUEVO_CLIENTE
     ),
     OpcionMas(
         titulo = "Mover animales",
         descripcion = "Rotar un grupo completo de potrero",
-        icono = Icons.Default.Place,
+        icono = IconosTaurus.mover,
         ruta = Rutas.MOVER_ANIMALES
     ),
     OpcionMas(
         titulo = "Compras",
         descripcion = "Lotes comprados y los que faltan capturar",
-        icono = Icons.Default.ShoppingCart,
+        icono = IconosTaurus.compra,
         ruta = Rutas.COMPRAS
     ),
     OpcionMas(
         titulo = "Proveedores",
         descripcion = "A quien se le compran animales e insumos",
-        icono = Icons.Default.Person,
+        icono = IconosTaurus.proveedor,
         ruta = Rutas.NUEVO_PROVEEDOR
     ),
     OpcionMas(
         titulo = "Pesajes",
         descripcion = "Báscula, cinta y ganancia diaria",
-        icono = Icons.Default.DateRange,
+        icono = IconosTaurus.pesaje,
         ruta = Rutas.PESAJES
     ),
     OpcionMas(
         titulo = "Sanidad",
         descripcion = "Tratamientos y días de retiro",
-        icono = Icons.Default.Favorite,
+        icono = IconosTaurus.sanidad,
         ruta = Rutas.SANIDAD
     ),
     OpcionMas(
         titulo = "Alimentación",
         descripcion = "Entregas de alimento por potrero",
-        icono = Icons.Default.ShoppingCart,
+        icono = IconosTaurus.alimentacion,
         ruta = Rutas.ALIMENTACION
     )
 )

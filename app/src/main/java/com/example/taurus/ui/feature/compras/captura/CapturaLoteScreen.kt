@@ -37,6 +37,7 @@ import com.example.taurus.ui.components.TecladoNumerico
 import com.example.taurus.ui.theme.ColoresOperativos
 import com.example.taurus.ui.theme.Dimensiones
 import com.example.taurus.ui.theme.FormaTarjeta
+import com.example.taurus.ui.theme.TipografiaTaurus
 
 /**
  * Paso 2 de la compra: captura rapida de pesos y precios del lote.
@@ -219,9 +220,9 @@ private fun SelectorPotrero(
         // Engorde en vez de uno de Desarrollo es pasar el animal a engorde.
         potreros.groupBy { it.nombreFinca }.forEach { (finca, deLaFinca) ->
             Text(
-                text = finca.uppercase(),
-                style = MaterialTheme.typography.labelSmall,
-                color = ColoresOperativos.tinta
+                text = finca,
+                style = TipografiaTaurus.rotuloDato,
+                color = ColoresOperativos.tintaSuave
             )
             deLaFinca.chunked(2).forEach { pareja ->
                 Row(horizontalArrangement = Arrangement.spacedBy(Dimensiones.espacioXS)) {
@@ -257,7 +258,7 @@ private fun FranjaLote(
             .padding(Dimensiones.margen)
     ) {
         Text(
-            text = proveedor.uppercase(),
+            text = proveedor,
             style = MaterialTheme.typography.labelSmall,
             color = ColoresOperativos.tinta
         )
@@ -315,7 +316,7 @@ private fun FilaCaptura(
             text = valor.ifBlank { "—" },
             fontSize = if (valorGrande) 22.sp else 16.sp,
             fontWeight = FontWeight.Bold,
-            color = if (valor.isBlank()) ColoresOperativos.bordeFuerte else ColoresOperativos.tinta
+            color = if (valor.isBlank()) ColoresOperativos.tintaSuave else ColoresOperativos.tinta
         )
         Text(
             text = " $unidad",

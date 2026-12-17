@@ -21,6 +21,7 @@ import com.example.taurus.ui.components.IndicadorCarga
 import com.example.taurus.ui.components.SelectorTaurus
 import com.example.taurus.ui.theme.ColoresOperativos
 import com.example.taurus.ui.theme.Dimensiones
+import com.example.taurus.ui.theme.TipografiaTaurus
 import java.time.format.DateTimeFormatter
 
 /**
@@ -58,9 +59,9 @@ fun CostosScreen(
                 .padding(Dimensiones.margen)
         ) {
             Text(
-                text = "GASTADO ESTE MES",
-                style = MaterialTheme.typography.labelSmall,
-                color = ColoresOperativos.tinta
+                text = "Gastado este mes",
+                style = TipografiaTaurus.rotuloDato,
+                color = ColoresOperativos.tintaSuave
             )
             Text(
                 text = "$${"%.2f".format(uiState.totalDelMes)}",
@@ -124,8 +125,8 @@ fun CostosScreen(
             if (uiState.costos.isNotEmpty()) {
                 item {
                     Text(
-                        text = "HISTORIAL",
-                        style = MaterialTheme.typography.labelSmall,
+                        text = "Historial",
+                        style = MaterialTheme.typography.titleLarge,
                         color = ColoresOperativos.tinta,
                         modifier = Modifier.padding(top = Dimensiones.espacioMD)
                     )

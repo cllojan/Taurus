@@ -1,7 +1,6 @@
 package com.example.taurus.ui.feature.insumos
 
 import androidx.compose.foundation.background
-import androidx.compose.foundation.border
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
@@ -12,22 +11,23 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.Tab
-import androidx.compose.material3.TabRow
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.text.style.TextOverflow
-import androidx.compose.ui.unit.dp
 import com.example.taurus.core.util.redondear
 import com.example.taurus.domain.usecase.inventario.InsumoConStock
 import com.example.taurus.ui.components.BarraNivel
+import com.example.taurus.ui.components.ConmutadorSegmentado
 import com.example.taurus.ui.components.EtiquetaEstado
 import com.example.taurus.ui.components.IndicadorCarga
 import com.example.taurus.ui.components.NivelEstado
 import com.example.taurus.ui.components.PantallaVacia
+import com.example.taurus.ui.components.contenedor
+import com.example.taurus.ui.components.tinta
 import com.example.taurus.ui.theme.ColoresOperativos
 import com.example.taurus.ui.theme.Dimensiones
 import com.example.taurus.ui.theme.FormaTarjeta
@@ -39,6 +39,11 @@ import com.example.taurus.ui.theme.TipografiaTaurus
  * La cifra manda sobre el grafico: la existencia va grande a la derecha y la
  * barra solo sirve para ver de lejos si el producto esta por encima o por
  * debajo de su minimo.
+ *
+ * **La fila entera se tiñe cuando el insumo esta bajo minimo.** Es la unica
+ * pantalla de la app donde pasa eso, y tiene su motivo: aqui el estado no es un
+ * atributo del registro sino la razon de mirarlo. Una etiqueta pequeña en una
+ * fila entre quince se pierde; una fila roja entre quince blancas, no.
  */
 @Composable
 fun InsumosScreen(
@@ -46,21 +51,24 @@ fun InsumosScreen(
     onFamiliaCambiada: (FamiliaInsumo) -> Unit,
     modifier: Modifier = Modifier
 ) {
-    Column(modifier = modifier.fillMaxSize()) {
-        TabRow(selectedTabIndex = uiState.familia.ordinal) {
-            FamiliaInsumo.entries.forEach { familia ->
-                Tab(
-                    selected = familia == uiState.familia,
-                    onClick = { onFamiliaCambiada(familia) },
-                    text = {
-                        Text(
-                            text = familia.titulo,
-                            style = MaterialTheme.typography.labelLarge
-                        )
-                    }
-                )
-            }
-        }
+    Column(
+        modifier = modifier.fillMaxSize(),
+        verticalArrangement = Arrangement.spacedBy(Dimensiones.espacioLG)
+    ) {
+        // Conmutador y no pestañas de Material: son dos opciones de las que no
+        // se sale, y la capsula verde dice cual esta activa sin depender de una
+        // raya de 3dp debajo del texto.
+        ConmutadorSegmentado(
+            opciones = FamiliaInsumo.entries.toList(),
+            seleccionada = uiState.familia,
+            onSeleccionar = onFamiliaCambiada,
+            etiquetaDe = { it.titulo },
+            modifier = Modifier.padding(
+                start = Dimensiones.margen,
+                end = Dimensiones.margen,
+                top = Dimensiones.espacioLG
+            )
+        )
 
         when {
             uiState.cargando -> IndicadorCarga()
@@ -72,22 +80,13 @@ fun InsumosScreen(
 
             else -> LazyColumn(
                 modifier = Modifier.fillMaxSize(),
-                contentPadding = PaddingValues(Dimensiones.margen),
-                verticalArrangement = Arrangement.spacedBy(Dimensiones.espacioSM)
+                contentPadding = PaddingValues(
+                    start = Dimensiones.margen,
+                    end = Dimensiones.margen,
+                    bottom = Dimensiones.zonaPulgar
+                ),
+                verticalArrangement = Arrangement.spacedBy(Dimensiones.medianil)
             ) {
-                if (uiState.bajoMinimo > 0) {
-                    item {
-                        EtiquetaEstado(
-                            texto = if (uiState.bajoMinimo == 1) {
-                                "1 insumo bajo mínimo"
-                            } else {
-                                "${uiState.bajoMinimo} insumos bajo mínimo"
-                            },
-                            nivel = NivelEstado.PELIGRO
-                        )
-                    }
-                }
-
                 items(uiState.visibles, key = { it.insumo.id }) { insumo ->
                     FilaInsumo(insumo)
                 }
@@ -103,75 +102,76 @@ private fun FilaInsumo(item: InsumoConStock) {
         item.cercaDelMinimo -> NivelEstado.ADVERTENCIA
         else -> NivelEstado.OK
     }
-    val forma = MaterialTheme.shapes.large
+
+    // Solo el bajo minimo tiñe la fila. El "por reponer" se queda en el tono
+    // normal y lo dice su cifra en ambar: si el ambar tambien pintara la fila,
+    // en un almacen real media lista saldria de color y el rojo dejaria de
+    // significar nada.
+    val fondo = if (item.bajoMinimo) nivel.contenedor else ColoresOperativos.lienzoApoyo
+    val tinta = if (item.bajoMinimo) nivel.tinta else ColoresOperativos.tinta
+    val tintaSuave = if (item.bajoMinimo) nivel.tinta else ColoresOperativos.tintaSuave
+    val tintaCifra: Color = when {
+        item.bajoMinimo -> nivel.tinta
+        item.cercaDelMinimo -> ColoresOperativos.advertencia
+        else -> ColoresOperativos.tinta
+    }
 
     Column(
         modifier = Modifier
             .fillMaxWidth()
-            .clip(forma)
-            .background(ColoresOperativos.lienzo)
-            .background(ColoresOperativos.lienzoApoyo, forma)
-            .padding(Dimensiones.espacioSM)
+            .clip(FormaTarjeta)
+            .background(fondo)
+            .padding(Dimensiones.espacioLG),
+        verticalArrangement = Arrangement.spacedBy(Dimensiones.espacioMD)
     ) {
-        Row(verticalAlignment = Alignment.CenterVertically) {
-            Column(modifier = Modifier.weight(1f)) {
+        Row(verticalAlignment = Alignment.Top) {
+            Column(
+                modifier = Modifier.weight(1f),
+                verticalArrangement = Arrangement.spacedBy(Dimensiones.espacioXS)
+            ) {
+                Row(
+                    verticalAlignment = Alignment.CenterVertically,
+                    horizontalArrangement = Arrangement.spacedBy(Dimensiones.espacioSM)
+                ) {
+                    Text(
+                        text = item.nombre,
+                        style = MaterialTheme.typography.titleLarge,
+                        color = tinta,
+                        maxLines = 1,
+                        overflow = TextOverflow.Ellipsis
+                    )
+                    if (item.bajoMinimo) {
+                        EtiquetaEstado(texto = "Bajo mínimo", nivel = NivelEstado.PELIGRO)
+                    } else if (item.cercaDelMinimo) {
+                        EtiquetaEstado(texto = "Por reponer", nivel = NivelEstado.ADVERTENCIA)
+                    }
+                }
                 Text(
-                    text = item.nombre,
-                    style = MaterialTheme.typography.titleMedium,
-                    color = ColoresOperativos.tinta,
-                    maxLines = 1,
-                    overflow = TextOverflow.Ellipsis
-                )
-                Text(
-                    text = item.insumo.principioActivo
-                        ?: item.insumo.presentacion
-                        ?: item.tipo?.nombre
-                        ?: "Sin principio activo",
-                    style = MaterialTheme.typography.labelSmall,
-                    color = ColoresOperativos.bordeFuerte,
+                    text = detalleDe(item),
+                    style = MaterialTheme.typography.bodySmall,
+                    color = tintaSuave,
                     maxLines = 1,
                     overflow = TextOverflow.Ellipsis
                 )
             }
-            Row(verticalAlignment = Alignment.Bottom) {
-                Text(
-                    text = item.stock.redondear(1).toString(),
-                    style = TipografiaTaurus.identificador,
-                    color = ColoresOperativos.tinta
-                )
-                Text(
-                    text = " " + item.unidad,
-                    style = MaterialTheme.typography.labelMedium,
-                    color = ColoresOperativos.tinta
-                )
-            }
-        }
-
-        BarraNivel(
-            proporcion = item.proporcion,
-            nivel = nivel,
-            modifier = Modifier.padding(top = Dimensiones.espacioXS)
-        )
-
-        Row(
-            modifier = Modifier
-                .fillMaxWidth()
-                .padding(top = 6.dp),
-            horizontalArrangement = Arrangement.SpaceBetween,
-            verticalAlignment = Alignment.CenterVertically
-        ) {
             Text(
-                text = item.insumo.stockMinimo
-                    ?.let { "Mínimo " + it.redondear(1) + " " + item.unidad }
-                    ?: "Sin mínimo definido",
-                style = MaterialTheme.typography.labelSmall,
-                color = ColoresOperativos.bordeFuerte
+                text = "${item.stock.redondear(1)} ${item.unidad}",
+                style = MaterialTheme.typography.titleLarge,
+                color = tintaCifra
             )
-            if (item.bajoMinimo) {
-                EtiquetaEstado(texto = "Bajo mínimo", nivel = NivelEstado.PELIGRO)
-            } else if (item.cercaDelMinimo) {
-                EtiquetaEstado(texto = "Por reponer", nivel = NivelEstado.ADVERTENCIA)
-            }
         }
+
+        BarraNivel(proporcion = item.proporcion, nivel = nivel)
     }
+}
+
+/** "Ivermectina · Mínimo 250 ml", en una linea. */
+private fun detalleDe(item: InsumoConStock): String {
+    val que = item.insumo.principioActivo
+        ?: item.insumo.presentacion
+        ?: item.tipo?.nombre
+    val minimo = item.insumo.stockMinimo
+        ?.let { "Mínimo " + it.redondear(1) + " " + item.unidad }
+        ?: "Sin mínimo definido"
+    return listOfNotNull(que, minimo).joinToString(" · ")
 }

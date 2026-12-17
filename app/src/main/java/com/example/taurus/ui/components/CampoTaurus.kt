@@ -1,5 +1,6 @@
 package com.example.taurus.ui.components
 
+import androidx.annotation.DrawableRes
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.interaction.MutableInteractionSource
@@ -14,9 +15,6 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.text.BasicTextField
 import androidx.compose.foundation.text.KeyboardOptions
-import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.filled.Search
-import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -41,6 +39,7 @@ import androidx.compose.foundation.clickable
 import androidx.compose.foundation.shape.RoundedCornerShape
 import com.example.taurus.ui.theme.ColoresOperativos
 import com.example.taurus.ui.theme.Dimensiones
+import com.example.taurus.ui.theme.IconosTaurus
 import com.example.taurus.ui.theme.FormaCampo
 import com.example.taurus.ui.theme.TaurusTheme
 import com.example.taurus.ui.theme.TipografiaTaurus
@@ -209,7 +208,7 @@ fun BarraBusquedaTaurus(
     modifier: Modifier = Modifier,
     marcador: String = "Buscar por arete, código o apodo",
     onEscanear: (() -> Unit)? = null,
-    icono: ImageVector = Icons.Filled.Search
+    @DrawableRes icono: Int = IconosTaurus.buscar
 ) {
     Row(
         modifier = modifier.fillMaxWidth(),
@@ -226,18 +225,18 @@ fun BarraBusquedaTaurus(
             verticalAlignment = Alignment.CenterVertically,
             horizontalArrangement = Arrangement.spacedBy(Dimensiones.espacioXS)
         ) {
-            Icon(
-                imageVector = icono,
+            IconoTaurus(
+                icono = icono,
                 contentDescription = null,
-                tint = ColoresOperativos.tinta,
-                modifier = Modifier.size(28.dp)
+                tinte = ColoresOperativos.tinta,
+                lado = 28.dp
             )
             Box(modifier = Modifier.weight(1f), contentAlignment = Alignment.CenterStart) {
                 if (texto.isEmpty()) {
                     Text(
                         text = marcador,
                         style = TipografiaTaurus.entrada,
-                        color = ColoresOperativos.bordeFuerte,
+                        color = ColoresOperativos.tintaSuave,
                         maxLines = 1
                     )
                 }

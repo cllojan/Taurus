@@ -12,9 +12,6 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.selection.toggleable
 import androidx.compose.foundation.shape.RoundedCornerShape
-import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.filled.Check
-import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -27,6 +24,7 @@ import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import com.example.taurus.ui.theme.ColoresOperativos
 import com.example.taurus.ui.theme.Dimensiones
+import com.example.taurus.ui.theme.IconosTaurus
 import com.example.taurus.ui.theme.TaurusTheme
 import com.example.taurus.ui.theme.TipografiaTaurus
 
@@ -53,7 +51,7 @@ fun FilaSeleccionable(
     nivelEtiqueta: NivelEstado = NivelEstado.ADVERTENCIA,
     avatar: Boolean = true
 ) {
-    val tinta = if (bloqueado) ColoresOperativos.bordeFuerte else ColoresOperativos.tinta
+    val tinta = if (bloqueado) ColoresOperativos.tintaSuave else ColoresOperativos.tinta
     Row(
         modifier = modifier
             .fillMaxWidth()
@@ -118,7 +116,7 @@ fun CasillaTaurus(
     bloqueada: Boolean = false
 ) {
     val forma = RoundedCornerShape(2.dp)
-    val borde = if (bloqueada) ColoresOperativos.bordeSuave else ColoresOperativos.tinta
+    val borde = if (bloqueada) ColoresOperativos.tintaSuave else ColoresOperativos.tinta
     Box(
         modifier = modifier
             .size(Dimensiones.controlLado)
@@ -139,11 +137,11 @@ fun CasillaTaurus(
         contentAlignment = Alignment.Center
     ) {
         if (marcada && !bloqueada) {
-            Icon(
-                imageVector = Icons.Filled.Check,
+            IconoTaurus(
+                icono = IconosTaurus.marca,
                 contentDescription = null,
-                tint = Color.White,
-                modifier = Modifier.size(22.dp)
+                tinte = ColoresOperativos.sobreOk,
+                lado = 22.dp
             )
         }
     }

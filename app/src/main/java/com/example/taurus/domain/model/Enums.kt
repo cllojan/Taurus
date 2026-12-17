@@ -244,10 +244,22 @@ enum class ModalidadPrecio(override val valor: String, val etiqueta: String) : V
  * que metodo se midio permite comparar despues la estimacion contra el peso
  * real en vez de tener que descartar el historial.
  */
-enum class MetodoPeso(override val valor: String, val etiqueta: String) : ValorPersistido {
-    OJO("ojo", "A ojo"),
-    CINTA("cinta", "Cinta bovinometrica"),
-    BASCULA("bascula", "Bascula");
+enum class MetodoPeso(
+    override val valor: String,
+    val etiqueta: String,
+    /**
+     * El rotulo de una sola palabra, para el conmutador de la pantalla de
+     * pesaje: tres opciones en el ancho de un telefono no admiten "Cinta
+     * bovinométrica" sin partir el texto.
+     */
+    val etiquetaCorta: String
+) : ValorPersistido {
+    // El orden es el del tipo `metodo_peso` de PostgreSQL, y no el que
+    // conviene a la pantalla. Es un contrato con el esquema, no una
+    // preferencia: la pantalla de pesaje los ordena a su gusto en su lista.
+    OJO("ojo", "A ojo", "Ojo"),
+    CINTA("cinta", "Cinta bovinométrica", "Cinta"),
+    BASCULA("bascula", "Báscula", "Báscula");
 
     companion object {
         fun desde(valor: String?): MetodoPeso? = entries.firstOrNull { it.valor == valor }

@@ -19,6 +19,7 @@ import com.example.taurus.ui.components.IndicadorCarga
 import com.example.taurus.ui.components.PantallaFormulario
 import com.example.taurus.ui.theme.ColoresOperativos
 import com.example.taurus.ui.theme.Dimensiones
+import com.example.taurus.ui.theme.TipografiaTaurus
 
 /**
  * Configuracion de la explotacion: peso meta y unidad de peso.
@@ -48,8 +49,8 @@ fun ConfiguracionScreen(
         // --- Unidad de peso ---
 
         Text(
-            text = "CÓMO SE DICEN LOS PESOS",
-            style = MaterialTheme.typography.labelSmall,
+            text = "Cómo se dicen los pesos",
+            style = MaterialTheme.typography.titleLarge,
             color = ColoresOperativos.tinta
         )
         // Con una sola unidad no hay nada que elegir y el selector no se dibuja.
@@ -93,9 +94,9 @@ fun ConfiguracionScreen(
                 .padding(Dimensiones.espacioSM)
         ) {
             Text(
-                text = "PESO META DE LA EXPLOTACIÓN",
-                style = MaterialTheme.typography.labelSmall,
-                color = ColoresOperativos.tinta
+                text = "Peso meta de la explotación",
+                style = TipografiaTaurus.rotuloDato,
+                color = ColoresOperativos.tintaSuave
             )
             Text(
                 text = uiState.metaFormateada ?: "Sin definir",

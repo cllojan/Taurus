@@ -1,7 +1,7 @@
 package com.example.taurus.ui.components
 
+import androidx.annotation.DrawableRes
 import androidx.compose.foundation.background
-import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -25,6 +25,7 @@ import androidx.compose.ui.unit.dp
 import com.example.taurus.ui.theme.ColoresOperativos
 import com.example.taurus.ui.theme.Dimensiones
 import com.example.taurus.ui.theme.FormaTecla
+import com.example.taurus.ui.theme.IconosTaurus
 import com.example.taurus.ui.theme.TaurusTheme
 import com.example.taurus.ui.theme.TipografiaTaurus
 
@@ -58,20 +59,24 @@ fun VisorBalanza(
             Text(
                 text = valor.ifEmpty { "0" },
                 style = TipografiaTaurus.balanza,
-                color = if (valor.isEmpty()) ColoresOperativos.bordeFuerte else ColoresOperativos.tinta
+                color = if (valor.isEmpty()) {
+                    ColoresOperativos.tintaSuave
+                } else {
+                    ColoresOperativos.tinta
+                }
             )
             Text(
                 text = " " + unidad,
-                style = MaterialTheme.typography.headlineMedium,
-                color = ColoresOperativos.tinta,
+                style = MaterialTheme.typography.headlineLarge,
+                color = ColoresOperativos.tintaSuave,
                 modifier = Modifier.padding(bottom = 8.dp)
             )
         }
         if (referencia != null) {
             Text(
                 text = referencia,
-                style = MaterialTheme.typography.bodyMedium,
-                color = ColoresOperativos.tinta,
+                style = MaterialTheme.typography.bodySmall,
+                color = ColoresOperativos.tintaSuave,
                 textAlign = TextAlign.Center
             )
         }
@@ -116,11 +121,12 @@ fun TecladoNumerico(
             if (conDecimal) {
                 Tecla(texto = ".", onClick = { onDigito('.') })
             } else {
-                Tecla(texto = "", onClick = {}, habilitada = false)
+                Tecla(texto = null, onClick = {}, habilitada = false)
             }
             Tecla(texto = "0", onClick = { onDigito('0') })
             Tecla(
-                texto = "←",
+                texto = null,
+                icono = IconosTaurus.borrar,
                 onClick = onBorrar,
                 descripcion = "Borrar último dígito",
                 fondo = ColoresOperativos.lienzoAlto
@@ -130,7 +136,7 @@ fun TecladoNumerico(
             BotonTactico(
                 texto = textoAccion,
                 onClick = onTeclaAccion,
-                modifier = androidx.compose.ui.Modifier.fillMaxWidth(),
+                modifier = Modifier.fillMaxWidth(),
                 estilo = EstiloBoton.SECUNDARIO
             )
         }
@@ -139,8 +145,9 @@ fun TecladoNumerico(
 
 @Composable
 private fun RowScope.Tecla(
-    texto: String,
+    texto: String?,
     onClick: () -> Unit,
+    @DrawableRes icono: Int? = null,
     descripcion: String? = null,
     habilitada: Boolean = true,
     fondo: Color = ColoresOperativos.lienzoApoyo
@@ -156,15 +163,23 @@ private fun RowScope.Tecla(
             .semantics { if (descripcion != null) contentDescription = descripcion },
         contentAlignment = Alignment.Center
     ) {
-        Text(
-            text = texto,
-            style = TipografiaTaurus.tecla,
-            color = ColoresOperativos.tinta
-        )
+        if (icono != null) {
+            IconoTaurus(
+                icono = icono,
+                contentDescription = null,
+                tinte = ColoresOperativos.tinta
+            )
+        } else if (texto != null) {
+            Text(
+                text = texto,
+                style = TipografiaTaurus.tecla,
+                color = ColoresOperativos.tinta
+            )
+        }
     }
 }
 
-@Preview(widthDp = 390, backgroundColor = 0xFFFFFFFF, showBackground = true)
+@Preview(widthDp = 412, backgroundColor = 0xFFFAF9F6, showBackground = true)
 @Composable
 private fun VistaTeclado() {
     TaurusTheme {

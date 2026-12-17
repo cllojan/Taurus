@@ -16,6 +16,7 @@ import com.example.taurus.ui.components.SelectorFecha
 import com.example.taurus.ui.components.SelectorTaurus
 import com.example.taurus.ui.theme.ColoresOperativos
 import com.example.taurus.ui.theme.Dimensiones
+import com.example.taurus.ui.theme.TipografiaTaurus
 
 /**
  * Alta de animal.
@@ -132,9 +133,9 @@ fun NuevoAnimalScreen(
 @Composable
 private fun GrupoChips(rotulo: String, contenido: @Composable () -> Unit) {
     Text(
-        text = rotulo.uppercase(),
-        style = MaterialTheme.typography.labelSmall,
-        color = ColoresOperativos.tinta
+        text = rotulo,
+        style = TipografiaTaurus.rotuloDato,
+        color = ColoresOperativos.tintaSuave
     )
     Row(horizontalArrangement = Arrangement.spacedBy(Dimensiones.espacioXS)) {
         contenido()

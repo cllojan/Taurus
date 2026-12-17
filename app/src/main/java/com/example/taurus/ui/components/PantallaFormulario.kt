@@ -9,12 +9,11 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
-import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.filled.Check
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
 import com.example.taurus.ui.theme.ColoresOperativos
 import com.example.taurus.ui.theme.Dimensiones
+import com.example.taurus.ui.theme.IconosTaurus
 
 /**
  * Armazon de los formularios de alta: campos que se desplazan y accion
@@ -51,7 +50,7 @@ fun PantallaFormulario(
                 texto = textoAccion,
                 onClick = onAccion,
                 modifier = Modifier.fillMaxWidth(),
-                icono = Icons.Filled.Check,
+                icono = IconosTaurus.marca,
                 habilitado = habilitado
             )
         }

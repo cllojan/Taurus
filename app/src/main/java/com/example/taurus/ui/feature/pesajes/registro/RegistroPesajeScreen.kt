@@ -3,18 +3,16 @@ package com.example.taurus.ui.feature.pesajes.registro
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
-import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
-import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
 import com.example.taurus.domain.model.MetodoPeso
-import com.example.taurus.ui.components.ChipFiltro
+import com.example.taurus.ui.components.ConmutadorSegmentado
 import com.example.taurus.ui.components.SelectorFecha
 import com.example.taurus.ui.components.SelectorTaurus
 import com.example.taurus.ui.components.TecladoNumerico
@@ -51,7 +49,7 @@ fun RegistroPesajeScreen(
                 .fillMaxWidth()
                 .verticalScroll(rememberScrollState())
                 .padding(Dimensiones.margen),
-            verticalArrangement = Arrangement.spacedBy(Dimensiones.espacioMD)
+            verticalArrangement = Arrangement.spacedBy(Dimensiones.espacioLG)
         ) {
             SelectorTaurus(
                 rotulo = "Animal",
@@ -70,20 +68,19 @@ fun RegistroPesajeScreen(
                 referencia = uiState.referencia
             )
 
-            Text(
-                text = "MÉTODO",
-                style = MaterialTheme.typography.labelSmall,
-                color = ColoresOperativos.tinta
+            // Conmutador y no chips: el metodo es una eleccion de la que no
+            // se sale -- siempre hay uno -- y las tres opciones caben a la
+            // vista. El rotulo "MÉTODO" en mayuscula sostenida se fue con el
+            // sistema de diseño viejo: gritaba por encima del dato.
+            ConmutadorSegmentado(
+                // De mas exacto a menos, que es como se elige: si hay bascula
+                // se usa la bascula. El orden de declaracion del enum no sirve
+                // aqui -- es el del tipo de PostgreSQL, y va al reves.
+                opciones = listOf(MetodoPeso.BASCULA, MetodoPeso.CINTA, MetodoPeso.OJO),
+                seleccionada = uiState.metodo,
+                onSeleccionar = onMetodoCambiado,
+                etiquetaDe = { it.etiquetaCorta }
             )
-            Row(horizontalArrangement = Arrangement.spacedBy(Dimensiones.espacioXS)) {
-                MetodoPeso.entries.forEach { metodo ->
-                    ChipFiltro(
-                        texto = metodo.etiqueta,
-                        seleccionado = uiState.metodo == metodo,
-                        onClick = { onMetodoCambiado(metodo) }
-                    )
-                }
-            }
 
             SelectorFecha(
                 fecha = uiState.fecha,

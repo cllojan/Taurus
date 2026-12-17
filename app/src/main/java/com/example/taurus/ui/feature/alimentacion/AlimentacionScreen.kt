@@ -9,12 +9,10 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
-import androidx.compose.material3.Card
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.unit.dp
 import com.example.taurus.core.util.formatoCorto
 import com.example.taurus.core.util.moneda
 import com.example.taurus.core.util.redondear
@@ -22,6 +20,7 @@ import com.example.taurus.ui.components.PantallaVacia
 import com.example.taurus.ui.components.IndicadorCarga
 import com.example.taurus.ui.components.TarjetaMetrica
 import com.example.taurus.ui.components.TarjetaTaurus
+import com.example.taurus.ui.theme.Dimensiones
 
 /**
  * Alimentacion: lo que ha salido del almacen hacia cada potrero.
@@ -45,11 +44,16 @@ fun AlimentacionScreen(
         )
         else -> LazyColumn(
             modifier = modifier.fillMaxSize(),
-            contentPadding = PaddingValues(16.dp),
-            verticalArrangement = Arrangement.spacedBy(12.dp)
+            contentPadding = PaddingValues(
+                start = Dimensiones.margen,
+                end = Dimensiones.margen,
+                top = Dimensiones.espacioLG,
+                bottom = Dimensiones.zonaPulgar
+            ),
+            verticalArrangement = Arrangement.spacedBy(Dimensiones.medianil)
         ) {
             item {
-                Row(horizontalArrangement = Arrangement.spacedBy(12.dp)) {
+                Row(horizontalArrangement = Arrangement.spacedBy(Dimensiones.medianil)) {
                     TarjetaMetrica(
                         titulo = "Entregas",
                         valor = uiState.suministros.size.toString(),
@@ -79,7 +83,7 @@ fun AlimentacionScreen(
                             "${item.suministro.cantidad.redondear(1)} ${item.unidad} - " +
                             item.costo.moneda(),
                         style = MaterialTheme.typography.bodyMedium,
-                        modifier = Modifier.padding(top = 4.dp)
+                        modifier = Modifier.padding(top = Dimensiones.espacioXS)
                     )
                     item.suministro.observaciones?.let { nota ->
                         Text(

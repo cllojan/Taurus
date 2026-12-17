@@ -119,8 +119,8 @@ fun NuevaVentaScreen(
 
             item {
                 Text(
-                    text = "COMO SE ACORDO EL PRECIO",
-                    style = MaterialTheme.typography.labelSmall,
+                    text = "Cómo se acordó el precio",
+                    style = MaterialTheme.typography.titleLarge,
                     color = ColoresOperativos.tinta,
                     modifier = Modifier.padding(top = Dimensiones.espacioXS)
                 )
@@ -171,8 +171,8 @@ fun NuevaVentaScreen(
 
             item {
                 Text(
-                    text = "ANIMALES",
-                    style = MaterialTheme.typography.labelSmall,
+                    text = "Animales",
+                    style = MaterialTheme.typography.titleLarge,
                     color = ColoresOperativos.tinta,
                     modifier = Modifier.padding(top = Dimensiones.espacioSM)
                 )

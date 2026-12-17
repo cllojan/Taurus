@@ -1,28 +1,29 @@
 package com.example.taurus.ui.components
 
+import androidx.annotation.DrawableRes
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.PaddingValues
+import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.defaultMinSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
-import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.filled.Add
 import androidx.compose.material3.Button
 import androidx.compose.material3.ButtonDefaults
-import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.graphics.vector.ImageVector
+import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import com.example.taurus.ui.theme.ColoresOperativos
 import com.example.taurus.ui.theme.Dimensiones
 import com.example.taurus.ui.theme.FormaCapsula
+import com.example.taurus.ui.theme.IconosTaurus
 import com.example.taurus.ui.theme.TaurusTheme
 
 /**
@@ -61,7 +62,7 @@ fun BotonTactico(
     onClick: () -> Unit,
     modifier: Modifier = Modifier,
     estilo: EstiloBoton = EstiloBoton.PRIMARIO,
-    icono: ImageVector? = null,
+    @DrawableRes icono: Int? = null,
     habilitado: Boolean = true,
     @Suppress("UNUSED_PARAMETER") destacado: Boolean = false
 ) {
@@ -82,7 +83,7 @@ fun BotonTactico(
         else -> ColoresOperativos.peligroContenedor
     }
     val tinta = when (estilo) {
-        EstiloBoton.PRIMARIO -> ColoresOperativos.lienzo
+        EstiloBoton.PRIMARIO -> ColoresOperativos.sobreOk
         EstiloBoton.SECUNDARIO -> ColoresOperativos.sobreOkContenedor
         else -> ColoresOperativos.sobrePeligroContenedor
     }
@@ -99,9 +100,7 @@ fun BotonTactico(
         ),
         // Sin sombra: la jerarquia se arma con el tono de la superficie.
         elevation = ButtonDefaults.buttonElevation(0.dp, 0.dp, 0.dp, 0.dp, 0.dp),
-        contentPadding = androidx.compose.foundation.layout.PaddingValues(
-            horizontal = Dimensiones.espacioXL
-        ),
+        contentPadding = PaddingValues(horizontal = Dimensiones.espacioXL),
         modifier = modifier.defaultMinSize(minHeight = Dimensiones.botonAlto)
     ) {
         Contenido(texto, icono, MaterialTheme.typography.labelLarge)
@@ -111,12 +110,12 @@ fun BotonTactico(
 @Composable
 private fun Contenido(
     texto: String,
-    icono: ImageVector?,
-    estilo: androidx.compose.ui.text.TextStyle
+    @DrawableRes icono: Int?,
+    estilo: TextStyle
 ) {
     if (icono != null) {
-        Icon(imageVector = icono, contentDescription = null, modifier = Modifier.size(20.dp))
-        androidx.compose.foundation.layout.Spacer(Modifier.size(Dimensiones.espacioSM))
+        IconoTaurus(icono = icono, contentDescription = null, lado = 20.dp)
+        Spacer(Modifier.size(Dimensiones.espacioSM))
     }
     Text(text = texto, style = estilo)
 }
@@ -148,7 +147,7 @@ fun BarraAccionPie(
     }
 }
 
-@Preview(widthDp = 390, backgroundColor = 0xFFFAFAF9, showBackground = true)
+@Preview(widthDp = 390, backgroundColor = 0xFFFAF9F6, showBackground = true)
 @Composable
 private fun VistaBotones() {
     TaurusTheme {
@@ -159,7 +158,7 @@ private fun VistaBotones() {
             BotonTactico("Guardar y siguiente animal", {}, Modifier.fillMaxWidth())
             BotonTactico(
                 "Agregar otro producto", {}, Modifier.fillMaxWidth(),
-                estilo = EstiloBoton.SECUNDARIO, icono = Icons.Filled.Add
+                estilo = EstiloBoton.SECUNDARIO, icono = IconosTaurus.agregar
             )
             BotonTactico(
                 "Dar de baja", {}, Modifier.fillMaxWidth(),

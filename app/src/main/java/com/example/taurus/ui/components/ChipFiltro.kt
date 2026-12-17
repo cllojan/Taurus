@@ -7,11 +7,7 @@ import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.rememberScrollState
-import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.filled.Check
-import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -23,7 +19,6 @@ import androidx.compose.ui.semantics.role
 import androidx.compose.ui.semantics.selected
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.tooling.preview.Preview
-import androidx.compose.ui.unit.dp
 import com.example.taurus.ui.theme.ColoresOperativos
 import com.example.taurus.ui.theme.Dimensiones
 import com.example.taurus.ui.theme.FormaCapsula
@@ -32,13 +27,17 @@ import com.example.taurus.ui.theme.TaurusTheme
 /**
  * Chip de filtro: capsula de 40dp.
  *
- * Inactivo va con relleno de contenedor y texto principal; activo, con
- * contenedor primario, texto verde oscuro y **una marca de verificacion a la
- * izquierda**. La marca importa: bajo sol directo la diferencia entre dos
- * tonos se pierde, y un simbolo no.
+ * Inactivo va con relleno de contenedor y texto principal; activo, con **verde
+ * solido y texto blanco**. El salto de un relleno claro a uno solido se ve a un
+ * metro y con el sol de frente, que es la unica prueba que cuenta.
  *
- * Antes era un rectangulo de 4dp con borde gris, relleno solido oscuro al
- * activarse. Esa forma es de las que envejecen una interfaz de golpe.
+ * No lleva marca de verificacion. La llevaba, y sobra: con relleno solido la
+ * diferencia ya es inequivoca, y el icono empujaba el texto hasta partir la
+ * fila de chips en pantallas estrechas.
+ *
+ * Acota una lista que ya se esta mirando, y puede no haber ninguno activo. Para
+ * una eleccion de la que no se sale -- Sanidad o Alimentacion -- va
+ * `ConmutadorSegmentado`.
  */
 @Composable
 fun ChipFiltro(
@@ -59,16 +58,11 @@ fun ChipFiltro(
 ) {
     val fondo = when {
         !seleccionado -> ColoresOperativos.lienzoApoyo
-        acento == ColoresOperativos.advertencia -> ColoresOperativos.advertenciaContenedor
-        acento == ColoresOperativos.peligro -> ColoresOperativos.peligroContenedor
-        else -> ColoresOperativos.okContenedor
+        acento == ColoresOperativos.advertencia -> ColoresOperativos.advertencia
+        acento == ColoresOperativos.peligro -> ColoresOperativos.peligro
+        else -> ColoresOperativos.ok
     }
-    val tinta = when {
-        !seleccionado -> ColoresOperativos.tinta
-        acento == ColoresOperativos.advertencia -> ColoresOperativos.sobreAdvertenciaContenedor
-        acento == ColoresOperativos.peligro -> ColoresOperativos.sobrePeligroContenedor
-        else -> ColoresOperativos.sobreOkContenedor
-    }
+    val tinta = if (seleccionado) ColoresOperativos.sobreOk else ColoresOperativos.tinta
 
     Row(
         modifier = modifier
@@ -83,14 +77,6 @@ fun ChipFiltro(
         verticalAlignment = Alignment.CenterVertically,
         horizontalArrangement = Arrangement.spacedBy(Dimensiones.espacioSM)
     ) {
-        if (seleccionado) {
-            Icon(
-                imageVector = Icons.Filled.Check,
-                contentDescription = null,
-                tint = tinta,
-                modifier = Modifier.size(18.dp)
-            )
-        }
         Text(
             text = texto,
             style = MaterialTheme.typography.labelMedium,
@@ -123,7 +109,7 @@ fun FilaChipsFiltro(
     }
 }
 
-@Preview(widthDp = 390, backgroundColor = 0xFFFAFAF9, showBackground = true)
+@Preview(widthDp = 390, backgroundColor = 0xFFFAF9F6, showBackground = true)
 @Composable
 private fun VistaChips() {
     TaurusTheme {

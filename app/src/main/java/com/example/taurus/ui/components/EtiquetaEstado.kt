@@ -10,14 +10,10 @@ import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.defaultMinSize
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
-import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.filled.CheckCircle
-import androidx.compose.material.icons.filled.Info
-import androidx.compose.material.icons.filled.Warning
-import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.ReadOnlyComposable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
@@ -27,6 +23,7 @@ import com.example.taurus.ui.theme.ColoresOperativos
 import com.example.taurus.ui.theme.Dimensiones
 import com.example.taurus.ui.theme.FormaCapsula
 import com.example.taurus.ui.theme.FormaTarjeta
+import com.example.taurus.ui.theme.IconosTaurus
 import com.example.taurus.ui.theme.TaurusTheme
 
 /**
@@ -37,7 +34,7 @@ enum class NivelEstado { OK, ADVERTENCIA, PELIGRO }
 
 /** Color fuerte del nivel: para iconos y texto sobre el fondo de la pantalla. */
 val NivelEstado.color: Color
-    get() = when (this) {
+    @Composable @ReadOnlyComposable get() = when (this) {
         NivelEstado.OK -> ColoresOperativos.ok
         NivelEstado.ADVERTENCIA -> ColoresOperativos.advertencia
         NivelEstado.PELIGRO -> ColoresOperativos.peligro
@@ -45,7 +42,7 @@ val NivelEstado.color: Color
 
 /** Relleno suave del nivel: el fondo de la etiqueta. */
 val NivelEstado.contenedor: Color
-    get() = when (this) {
+    @Composable @ReadOnlyComposable get() = when (this) {
         NivelEstado.OK -> ColoresOperativos.okContenedor
         NivelEstado.ADVERTENCIA -> ColoresOperativos.advertenciaContenedor
         NivelEstado.PELIGRO -> ColoresOperativos.peligroContenedor
@@ -53,17 +50,18 @@ val NivelEstado.contenedor: Color
 
 /** Tinta legible sobre [contenedor]. Verificada a 7:1. */
 val NivelEstado.tinta: Color
-    get() = when (this) {
+    @Composable @ReadOnlyComposable get() = when (this) {
         NivelEstado.OK -> ColoresOperativos.sobreOkContenedor
         NivelEstado.ADVERTENCIA -> ColoresOperativos.sobreAdvertenciaContenedor
         NivelEstado.PELIGRO -> ColoresOperativos.sobrePeligroContenedor
     }
 
-private val NivelEstado.icono
+/** El icono del nivel, del juego Rounded del sistema de diseño. */
+private val NivelEstado.icono: Int
     get() = when (this) {
-        NivelEstado.OK -> Icons.Filled.CheckCircle
-        NivelEstado.ADVERTENCIA -> Icons.Filled.Info
-        NivelEstado.PELIGRO -> Icons.Filled.Warning
+        NivelEstado.OK -> IconosTaurus.conforme
+        NivelEstado.ADVERTENCIA -> IconosTaurus.espera
+        NivelEstado.PELIGRO -> IconosTaurus.problema
     }
 
 /**
@@ -89,15 +87,15 @@ fun EtiquetaEstado(
         horizontalArrangement = Arrangement.spacedBy(Dimensiones.espacioXS),
         verticalAlignment = Alignment.CenterVertically
     ) {
-        Icon(
-            imageVector = nivel.icono,
+        IconoTaurus(
+            icono = nivel.icono,
             contentDescription = null,
-            tint = nivel.tinta,
-            modifier = Modifier.size(14.dp)
+            tinte = nivel.tinta,
+            lado = 14.dp
         )
         Text(
             text = if (detalle != null) "$texto · $detalle" else texto,
-            style = MaterialTheme.typography.labelMedium,
+            style = MaterialTheme.typography.labelSmall,
             color = nivel.tinta
         )
     }
@@ -126,11 +124,11 @@ fun FranjaCondicion(
         horizontalArrangement = Arrangement.spacedBy(Dimensiones.espacioMD),
         verticalAlignment = Alignment.CenterVertically
     ) {
-        Icon(
-            imageVector = nivel.icono,
+        IconoTaurus(
+            icono = nivel.icono,
             contentDescription = null,
-            tint = nivel.tinta,
-            modifier = Modifier.size(20.dp)
+            tinte = nivel.tinta,
+            lado = 20.dp
         )
         Column {
             Text(
@@ -165,19 +163,19 @@ fun BarraNivel(
     Box(
         modifier = modifier
             .fillMaxWidth()
-            .height(Dimensiones.espacioSM)
+            .height(Dimensiones.barraNivelAlto)
             .background(ColoresOperativos.lienzoAlto, FormaCapsula)
     ) {
         Box(
             modifier = Modifier
                 .fillMaxWidth(proporcion.coerceIn(0f, 1f))
-                .height(Dimensiones.espacioSM)
+                .height(Dimensiones.barraNivelAlto)
                 .background(nivel.color, FormaCapsula)
         )
     }
 }
 
-@Preview(widthDp = 390, backgroundColor = 0xFFFAFAF9, showBackground = true)
+@Preview(widthDp = 390, backgroundColor = 0xFFFAF9F6, showBackground = true)
 @Composable
 private fun VistaEtiquetas() {
     TaurusTheme {

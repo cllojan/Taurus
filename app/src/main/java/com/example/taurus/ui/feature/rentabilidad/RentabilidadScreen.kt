@@ -15,6 +15,7 @@ import androidx.compose.foundation.lazy.items
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.ReadOnlyComposable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
@@ -24,7 +25,11 @@ import androidx.compose.ui.text.style.TextAlign
 import com.example.taurus.core.util.moneda
 import com.example.taurus.domain.model.ConsumoInsumo
 import com.example.taurus.domain.model.RentabilidadAnimal
-import com.example.taurus.ui.components.ChipFiltro
+import com.example.taurus.ui.components.ConmutadorSegmentado
+import com.example.taurus.ui.theme.TipografiaTaurus
+import com.example.taurus.ui.components.TarjetaMontada
+import com.example.taurus.ui.components.NivelEstado
+import com.example.taurus.ui.components.FranjaCondicion
 import com.example.taurus.ui.components.FilaDato
 import com.example.taurus.ui.components.IndicadorCarga
 import com.example.taurus.ui.components.PantallaVacia
@@ -61,29 +66,29 @@ fun RentabilidadScreen(
             .fillMaxSize()
             .background(ColoresOperativos.lienzo)
     ) {
-        if (uiState.datoIncompleto) {
-            FranjaDatoIncompleto(uiState.hato.insumosSinPrecio)
-        }
-
-        Encabezado(uiState)
-
-        Row(
-            modifier = Modifier
-                .fillMaxWidth()
-                .padding(
-                    horizontal = Dimensiones.margen,
-                    vertical = Dimensiones.espacioXS
-                ),
-            horizontalArrangement = Arrangement.spacedBy(Dimensiones.espacioXS)
+        Column(
+            modifier = Modifier.padding(
+                start = Dimensiones.margen,
+                end = Dimensiones.margen,
+                bottom = Dimensiones.espacioLG
+            ),
+            verticalArrangement = Arrangement.spacedBy(Dimensiones.espacioLG)
         ) {
-            VistaDinero.entries.forEach { vista ->
-                ChipFiltro(
-                    texto = vista.etiqueta,
-                    seleccionado = uiState.vista == vista,
-                    onClick = { onVistaCambiada(vista) },
-                    conteo = uiState.conteoDe(vista)
-                )
+            Encabezado(uiState)
+
+            if (uiState.datoIncompleto) {
+                FranjaDatoIncompleto(uiState.hato.insumosSinPrecio)
             }
+
+            // Tres vistas de las que siempre hay una activa: es un conmutador,
+            // no un filtro. Con chips el usuario puede dejarlas todas apagadas
+            // y entonces la pantalla no sabe que enseñar.
+            ConmutadorSegmentado(
+                opciones = VistaDinero.entries.toList(),
+                seleccionada = uiState.vista,
+                onSeleccionar = onVistaCambiada,
+                etiquetaDe = { it.etiqueta }
+            )
         }
 
         if (uiState.vista == VistaDinero.BODEGA) {
@@ -104,20 +109,14 @@ fun RentabilidadScreen(
  */
 @Composable
 private fun FranjaDatoIncompleto(insumosSinPrecio: Int) {
-    val texto = if (insumosSinPrecio == 1) {
-        "1 PRODUCTO USADO NO TIENE PRECIO REGISTRADO: EL COSTO SALE POR LO BAJO"
-    } else {
-        "$insumosSinPrecio PRODUCTOS USADOS NO TIENEN PRECIO REGISTRADO: " +
-            "EL COSTO SALE POR LO BAJO"
-    }
-    Text(
-        text = texto,
-        style = MaterialTheme.typography.labelSmall,
-        color = ColoresOperativos.tinta,
-        modifier = Modifier
-            .fillMaxWidth()
-            .background(ColoresOperativos.advertencia)
-            .padding(Dimensiones.espacioSM)
+    FranjaCondicion(
+        texto = "El costo sale por lo bajo",
+        nivel = NivelEstado.ADVERTENCIA,
+        detalle = if (insumosSinPrecio == 1) {
+            "1 producto usado no tiene precio registrado"
+        } else {
+            "$insumosSinPrecio productos usados no tienen precio registrado"
+        }
     )
 }
 
@@ -125,16 +124,11 @@ private fun FranjaDatoIncompleto(insumosSinPrecio: Int) {
 private fun Encabezado(uiState: RentabilidadUiState) {
     val hato = uiState.hato
 
-    Column(
-        modifier = Modifier
-            .fillMaxWidth()
-            .background(ColoresOperativos.lienzoApoyo)
-            .padding(Dimensiones.margen)
-    ) {
+    TarjetaMontada {
         when (uiState.vista) {
             VistaDinero.EN_PIE -> {
                 Cifra(
-                    rotulo = "INVERTIDO EN EL POTRERO",
+                    rotulo = "Invertido en el potrero",
                     valor = hato.invertidoEnPie.moneda()
                 )
                 val estimado = hato.enPie.sumOf { it.valorEstimado ?: 0.0 }
@@ -149,7 +143,7 @@ private fun Encabezado(uiState: RentabilidadUiState) {
 
             VistaDinero.VENDIDOS -> {
                 Cifra(
-                    rotulo = "MARGEN DE LO VENDIDO",
+                    rotulo = "Margen de lo vendido",
                     valor = hato.margenRealizado.moneda(),
                     color = colorDe(hato.margenRealizado)
                 )
@@ -174,31 +168,33 @@ private fun Encabezado(uiState: RentabilidadUiState) {
 
             VistaDinero.BODEGA -> {
                 Cifra(
-                    rotulo = "CONSUMO DE BODEGA",
+                    rotulo = "Consumo de bodega",
                     valor = uiState.costoDeBodega.moneda()
                 )
                 Text(
                     text = "Medicina, sal, balanceado y melaza que salieron de bodega.",
                     style = MaterialTheme.typography.bodySmall,
-                    color = ColoresOperativos.tinta
+                    color = ColoresOperativos.tintaSuave
                 )
             }
         }
     }
 }
 
+/**
+ * La cifra protagonista de la vista, con su rotulo debajo.
+ *
+ * El rotulo va **debajo** y en tinta suave. Antes iba encima y en mayuscula
+ * sostenida, asi que lo primero que leia el ojo era "INVERTIDO EN EL POTRERO" y
+ * no la cantidad. El principio del sistema es el contrario: el dato manda.
+ */
 @Composable
 private fun Cifra(rotulo: String, valor: String, color: Color = ColoresOperativos.tinta) {
+    Text(text = valor, style = TipografiaTaurus.cifra, color = color)
     Text(
         text = rotulo,
-        style = MaterialTheme.typography.labelSmall,
-        color = ColoresOperativos.tinta
-    )
-    Text(
-        text = valor,
-        style = MaterialTheme.typography.headlineSmall,
-        fontWeight = FontWeight.ExtraBold,
-        color = color
+        style = TipografiaTaurus.rotuloDato,
+        color = ColoresOperativos.tintaSuave
     )
 }
 
@@ -369,5 +365,7 @@ private fun ListaBodega(consumo: List<ConsumoInsumo>, modifier: Modifier = Modif
 }
 
 /** Verde si deja plata, rojo si la pierde. Es lo primero que se mira. */
+@Composable
+@ReadOnlyComposable
 private fun colorDe(monto: Double): Color =
     if (monto < 0.0) ColoresOperativos.peligro else ColoresOperativos.ok

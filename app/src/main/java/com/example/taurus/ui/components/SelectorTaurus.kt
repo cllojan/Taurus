@@ -12,12 +12,8 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
-import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.filled.ArrowDropDown
-import androidx.compose.material.icons.filled.DateRange
 import androidx.compose.material3.DropdownMenu
 import androidx.compose.material3.DropdownMenuItem
-import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -34,6 +30,7 @@ import androidx.compose.ui.unit.dp
 import com.example.taurus.core.util.formatoCorto
 import com.example.taurus.ui.theme.ColoresOperativos
 import com.example.taurus.ui.theme.Dimensiones
+import com.example.taurus.ui.theme.IconosTaurus
 import com.example.taurus.ui.theme.TaurusTheme
 import com.example.taurus.ui.theme.TipografiaTaurus
 import com.example.taurus.ui.theme.FormaCampo
@@ -62,9 +59,9 @@ fun <T> SelectorTaurus(
 
     Column(modifier = modifier.fillMaxWidth()) {
         Text(
-            text = rotulo.uppercase(),
+            text = rotulo,
             style = TipografiaTaurus.rotuloDato,
-            color = ColoresOperativos.tinta,
+            color = ColoresOperativos.tintaSuave,
             modifier = Modifier.padding(bottom = Dimensiones.espacioXS)
         )
         Box {
@@ -97,17 +94,17 @@ fun <T> SelectorTaurus(
                     color = if (seleccionada != null) {
                         ColoresOperativos.tinta
                     } else {
-                        ColoresOperativos.bordeFuerte
+                        ColoresOperativos.tintaSuave
                     },
                     maxLines = 1,
                     overflow = TextOverflow.Ellipsis,
                     modifier = Modifier.weight(1f)
                 )
-                Icon(
-                    imageVector = Icons.Filled.ArrowDropDown,
+                IconoTaurus(
+                    icono = IconosTaurus.desplegar,
                     contentDescription = null,
-                    tint = ColoresOperativos.tinta,
-                    modifier = Modifier.size(28.dp)
+                    tinte = ColoresOperativos.tinta,
+                    lado = 28.dp
                 )
             }
 
@@ -149,9 +146,9 @@ fun SelectorFecha(
 ) {
     Column(modifier = modifier.fillMaxWidth()) {
         Text(
-            text = rotulo.uppercase(),
+            text = rotulo,
             style = TipografiaTaurus.rotuloDato,
-            color = ColoresOperativos.tinta,
+            color = ColoresOperativos.tintaSuave,
             modifier = Modifier.padding(bottom = Dimensiones.espacioXS)
         )
         Row(
@@ -164,11 +161,11 @@ fun SelectorFecha(
             verticalAlignment = Alignment.CenterVertically,
             horizontalArrangement = Arrangement.spacedBy(Dimensiones.espacioXS)
         ) {
-            Icon(
-                imageVector = Icons.Filled.DateRange,
+            IconoTaurus(
+                icono = IconosTaurus.fecha,
                 contentDescription = null,
-                tint = ColoresOperativos.tinta,
-                modifier = Modifier.size(28.dp)
+                tinte = ColoresOperativos.tinta,
+                lado = 28.dp
             )
             Text(
                 text = fecha.formatoCorto() + if (fecha == hoy) " · hoy" else "",
@@ -199,7 +196,7 @@ private fun PasoFecha(texto: String, onClick: () -> Unit, habilitado: Boolean = 
         Text(
             text = texto,
             style = MaterialTheme.typography.labelLarge,
-            color = if (habilitado) ColoresOperativos.tinta else ColoresOperativos.bordeSuave
+            color = if (habilitado) ColoresOperativos.tinta else ColoresOperativos.tintaSuave
         )
     }
 }

@@ -16,10 +16,6 @@ import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
-import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.filled.KeyboardArrowRight
-import androidx.compose.material.icons.filled.LocationOn
-import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -32,6 +28,7 @@ import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import com.example.taurus.ui.theme.ColoresOperativos
 import com.example.taurus.ui.theme.Dimensiones
+import com.example.taurus.ui.theme.IconosTaurus
 import com.example.taurus.ui.theme.TaurusTheme
 import com.example.taurus.ui.theme.TipografiaTaurus
 
@@ -115,11 +112,11 @@ fun FilaAnimal(
                     verticalAlignment = Alignment.CenterVertically,
                     horizontalArrangement = Arrangement.spacedBy(2.dp)
                 ) {
-                    Icon(
-                        imageVector = Icons.Filled.LocationOn,
+                    IconoTaurus(
+                        icono = IconosTaurus.lugar,
                         contentDescription = null,
-                        tint = ColoresOperativos.bordeFuerte,
-                        modifier = Modifier.size(18.dp)
+                        tinte = ColoresOperativos.tintaSuave,
+                        lado = 18.dp
                     )
                     Text(
                         text = ubicacion,
@@ -165,13 +162,11 @@ fun FilaAnimal(
                 }
             }
             if (onClick != null) {
-                Icon(
-                    imageVector = Icons.Filled.KeyboardArrowRight,
+                IconoTaurus(
+                    icono = IconosTaurus.avanzar,
                     contentDescription = null,
-                    tint = ColoresOperativos.tinta,
-                    modifier = Modifier
-                        .padding(horizontal = Dimensiones.espacioXS)
-                        .size(28.dp)
+                    tinte = ColoresOperativos.tintaSuave,
+                    modifier = Modifier.padding(horizontal = Dimensiones.espacioXS)
                 )
             }
         }
@@ -233,9 +228,9 @@ fun TarjetaBovino(
                     datos.take(3).forEach { (rotulo, valor) ->
                         Column(modifier = Modifier.weight(1f)) {
                             Text(
-                                text = rotulo.uppercase(),
+                                text = rotulo,
                                 style = TipografiaTaurus.rotuloDato,
-                                color = ColoresOperativos.bordeFuerte
+                                color = ColoresOperativos.tintaSuave
                             )
                             Text(
                                 text = valor,

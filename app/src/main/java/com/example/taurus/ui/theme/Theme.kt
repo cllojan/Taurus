@@ -1,25 +1,26 @@
 package com.example.taurus.ui.theme
 
 import androidx.compose.foundation.isSystemInDarkTheme
+import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Shapes
 import androidx.compose.material3.darkColorScheme
 import androidx.compose.material3.lightColorScheme
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.graphics.RectangleShape
-import androidx.compose.foundation.shape.RoundedCornerShape
 
 /**
- * Tema de la app, a partir del sistema de diseño de `design/design.md`.
+ * Tema de la app, a partir del sistema de diseño de `design/`.
  *
  * Decision deliberada: **no se usa color dinamico** (Material You). El verde,
  * el ambar y el rojo son codigos operativos que se interpretan a un metro de
  * distancia; si el sistema los repinta segun el fondo de pantalla del telefono,
  * se pierde la lectura de estado.
  *
- * El ambar y el rojo ocupan los papeles de `secondary` y `tertiary` de Material
+ * El ambar y el rojo ocupan los papeles de `secondary` y `error` de Material
  * porque es donde los componentes de la libreria los buscan. No son "colores de
- * marca": son advertencia y bloqueo.
+ * marca": son advertencia y bloqueo. `tertiary` repite el ambar en vez de
+ * inventar un cuarto acento, que es justo lo que el sistema de diseño prohibe.
  */
 
 private val EsquemaClaro = lightColorScheme(
@@ -34,10 +35,10 @@ private val EsquemaClaro = lightColorScheme(
     secondaryContainer = AmbarContenedor,
     onSecondaryContainer = SobreAmbarContenedor,
 
-    tertiary = Rojo,
+    tertiary = Ambar,
     onTertiary = SobreVerde,
-    tertiaryContainer = RojoContenedor,
-    onTertiaryContainer = SobreRojoContenedor,
+    tertiaryContainer = AmbarContenedor,
+    onTertiaryContainer = SobreAmbarContenedor,
 
     error = Rojo,
     onError = SobreVerde,
@@ -50,12 +51,15 @@ private val EsquemaClaro = lightColorScheme(
     onSurface = Tinta,
     surfaceVariant = Contenedor,
     onSurfaceVariant = TintaSuave,
-    surfaceContainerLowest = Fondo,
+    // `surfaceContainerLowest` es la superficie **mas alta** del sistema, no la
+    // mas baja: el nombre viene de Material, donde cuenta elevacion al reves.
+    // Aqui es el blanco de la tarjeta montada y de la barra inferior.
+    surfaceContainerLowest = ContenedorAlto,
     surfaceContainerLow = Contenedor,
     surfaceContainer = Contenedor,
-    surfaceContainerHigh = ContenedorAlto,
-    surfaceContainerHighest = ContenedorAlto,
-    surfaceBright = Fondo,
+    surfaceContainerHigh = Contenedor,
+    surfaceContainerHighest = Contenedor,
+    surfaceBright = ContenedorAlto,
     surfaceDim = Contenedor,
 
     outline = BordeCampo,
@@ -72,17 +76,17 @@ private val EsquemaOscuro = darkColorScheme(
     inversePrimary = Verde,
 
     secondary = AmbarOscuro,
-    onSecondary = SobreVerdeOscuro,
+    onSecondary = SobreAmbarOscuro,
     secondaryContainer = AmbarContenedorOscuro,
     onSecondaryContainer = SobreAmbarContenedorOscuro,
 
-    tertiary = RojoOscuro,
-    onTertiary = SobreVerdeOscuro,
-    tertiaryContainer = RojoContenedorOscuro,
-    onTertiaryContainer = SobreRojoContenedorOscuro,
+    tertiary = AmbarOscuro,
+    onTertiary = SobreAmbarOscuro,
+    tertiaryContainer = AmbarContenedorOscuro,
+    onTertiaryContainer = SobreAmbarContenedorOscuro,
 
     error = RojoOscuro,
-    onError = SobreVerdeOscuro,
+    onError = SobreRojoOscuro,
     errorContainer = RojoContenedorOscuro,
     onErrorContainer = SobreRojoContenedorOscuro,
 
@@ -92,11 +96,11 @@ private val EsquemaOscuro = darkColorScheme(
     onSurface = TintaOscuro,
     surfaceVariant = ContenedorOscuro,
     onSurfaceVariant = TintaSuaveOscuro,
-    surfaceContainerLowest = FondoOscuro,
+    surfaceContainerLowest = ContenedorAltoOscuro,
     surfaceContainerLow = ContenedorOscuro,
     surfaceContainer = ContenedorOscuro,
-    surfaceContainerHigh = ContenedorAltoOscuro,
-    surfaceContainerHighest = ContenedorAltoOscuro,
+    surfaceContainerHigh = ContenedorOscuro,
+    surfaceContainerHighest = ContenedorOscuro,
     surfaceBright = ContenedorOscuro,
     surfaceDim = FondoOscuro,
 
@@ -110,27 +114,39 @@ private val EsquemaOscuro = darkColorScheme(
  * Formas del sistema.
  *
  * Radios grandes: es lo que mas decide si la app parece nueva o vieja. El
- * tema anterior usaba 4dp y 8dp, que el sistema de diseño prohibe por nombre.
+ * sistema de diseño prohibe 4dp y 8dp por nombre.
  */
 private val FormasTaurus = Shapes(
     extraSmall = RoundedCornerShape(Dimensiones.radioCampo),
     small = RoundedCornerShape(Dimensiones.radioCampo),
-    medium = RoundedCornerShape(Dimensiones.radioTecla),
+    medium = RoundedCornerShape(Dimensiones.radioTarjeta),
     large = RoundedCornerShape(Dimensiones.radioTarjeta),
     extraLarge = RoundedCornerShape(Dimensiones.radioHoja)
 )
 
-/** Capsula completa: botones y chips. */
+/** Capsula completa: botones, chips, segmentos y franjas de alerta. */
 val FormaCapsula = RoundedCornerShape(Dimensiones.radioCapsula)
 
-/** Tarjeta: radio grande, sin borde y sin sombra. */
+/** Tarjeta, tile del bento y fila de lista: radio grande, sin borde. */
 val FormaTarjeta = RoundedCornerShape(Dimensiones.radioTarjeta)
 
-/** Campo de texto. */
+/** Campo de texto, selector y tecla. */
 val FormaCampo = RoundedCornerShape(Dimensiones.radioCampo)
 
 /** Tecla del teclado numerico. */
 val FormaTecla = RoundedCornerShape(Dimensiones.radioTecla)
+
+/** Cabecera verde: solo las esquinas de abajo. */
+val FormaCabecera = RoundedCornerShape(
+    bottomStart = Dimensiones.radioCabecera,
+    bottomEnd = Dimensiones.radioCabecera
+)
+
+/** Hoja de contenido montada sobre una foto: solo las esquinas de arriba. */
+val FormaHoja = RoundedCornerShape(
+    topStart = Dimensiones.radioCabecera,
+    topEnd = Dimensiones.radioCabecera
+)
 
 /** Sin esquinas: solo para franjas que ocupan el ancho completo. */
 val FormaFranja = RectangleShape
